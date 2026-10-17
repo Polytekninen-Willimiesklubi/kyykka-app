@@ -51,7 +51,7 @@ Jos lähteet ovat ristiriidassa, kysy minulta. Älä ratkaise ristiriitaa itse.
 ## Työskentelytapa
 
 - **Etene pienissä paloissa** kehitysjärjestyksen mukaan (`kyykka-docs/blueprint.txt` kohta 22). Ennen sen vaihetta 10 tehdään upstream-analyysin perusteella lisätyt vaiheet (päätetty 2026-10-17):
-  1. Tietoturvakorjaus: `match_dependency` ja `round_dependency` rajaamaan turnaukseen, regressiotestit (`upstream-analysis.md` kohta 8.1).
+  1. ~~Tietoturvakorjaus: `match_dependency` ja `round_dependency` rajaamaan turnaukseen, regressiotestit (`upstream-analysis.md` kohta 8.1).~~ Tehty 2026-10-17.
   2. Tuotannon perusasetukset: avoin rekisteröityminen ja demotilit pois, rate limiting kirjautumiseen.
   3. Vaiheen deaktivoinnin tulosnollaus estetään tai suojataan.
 - Älä hyppää vaiheiden yli.
@@ -76,7 +76,7 @@ Täytetään upstream-analyysin jälkeen. Kirjaa tähän, kun ne on varmistettu 
   Sovellus: http://localhost:8400. Kehityksen admin-tunnus on `DevelopmentConfig`:ssa (`backend/bracket/config.py`).
 - Testitietokanta: `docker run -d --name bracket-ci-pg -e POSTGRES_USER=bracket_ci -e POSTGRES_PASSWORD=bracket_ci -e POSTGRES_DB=bracket_ci -p 5532:5432 postgres:18`
 - Backend-yksikkötestit (ei vaadi tietokantaa): `cd backend && ENVIRONMENT=CI uv run pytest tests/unit_tests`
-- Backend-kaikki testit (varmistettu, 89 läpi): `cd backend && ENVIRONMENT=CI uv run pytest .`. Vaatii testitietokannan yllä.
+- Backend-kaikki testit (varmistettu, 91 läpi 2026-10-17): `cd backend && ENVIRONMENT=CI uv run pytest .`. Vaatii testitietokannan yllä.
 - Backend-lint: `cd backend && uv run ruff format --check . && uv run ruff check . && uv run mypy . && uv run pylint bracket tests cli.py`
 - Frontend (tsc + oxfmt, ei yksikkötestejä): `cd frontend && pnpm i && pnpm test`
 - Tietokantamigraatiot: Alembic (`backend/alembic`). Ajetaan automaattisesti sovelluksen käynnistyksessä (`auto_run_migrations=True`). Uuden migraation luonti: `TODO`, varmistetaan ensimmäisen Kyykkä-taulun yhteydessä.

@@ -179,7 +179,9 @@ Lähteet: [routes/auth.py](../backend/bracket/routes/auth.py), [config.py](../ba
 
 `match_dependency` ja `round_dependency` ([routes/util.py](../backend/bracket/routes/util.py)) eivät rajaa hakua turnaukseen oikein. Upstream-commit #1721 korjasi vastaavan virheen vain `team_dependency`-funktiosta.
 
-**Toimenpiteet (ensimmäinen toteutustehtävä):**
+**Tila: korjattu 2026-10-17** (haara `fix/tournament-scoping`, ks. `upstream-changes.md`). Muut rajaamattomat UPDATE- ja DELETE-kyselyt (14 kpl) käytiin läpi: kaikkien kutsujat tarkistavat turnauksen, kerhon tai käyttäjän ennen kyselyä. Lukukyselyjä ei käyty systemaattisesti läpi. Sivuhuomio: `get_round_by_id` heittää `ValueError`-poikkeuksen, joten väärä kierros-id palauttaa HTTP 500:n eikä 404:ää. Tämä ei vuoda tietoja.
+
+**Toimenpiteet:**
 1. Korjataan molemmat funktiot samalla tavalla kuin `team_dependency` korjattiin #1721:ssä. `rounds`- ja `matches`-tauluissa ei ole `tournament_id`:tä, joten rajaus tehdään JOINilla `rounds → stage_items → stages`.
 2. Lisätään turnausrajaus myös ottelujen UPDATE-kyselyihin ja regressiotestit (vrt. upstreamin `test_cross_tournament_team_access_denied`).
 3. Käydään läpi muut kyselyt, jotka hakevat id:n perusteella ilman turnausrajausta.
