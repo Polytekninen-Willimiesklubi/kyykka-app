@@ -66,12 +66,20 @@ Jos lähteet ovat ristiriidassa, kysy minulta. Älä ratkaise ristiriitaa itse.
 
 Täytetään upstream-analyysin jälkeen. Kirjaa tähän, kun ne on varmistettu ajamalla:
 
-- Käynnistys paikallisesti (Docker): `TODO`. Huom: `docker-compose.yml` käyttää valmista upstream-imagea `ghcr.io/evroon/bracket`, ei tämän repon koodia. Omaa koodia ajettaessa image pitää buildata `Dockerfile`:stä.
+- Käynnistys paikallisesti (Docker, varmistettu 2026-10-17). `docker-compose.yml` käyttää valmista upstream-imagea, joten image buildataan itse:
+  ```bash
+  docker build -t kyykka-app:dev .
+  docker network create kyykka-dev
+  docker run -d --name kyykka-dev-pg --network kyykka-dev -e POSTGRES_USER=bracket_dev -e POSTGRES_PASSWORD=bracket_dev -e POSTGRES_DB=bracket_dev postgres:18
+  docker run -d --name kyykka-dev-app --network kyykka-dev -p 8400:8400 -e ENVIRONMENT=DEVELOPMENT -e SERVE_FRONTEND=true -e API_PREFIX=/api -e CORS_ORIGINS=http://localhost:8400 -e PG_DSN=postgresql://bracket_dev:bracket_dev@kyykka-dev-pg:5432/bracket_dev kyykka-app:dev
+  ```
+  Sovellus: http://localhost:8400. Kehityksen admin-tunnus on `DevelopmentConfig`:ssa (`backend/bracket/config.py`).
+- Testitietokanta: `docker run -d --name bracket-ci-pg -e POSTGRES_USER=bracket_ci -e POSTGRES_PASSWORD=bracket_ci -e POSTGRES_DB=bracket_ci -p 5532:5432 postgres:18`
 - Backend-yksikkötestit (ei vaadi tietokantaa): `cd backend && ENVIRONMENT=CI uv run pytest tests/unit_tests`
-- Backend-integraatiotestit: `cd backend && ENVIRONMENT=CI uv run pytest .`. Vaatii PostgreSQL:n osoitteessa `localhost:5532` (käyttäjä, salasana ja tietokanta `bracket_ci`, ks. `backend/ci.env`). `TODO`: varmista ajamalla.
+- Backend-kaikki testit (varmistettu, 89 läpi): `cd backend && ENVIRONMENT=CI uv run pytest .`. Vaatii testitietokannan yllä.
 - Backend-lint: `cd backend && uv run ruff format --check . && uv run ruff check . && uv run mypy . && uv run pylint bracket tests cli.py`
 - Frontend (tsc + oxfmt, ei yksikkötestejä): `cd frontend && pnpm i && pnpm test`
-- Tietokantamigraatiot: `TODO`
+- Tietokantamigraatiot: Alembic (`backend/alembic`). Ajetaan automaattisesti sovelluksen käynnistyksessä (`auto_run_migrations=True`). Uuden migraation luonti: `TODO`, varmistetaan ensimmäisen Kyykkä-taulun yhteydessä.
 
 ## Lisenssi (AGPL-3.0)
 
@@ -88,7 +96,7 @@ Tämä ei ole oikeudellista neuvontaa.
 
 ## Ensimmäinen tehtävä (ei koodausta)
 
-Tila 2026-10-17: kohdat 1, 4 ja 5 tehty (analyysi lähdekoodista, ehdotukset hyväksytty). Kohdat 2 ja 3 odottavat Dockeria. Ajamalla varmistettavat asiat on listattu `upstream-analysis.md`:n kohdassa 11.
+**Tila 2026-10-17: kaikki kohdat tehty.** Ajamalla varmistetut tulokset ovat `upstream-analysis.md`:n kohdassa 11. Seuraavaksi kehitysjärjestyksen esivaihe 1 (tietoturvakorjaus).
 
 1. ~~Valitse pohjaversio.~~ Tehty: pohjana on evroon/bracket master, commit `d3885edc` (16.10.2026). Tämä on uudempi kuin v3.0.0-rc1, ja mukana ovat tietoturvakorjaukset #1721 ja #1660.
 2. Aja muokkaamaton Bracket paikallisesti Dockerilla ja aja sen olemassa olevat testit.

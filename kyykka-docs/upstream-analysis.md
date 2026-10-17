@@ -2,7 +2,7 @@
 
 Pohja: evroon/bracket master, commit `d3885edc` (16.10.2026)
 Päivitetty: 2026-10-17
-Menetelmä: lähdekoodin luku. Docker ei ollut vielä käytettävissä, joten kohdat, jotka pitää varmistaa ajamalla, on merkitty **[VARMISTA]**.
+Menetelmä: lähdekoodin luku, jonka jälkeen keskeiset havainnot varmistettiin ajamalla (kohta 11). Tekstissä jäljellä olevat **[VARMISTA]**-merkinnät on käsitelty kohdassa 11.
 
 Vertailukohta: [kyykka-technical-spec.md](kyykka-technical-spec.md).
 
@@ -217,14 +217,18 @@ Lähteet: [routes/auth.py](../backend/bracket/routes/auth.py), [config.py](../ba
 
 ---
 
-## 11. Varmistettava ajamalla (kun Docker toimii)
+## 11. Ajamalla varmistetut asiat
 
-- [ ] Bracketin integraatiotestit menevät läpi (vaatii PostgreSQL:n portissa 5532).
-- [ ] Esimerkkiturnaus: 2 lohkoa (7 + 6), round robin, 8 joukkueen pudotuspelit ja sarjataulukko.
-- [ ] Pelaamaton 0–0-ottelu näkyy sarjataulukossa tasapelinä.
-- [ ] Tasapisteissä olevien joukkueiden järjestys aktivoinnissa.
-- [ ] Aikataulun uudelleenlaskenta: alkavatko pudotuspelit heti lohkopelien jälkeen samalla kentällä?
-- [ ] Normal-esiasetus (80 joukkuetta, 16 lohkoa, 32 pudotuspeleihin) ei törmää `max_rounds`- tai muihin rajoihin.
-- [ ] Kohdan 8.1 haavoittuvuus todennetaan testillä ennen korjausta.
-- [ ] Tokenin säilytyspaikka selaimessa.
-- [ ] Pollauksen kuorma 80 samanaikaisella käyttäjällä.
+Ajettu 2026-10-17 paikallisesti Dockerilla: image buildattu tämän repon `Dockerfile`:stä, PostgreSQL 18. Esimerkkiturnaukset rakennettiin API:n kautta skriptillä.
+
+- [x] **Bracketin testit:** kaikki 89 backend-testiä (yksikkö + integraatio) menevät läpi.
+- [x] **Esimerkkiturnaus (Pro-tyyppinen):** 13 joukkuetta, lohkot 7 + 6 ja 8 joukkueen pudotuspelit. Lohko A: 7 kierrosta ja 21 ottelua, lohko B: 5 kierrosta ja 15 ottelua, pudotuspelit: 3 kierrosta ja 7 ottelua. Round robin toimii epätasaisilla lohkoilla.
+- [x] **Pelaamaton ottelu = tasapeli: vahvistettu.** Tilastot lasketaan uudelleen vasta, kun jokin tulos syötetään. Kun lohkon ensimmäinen tulos syötettiin, kaikki muut lohkon ottelut laskettiin 0–0-tasapeleiksi (esim. "V0 T5 H1"). Suurempi pistemäärä voitti (25 vs. 10).
+- [x] **Pudotuspelit voi aktivoida kesken lohkovaiheen: vahvistettu.** Aktivointi palautti HTTP 200 ja täytti kaikki 8 paikkaa, vaikka lohkoista oli pelattu yksi ottelu ja kaikki muut joukkueet olivat tasapisteissä.
+- [x] **Deaktivointi nollaa tulokset: vahvistettu.** Pudotuspelin tulos 30–20 muuttui arvoon 0–0, kun vaihe deaktivoitiin.
+- [x] **Aikataulu:** automaattinen aikataulutus asettaa lohkon i kentälle i. Kaikki 7 pudotuspeliä menivät kentälle 1 peräkkäin heti kentän viimeisen lohkopelin jälkeen ilman taukoa. Kenttä 2 jäi tyhjäksi, ja 21 ottelun lohko kesti kentällä 1 yksin 10,5 tuntia. Kyykkä-aikataulutin on tarpeen.
+- [x] **Normal-esiasetus** (80 joukkuetta, 16 lohkoa, 32 pudotuspeleihin): luonti ja aikataulutus onnistuvat. 160 lohkopeliä, 31 pudotuspeliä ja 85 kierrosta. `max_rounds=64` ei estä round robin -lohkoja.
+- [x] **Kohdan 8.1 ongelma todennettu.** Toisen käyttäjän pyyntö palautti HTTP 500, mutta muutos ehti tallentua tietokantaan ennen virhettä, ja toisen turnauksen data muuttui. Korjauksen regressiotesti kirjoitetaan tämän perusteella.
+- [x] **Token säilytetään selaimen `localStorage`:ssa** (`frontend/src/services/local_storage.tsx`). Joukkuesessiota suunniteltaessa huomioitava XSS-riski. Vaihtoehto on HttpOnly-eväste.
+- [x] **API-huomio:** listat ovat sivutettuja (oletus 25, maksimi 100). Joukkuelista 80 joukkueelle vaatii parametrin `limit=100`.
+- [ ] **Pollauksen kuorma 80 samanaikaisella käyttäjällä.** Ei vielä testattu, tehdään joukkuenäkymän toteutuksen yhteydessä.
