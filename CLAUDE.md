@@ -62,9 +62,11 @@ Jos lähteet ovat ristiriidassa, kysy minulta. Älä ratkaise ristiriitaa itse.
 
 Täytetään upstream-analyysin jälkeen. Kirjaa tähän, kun ne on varmistettu ajamalla:
 
-- Käynnistys paikallisesti (Docker): `TODO`
-- Backend-testit: `TODO`
-- Frontend-testit ja lint: `TODO`
+- Käynnistys paikallisesti (Docker): `TODO`. Huom: `docker-compose.yml` käyttää valmista upstream-imagea `ghcr.io/evroon/bracket`, ei tämän repon koodia. Omaa koodia ajettaessa image pitää buildata `Dockerfile`:stä.
+- Backend-yksikkötestit (ei vaadi tietokantaa): `cd backend && ENVIRONMENT=CI uv run pytest tests/unit_tests`
+- Backend-integraatiotestit: `cd backend && ENVIRONMENT=CI uv run pytest .`. Vaatii PostgreSQL:n osoitteessa `localhost:5532` (käyttäjä, salasana ja tietokanta `bracket_ci`, ks. `backend/ci.env`). `TODO`: varmista ajamalla.
+- Backend-lint: `cd backend && uv run ruff format --check . && uv run ruff check . && uv run mypy . && uv run pylint bracket tests cli.py`
+- Frontend (tsc + oxfmt, ei yksikkötestejä): `cd frontend && pnpm i && pnpm test`
 - Tietokantamigraatiot: `TODO`
 
 ## Lisenssi (AGPL-3.0)
