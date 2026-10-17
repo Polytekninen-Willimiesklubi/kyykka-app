@@ -15,6 +15,7 @@ from starlette.staticfiles import StaticFiles
 from bracket.config import Environment, config, environment, init_sentry
 from bracket.cronjobs.scheduling import start_cronjobs
 from bracket.database import database
+from bracket.kyykka.admin_account import ensure_admin_account
 from bracket.models.metrics import RequestDefinition, get_request_metrics
 from bracket.routes import (
     auth,
@@ -47,6 +48,9 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
     if config.auto_run_migrations and environment is not Environment.CI:
         alembic_run_migrations()
+
+    if environment is not Environment.CI:
+        await ensure_admin_account()
 
     if environment is Environment.PRODUCTION:
         start_cronjobs()
@@ -144,7 +148,7 @@ async def add_process_time_header(request: Request, call_next: RequestResponseEn
 
 @app.exception_handler(HTTPException)
 async def validation_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
-    return JSONResponse({"detail": exc.detail}, status_code=exc.status_code)
+    return JSONResponse({"detail": exc.detail}, status_code=exc.status_code, headers=exc.headers)
 
 
 @app.exception_handler(Exception)
