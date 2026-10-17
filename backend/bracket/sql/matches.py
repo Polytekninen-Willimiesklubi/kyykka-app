@@ -94,6 +94,13 @@ async def sql_update_match(match_id: MatchId, match: MatchBody, tournament: Tour
             duration_minutes = :duration_minutes,
             margin_minutes = :margin_minutes
         WHERE matches.id = :match_id
+        AND matches.round_id IN (
+            SELECT rounds.id
+            FROM rounds
+            JOIN stage_items ON rounds.stage_item_id = stage_items.id
+            JOIN stages ON stages.id = stage_items.stage_id
+            WHERE stages.tournament_id = :tournament_id
+        )
         RETURNING *
         """
 
@@ -111,6 +118,7 @@ async def sql_update_match(match_id: MatchId, match: MatchBody, tournament: Tour
         query=query,
         values={
             "match_id": match_id,
+            "tournament_id": tournament.id,
             **match.model_dump(),
             "duration_minutes": duration_minutes,
             "margin_minutes": margin_minutes,
