@@ -1,0 +1,356 @@
+# Kyykkä Tournament Management System: Tekninen määrittely
+
+Versio: 0.1 (luonnos hyväksyttäväksi)
+Päivämäärä: 2026-10-17
+Domain: kyykka.app
+Perusta: evroon/bracket (fork/laajennus), PostgreSQL, Azure-kontit
+
+Tämä dokumentti täydentää Pre-Development Blueprintin. Se kokoaa yhteen keskustelussa päätetyt säännöt ja johtaa niistä tietomallin, tilakoneen, sijoituslogiikan ja aikataulutuksen. Kohdat, joita ei ole vielä päätetty, on merkitty tunnisteella **[AVOIN]**. Niitä ei ole keksitty puolesta.
+
+---
+
+## 1. Roolit ja pääsy
+
+### 1.1 Admin
+- Yksi rooli. Admin voi luoda ja muokata turnauksia, hallita joukkueita, asettaa kenttiä, ratkaista kiistat, ratkaista tasatilanteet ja seurata turnauksen etenemistä.
+- Suositus: jokaisella ylläpitäjällä on oma tunnus (oikeudet samat), jotta audit-lokiin tulee henkilö eikä pelkkä "admin".
+- Vahva tunnistautuminen (salasana + tarvittaessa 2FA). Kaikki mutaatiot tarkistetaan palvelimella.
+
+### 1.2 Joukkue
+1. Käyttäjä avaa kyykka.app ja näkee listan **käynnissä olevista turnauksista**.
+2. Valitsee turnauksen. Jos käynnissä on vain yksi, valinnan voi ohittaa **[AVOIN: ohitetaanko]**.
+3. Valitsee joukkueensa ja syöttää adminin erikseen lähettämän **PIN-koodin**.
+4. Saa joukkuekohtaisen session, joka on rajattu siihen turnaukseen ja siihen joukkueeseen.
+
+PIN-säännöt:
+- PIN on joukkue- ja turnauskohtainen.
+- Tallennetaan hajautettuna (hash). Admin näkee sen vain luontihetkellä tai generoi uuden.
+- Vähintään 6 merkkiä tai lukitus muutaman väärän yrityksen jälkeen (rate limiting).
+- Adminille "PIN-lista" -vienti (joukkue, kapteeni, puhelinnumero, PIN).
+- Audit-lokiin kirjataan joukkue, ei yksittäistä pelaajaa.
+
+### 1.3 Julkinen käyttäjä
+Vain luku: turnauslista, aikataulu, sarjataulukot, pudotuspelipuu, julkaistut tulokset. Ei kiistoja, ei admin-tietoja, ei PIN-koodeja.
+
+---
+
+## 2. Turnauksen konfiguraatio
+
+Kaikki rakenteet ovat dataa, ei koodia. Pro/Normal/Business ovat esiasetuksia.
+
+| Asetus | Kuvaus |
+|---|---|
+| `name`, `slug`, `status` | Nimi, URL-tunniste, tila (draft / running / finished) |
+| `team_count` | Joukkueiden määrä |
+| `group_count` | Lohkojen määrä |
+| `playoff_qualifiers` | Pudotuspeleihin etenevien määrä |
+| `playoff_seeding_mode` | Seedausvaihtoehto (ks. kohta 7) |
+| `field_count` | Kenttien määrä |
+| `match_duration_min` | Yhden pelin kesto minuutteina |
+| `first_match_start` | Ensimmäisen pelin aloitusaika |
+| `group_to_playoff_break_min` | Tauko lohkovaiheen ja pudotuspelien välillä |
+| `playoff_round_break_min` | Tauko pudotuspelikierrosten välillä (erillinen asetus) |
+| `timezone` | Europe/Helsinki |
+
+Huomioita:
+- Lohkot eivät välttämättä ole tasakokoisia (esim. 13 joukkuetta / 2 lohkoa = 7 + 6). Jako tehdään siten, että koot eroavat korkeintaan yhdellä, ja admin voi muuttaa jakoa.
+- Turnauksen luontinäkymässä näytetään **arvioitu päättymisaika** ja otteluiden kokonaismäärä, jotta ylimitoitus huomataan heti.
+- Turnaukset ovat toisistaan eristettyjä (kaikki data sidotaan `tournament_id`:hen).
+
+Esimerkkejä (esiasetuksia):
+- Pro: 14 joukkuetta, 2 lohkoa, 8 pudotuspeleihin
+- Normal: 80 joukkuetta, 16 lohkoa, 32 pudotuspeleihin
+- Business: 40 joukkuetta, 8 lohkoa, 16 pudotuspeleihin
+
+---
+
+## 3. Ottelu ja pisteytys
+
+### 3.1 Pelin kulku
+- Pelin alussa on 160 pistettä per joukkue, ja tavoite on saada se mahdollisimman pieneksi.
+- Peli koostuu **kahdesta erästä**. Kummankin joukkueen pisteet syötetään erittäin erikseen.
+- Pelitulos = erä 1 + erä 2. **Pienempi summa voittaa.**
+- Pisteet voivat olla negatiivisia. Esimerkki: joukkue 1: -2, joukkue 2: 10, joukkue 1 voittaa.
+- Sama summa = tasapeli.
+
+### 3.2 Tallennettavat luvut
+Per ottelu tallennetaan neljä lukua: `home_r1`, `home_r2`, `away_r1`, `away_r2`. Summat ja voittaja lasketaan palvelimella eikä niitä tallenneta itsenäisinä totuuksina.
+
+### 3.3 Validointi
+- Kokonaisluvut, negatiiviset sallittu.
+- Varoitus (ei esto), jos yhden erän arvo on yli 160 tai epätavallisen pieni. Varmistuskysely käyttäjälle ennen lähetystä.
+- Kaikki neljä lukua vaaditaan.
+
+**[AVOIN]** Tarkka alaraja negatiivisille arvoille (onko teoreettinen minimi?).
+
+### 3.4 Lohkopelin tulos
+- Voitto: 2 sarjapistettä, tasapeli: 1 kummallekin, tappio: 0.
+- Lohkossa pelataan kerran toisiaan vastaan (round robin, n(n-1)/2 ottelua per lohko).
+
+### 3.5 Pudotuspelien tasatilanne
+Kun erät 1 ja 2 antavat tasan:
+
+| Tilanne | Ratkaisu |
+|---|---|
+| Tavallinen pudotuspeli | **Pikauusinta**: kaksi lukua (1 ja 0). Joukkue, jolla on 1, voittaa. Validointi: täsmälleen yksi 1 ja yksi 0. |
+| Sarjan finaali | **Kolmas erä**: tavallinen erä, jonka pisteet lasketaan mukaan summaan. Jos summa on edelleen tasan, pelataan **uusi erä** (neljäs, viides, ...) kunnes voittaja selviää. |
+
+- Aloitusvuoro ja kenttäpuolisko arvotaan kentällä, ei järjestelmässä.
+- Finaali tunnistetaan lipulla `is_series_final`, joka johdetaan pudotuspelipuun viimeisestä kierroksesta. Jokaisella sarjalla (Pro, Normal, Business) on oma finaalinsa. Admin voi tarkistaa lipun.
+- Lisäerät mallinnetaan taulussa `match_extra_round` (ks. kohta 4), ei kiinteinä sarakkeina, koska erien määrä on avoin.
+
+---
+
+## 4. Tietomalli (ehdotus)
+
+Perusperiaate: **tarkista ensin Bracketin skeema** ja käytä sen Tournament, Team, Stage, Group ja Match -käsitteitä. Alla on Kyykkä-laajennukset omina tauluinaan, jotka viittaavat Bracketin tauluihin. Älä muuta Bracketin ydintaulujen merkitystä.
+
+```text
+kyykka_tournament_config
+  tournament_id (FK -> bracket tournament)  PK
+  field_count, match_duration_min, first_match_start,
+  group_to_playoff_break_min, playoff_round_break_min,
+  playoff_seeding_mode, playoff_qualifiers, timezone
+
+kyykka_team_profile
+  team_id (FK)  PK
+  short_name, captain_name, phone (nullable), extra jsonb
+
+kyykka_team_access
+  id PK, tournament_id, team_id,
+  pin_hash, failed_attempts, locked_until,
+  created_at, rotated_at
+
+kyykka_match
+  match_id (FK -> bracket match)  PK
+  field_no (nullable -> "TBA"), field_order (nullable int),
+  scheduled_start (nullable, UTC),
+  home_r1, home_r2, away_r1, away_r2 (nullable int),
+  tiebreak_home (nullable 0/1), tiebreak_away (nullable 0/1),
+  is_series_final bool,
+  result_state (enum, ks. kohta 5),
+  version int            -- optimistinen lukitus
+
+kyykka_match_extra_round
+  id PK, match_id, round_no (3,4,5,...),
+  home_points, away_points
+
+kyykka_result_submission
+  id PK, match_id, submitted_by_team_id, kind (initial | correction),
+  payload jsonb, comment, created_at
+
+kyykka_dispute
+  id PK, match_id, raised_by_team_id,
+  proposed_payload jsonb, comment, created_at,
+  resolved_by_admin_id, resolved_at, resolution_payload jsonb
+
+kyykka_audit_log   (append-only)
+  id PK, tournament_id, match_id (nullable),
+  actor_type (admin | team | system), actor_id,
+  action, before jsonb, after jsonb, created_at
+
+kyykka_standing_override
+  id PK, tournament_id, group_id, ordered_team_ids jsonb,
+  decided_by_admin_id, created_at
+```
+
+Huomioita:
+- `kyykka_audit_log`: ei UPDATE- eikä DELETE-oikeutta sovelluskäyttäjälle (käytä tietokannan oikeuksia tai triggeriä).
+- Kaikki tulosoperaatiot ovat transaktioita, ja `version` estää samanaikaiset ylikirjoitukset.
+- Ajat tallennetaan UTC:nä ja näytetään Europe/Helsinki -ajassa.
+
+---
+
+## 5. Tuloksen tilakone
+
+```text
+Scheduled
+  -> Result Submitted -> Awaiting Confirmation
+        -> Confirmed -> Final
+        -> Disputed -> Admin Review -> Admin Resolved -> Final
+
+(pudotuspeli, summa tasan) 
+  -> Needs Tiebreak -> (lisäkenttä syötetty) -> Awaiting Confirmation
+```
+
+Oikeudet:
+
+| Toiminto | Kuka |
+|---|---|
+| Lähettää tuloksen | Kotijoukkue (kaikki neljä lukua) |
+| Vahvistaa tai kiistää | Vierasjoukkue |
+| Tarkistaa, muokkaa, ratkaisee | Admin |
+| Muuttaa lopullista tulosta | Vain admin (korotettu oikeus, kirjataan lokiin) |
+
+Säännöt:
+- Kiista lukitsee ottelun joukkueilta.
+- Toistettu lähetys ei luo duplikaattia (idempotency key).
+- Pudotuspelissä ottelu ei ole valmis ennen kuin voittaja on yksiselitteinen. Kun erät 1 ja 2 ovat tasan, käyttöliittymä näyttää automaattisesti pikauusinnan tai finaalissa kolmannen erän kentän. Vahvistusprosessi koskee myös näitä kenttiä.
+- Sarjataulukko ja pudotuspelipuu päivittyvät vasta, kun ottelu on `Final`.
+
+**[AVOIN]** Aikaraja vahvistukselle (esim. automaattinen vahvistus tai muistutus, jos vierasjoukkue ei reagoi).
+
+---
+
+## 6. Lohkon sijoitusjärjestys
+
+Lasketaan vain lohkon omista otteluista, jotka ovat tilassa `Final`.
+
+Algoritmi:
+
+1. Järjestä joukkueet **sarjapisteiden** mukaan (enemmän on parempi).
+2. Käsittele jokainen tasapisteryhmä erikseen:
+   - **Kaksi joukkuetta tasan:** keskinäisen ottelun voittaja on edellä. Jos keskinäinen peli päättyi tasan, siirry OKA:an.
+   - **Kolme tai useampi joukkuetta tasan:** ohita keskinäiset ottelut ja järjestä suoraan **OKA:n** mukaan.
+3. **OKA** = joukkueen kaikkien lohko-otteluiden pelipisteiden (erä 1 + erä 2) keskiarvo. Pienempi on parempi. Esimerkki: (25+25+25)/3 = 25.
+4. Jos joukkueet ovat edelleen tasan OKA:n jälkeen, lohko siirtyy tilaan **`needs_admin_decision`**:
+   - Järjestelmä ei koskaan arvo itse.
+   - Pudotuspelien muodostus estetään, kunnes admin on tallentanut järjestyksen (`kyykka_standing_override`).
+   - Päätös kirjataan audit-lokiin (kuka, milloin).
+5. Jos OKA erottelee vain osan kolmen tai useamman joukkueen tasaryhmästä ja jäljelle jää tasan kaksi joukkuetta, niiden välillä **ei** enää katsota keskinäistä ottelua. Ne menevät admin-päätökseen. **[AVOIN: vahvista]**
+
+Epätasaisten lohkojen vaikutus:
+- OKA on keskiarvo, joten se on vertailukelpoinen eri kokoisissa lohkoissa.
+- Sarjapisteet **eivät** ole vertailukelpoisia eri kokoisten lohkojen välillä (isommassa lohkossa pelataan enemmän otteluita). Siksi lohkojen välinen vertailu (esim. paras toinen -sijat) ei saa perustua raakoihin sarjapisteisiin. **[AVOIN]** Jos eri kokoisista lohkoista tarvitaan lohkojen välinen vertailu, sääntö on päätettävä erikseen.
+
+---
+
+## 7. Pudotuspelien seedaus
+
+Seedausvaihtoehto valitaan turnausta luotaessa (`playoff_seeding_mode`). Ehdotetut vaihtoehdot:
+
+| Tila | Kuvaus |
+|---|---|
+| `cross_group` | Lohkon voittaja kohtaa toisen lohkon toiseksi tulleen (tai vastaavan), ja samasta lohkosta tulleet eivät kohtaa ensimmäisellä kierroksella, jos se on mahdollista. |
+| `ranked_overall` | Kaikki etenevät asetetaan yhteiseen järjestykseen sijoituksen mukaan (kaikki voittajat ensin, sitten kakkoset jne.) ja puu muodostetaan perinteisellä seedauksella (1 vs. viimeinen jne.). |
+| `random_draw` | Admin käynnistää arvonnan, järjestelmä ehdottaa parit (samasta lohkosta tulleet erillään), ja admin vahvistaa. Arvonnan siemen ja tulos tallennetaan lokiin. |
+| `manual` | Admin asettaa parit käsin. |
+
+**[AVOIN]** Seuraavat asiat on päätettävä ennen toteutusta:
+- Tarkka sääntö `ranked_overall`-tilan yhteiselle järjestykselle eri kokoisissa lohkoissa (ks. kohta 6, sarjapisteet eivät sovi suoraan vertailuun).
+- Mitä tehdään, jos `playoff_qualifiers` ei ole kahden potenssi (byet vai ei sallittu)?
+- Miten etenevien määrä jaetaan lohkoille, jos lohkot ovat eri kokoisia (sama määrä jokaisesta lohkosta vai suhteessa kokoon)?
+- Tulevatko samasta lohkosta tulleiden välttämissäännöt voimaan vain ensimmäisellä kierroksella?
+
+Bracket-moottori generoi puun. Kyykkä-laajennus tuottaa vain seedatun osallistujalistan.
+
+---
+
+## 8. Aikataulutus ja kentät
+
+### 8.1 Kentän asetus
+- Jokainen ottelu on yhdellä kentällä. Admin asettaa kentän käsin.
+- Ennen asetusta kenttä ja aloitusaika näytetään muodossa **"TBA"**.
+
+### 8.2 Aloitusaikojen laskenta
+Jokaisella kentällä ottelut ketjutetaan `field_order`-järjestyksessä:
+
+```text
+start(n) = first_match_start + (n - 1) * match_duration_min      (kentän n:s ottelu)
+```
+
+Esimerkki: kesto 30 min, alku 17.00, ensimmäinen peli 17.00, seuraava samalla kentällä 17.30.
+
+Pudotuspelit:
+
+```text
+playoff_round_1_start = max(end of all group matches) + group_to_playoff_break_min
+round_k_start        = max(end of round k-1 matches) + playoff_round_break_min
+```
+
+Esimerkki: viimeinen lohkopeli alkaa 18.00 ja kestää 30 min, päättyy 18.30. Tauko 1 h antaa pudotuspelien alun 19.30.
+
+### 8.3 Käytännön säännöt
+- Aloitusaika on **ohjeellinen**. Todellista viivästystä ei lasketa automaattisesti (pikauusinnat, kolmannet erät).
+- Admin voi siirtää yksittäisen ottelun tai koko kentän aikataulua ("+10 min tästä eteenpäin").
+- Jos kenttää ei ole asetettu, aikaa ei lasketa ("TBA").
+- Admin voi vaihtaa ottelujärjestystä kentällä.
+- Selvitä Bracketin oman aikatauluttimen yhteensopivuus. Jos sen malli (kesto, marginaali, kentät) ei riitä, laskenta tehdään Kyykkä-laajennuksessa.
+
+### 8.4 Mitoitus
+Lohko-otteluiden määrä per lohko on n(n-1)/2:
+- 5 joukkuetta: 10 ottelua
+- Normal (80/16): 160 lohkopeliä yhteensä, 30 min kestolla 80 tuntia kenttäaikaa, joten kenttien määrä ratkaisee, mahtuuko turnaus aikaan.
+- Pro (14/2, 7+7): 21 ottelua per lohko, 42 yhteensä.
+
+---
+
+## 9. CSV-tuonti
+
+Lähde: Google Forms → Google Sheets → CSV → admin-tuonti.
+
+Esimerkkiotsikot (nykyinen lomake, muuttuu vielä): Aikaleima, Sähköpostiosoite, Joukkueen nimi, Joukkueen nimen lyhenne, Kapteenin nimi (kapteeni on 1. pelaaja), Pelaajan 2-6 nimi, maksukuittaus, kysymykset ja toiveet, tietosuojahyväksyntä. Tulossa: **puhelinnumero**.
+
+Periaatteet:
+- **Sarakkeiden yhdistäminen (column mapping):** admin valitsee, mikä CSV-sarake vastaa mitäkin kenttää. Lomakkeen muutokset eivät riko tuontia.
+- API:n kannalta tarpeelliset kentät: joukkueen nimi, lyhenne, kapteenin nimi, puhelinnumero (valinnainen).
+- Muut sarakkeet tallennetaan lisätietoina (`extra`) tai ohitetaan. Tallenna vain tarpeellinen (henkilötiedot, PoWin tietosuojaseloste).
+- Käytä oikeaa CSV-jäsennintä (pilkkuja ja lainausmerkkejä otsikoissa ja soluissa).
+- Esikatselu ja validointi ennen kirjoitusta: duplikaatit (nimi, lyhenne), pakolliset kentät, pituudet.
+- Ei koskaan suoraan tuotantoon validoimatta. Tallenna kuka tuonnin teki ja milloin.
+- Tuonnin jälkeen: PIN-koodien generointi ja PIN-listan vienti.
+
+---
+
+## 10. Sivut
+
+Julkiset:
+- Käynnissä olevien turnausten valinta (etusivu)
+- Turnauksen kotisivu, aikataulu (kenttä + aloitusaika tai "TBA"), sarjataulukot, pudotuspelipuu, julkaistut tulokset
+
+Joukkue:
+- Turnauksen valinta → joukkue + PIN
+- Joukkueen näkymä: nykyinen ja tulevat ottelut (kenttä ja aika), otteluhistoria, tuloksen syöttö (neljä lukua + tarvittaessa pikauusinta/lisäerä), vahvistus, kiistan avaus, sarjataulukko ja puu
+- Mobiili ensin: iso kosketusalue, vähän vaiheita, toimii hitaalla yhteydellä, uudelleenyritys tulosten lähetykseen
+
+Admin:
+- Dashboard ja turnauksen seuranta
+- Turnauksen konfiguraatio (kentät, kesto, tauot, seedaus)
+- Joukkueiden hallinta, CSV-tuonti, PIN-hallinta
+- Lohkot, ottelut, kenttien ja aikataulun hallinta (siirrä aikataulua)
+- Kiistakeskus (alkuperäinen lähetys, ehdotettu korjaus, kommentit, historia, ratkaisu)
+- Tasatilanteiden ratkaisu (`needs_admin_decision`)
+- Audit-loki ja tilastot
+
+---
+
+## 11. Turvallisuus ja luotettavuus (tiivistelmä)
+
+- HTTPS, turvalliset evästeet/tokenit, palvelinpuolen oikeustarkistus kaikissa mutaatioissa
+- Rate limiting PIN-kirjautumiselle ja tulosten lähetykselle
+- Syötteiden validointi (tulokset, tuonti)
+- Idempotentit kirjoitukset, transaktiot, optimistinen lukitus
+- Append-only audit
+- Automaattiset PostgreSQL-varmuuskopiot ja palautustesti ennen tuotantoa
+- Erilliset staging- ja tuotantoasetukset
+- AGPL-3.0: lähdekoodi tarjotaan käyttäjille, dokumentoitava ennen tuotantoa (ei oikeudellinen neuvo)
+
+---
+
+## 12. Hyväksymistestit (lisäykset aiempaan)
+
+Sääntöihin liittyvät testit:
+- Pelitulos: summa, negatiiviset arvot, tasapeli, voittajan laskenta
+- Sarjapisteet 2/1/0
+- Sijoitus: kaksi joukkuetta tasan (keskinäinen ottelu ratkaisee), keskinäinen peli tasan (OKA ratkaisee), kolme joukkuetta tasan (OKA), OKA tasan (admin-päätös vaaditaan, pudotuspelien muodostus estetty)
+- Epätasaiset lohkot (esim. 7 + 6)
+- Pudotuspelin tasapeli: pikauusinta (1/0), finaalin kolmas erä, finaalin tasapeli kolmannen erän jälkeen (uusi erä)
+- Aikataulu: kentän ketjutus, lohko–pudotus-tauko, kierrostauko, aikataulun siirto, "TBA" ilman kenttää
+- Seedaustilat: jokainen vaihtoehto, samasta lohkosta tulleiden välttäminen
+- Kolme samanaikaista turnausta, samanaikaiset tulokset
+- Luvaton mutaatio epäonnistuu, duplikaattilähetys on turvallinen, audit täydellinen
+
+---
+
+## 13. Avoimet päätökset (yhteenveto)
+
+1. Ohitetaanko turnausvalinta, kun käynnissä on vain yksi turnaus?
+2. Tarkka alaraja erän pisteille ja varoitusrajat.
+3. Aikaraja tai automaattinen vahvistus, jos vierasjoukkue ei vahvista.
+4. Kahden joukkueen jäännöstasatilanne OKA:n jälkeen: admin-päätös (ehdotus) vai keskinäinen peli?
+5. Lohkojen välinen vertailu eri kokoisten lohkojen välillä (sarjapisteet eivät ole vertailukelpoisia).
+6. Seedauksen tarkat säännöt, byet, etenevien jako epätasaisille lohkoille.
+7. Admin-tunnusten määrä ja tunnistautumistapa (2FA).
+8. CSV-skeeman lopullinen muoto (puhelinnumero tulossa).
+9. Bracket-julkaisun tarkka versio tai commit sekä upstream-analyysin tulokset (kohdat 7-9 kehitysjärjestyksessä).
+10. Azure-konttialusta ja AGPL-3.0-käytäntö.

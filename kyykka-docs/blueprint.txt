@@ -1,0 +1,272 @@
+Kyykkä Tournament Management System
+Pre-Development Blueprint — Open Source Bracket Foundation + Kyykkä Extensions
+Foundation: evroon/bracket. Target: Microsoft Azure with an existing custom domain. Goal: reuse the open-source tournament engine and add the Kyykkä-specific workflow, scoring, access and operational features.
+1. Executive Decision
+Use evroon/bracket as the technical foundation instead of building a tournament engine from scratch.
+•	Reuse tournament, group, round-robin, elimination, scheduling, team and public-view functionality where it fits.
+•	Extend the foundation rather than creating a parallel tournament model.
+•	Use PostgreSQL, matching the foundation and its deployment model.
+•	Deploy the application as containers on Azure.
+•	Implement Kyykkä-specific result confirmation, disputes, scoring and team access as extensions.
+•	Keep tournament structures data-driven and configurable.
+•	Treat AGPL-3.0 compliance as an explicit project workstream.
+2. Original Kyykka.app Requirements
+The original specification defines a mobile-friendly browser application for tournament management and match-result reporting.
+Admin
+•	Create and manage tournaments, groups and playoff brackets.
+•	Add/edit/remove teams.
+•	Monitor progress and matches.
+•	Resolve disputes and override results.
+•	Access statistics and management tools.
+•	Manage team access.
+Team Player
+•	Use the site on a phone without installation.
+•	Find/access the team.
+•	View current and upcoming matches.
+•	Submit results.
+•	Confirm opponent results.
+•	View standings and brackets.
+3. Required Match Workflow
+1.	Match is created with home and away teams; status Scheduled.
+2.	Home team submits result; status Awaiting Confirmation.
+3.	Away team accepts or disputes.
+4.	A dispute locks normal participant editing.
+5.	Admin reviews submitted/proposed results, explanations and history.
+6.	Admin resolves the dispute; result becomes final and updates standings/brackets.
+4. Audit Trail
+•	Record match creation, result submission, confirmation, dispute, administrative edits and resolution.
+•	Keep audit records append-only.
+•	Record actor and timestamp for administrative decisions.
+5. Bracket Foundation vs. Kyykkä Extensions
+Area	Reuse from Bracket	Kyykkä work
+Tournament management	Yes	Configuration and branding
+Teams / players	Yes	Secure tournament participation/access
+Groups / round robin	Yes	Kyykkä qualification/ranking
+Playoffs / elimination	Yes	Qualification and seeding rules
+Scheduling / courts	Yes	Tournament-specific constraints
+Public views	Yes	Kyykkä mobile presentation
+REST API / backend	Extend	Kyykkä endpoints
+PostgreSQL database	Yes	Kyykkä fields/entities
+Result entry	Partial	Two-party confirmation workflow
+Disputes	No / custom	Locking, review, resolution
+Kyykkä scoring	Custom	Implement in phase 2
+OKA / head-to-head	Custom	Implement as ranking rules
+QR/PIN access	Custom	Secure mobile access
+Google Forms import	Custom	CSV/Sheets pipeline
+Realtime monitoring	Extend	Operational dashboard
+6. Tournament Model
+One application and one database can host multiple simultaneous tournaments. Tournament data must be isolated by tournament.
+•	Pro Series example: 14 teams, 2 groups, 8 team playoffs.
+•	Normal Series example: 80 teams, 16 groups, 32 team playoff.
+•	Business Series example: 40 teams, 8 groups, 16 team playoffs.
+•	These are configuration presets, not hard-coded series types.
+•	Group count, team count, playoff qualifiers and supported playoff format must be configurable.
+7. Proposed Azure Architecture
+Browser → HTTPS/custom domain → Azure containerized application → PostgreSQL
+•	Frontend: existing Bracket React/Vite application, extended for Kyykkä mobile workflows.
+•	Backend: existing Bracket Python/FastAPI application, extended with Kyykkä logic/API.
+•	Database: Azure Database for PostgreSQL Flexible Server.
+•	Containers: Azure Container Apps or equivalent Azure container platform.
+•	Secrets: Azure Key Vault or secure platform secret storage.
+•	Monitoring: Azure Monitor/Application Insights where compatible.
+•	Optional Blob Storage for exports/assets.
+Local development should use Docker with PostgreSQL. Production should use managed PostgreSQL rather than a database container.
+8. Data Model Strategy
+•	Inspect the existing Bracket schema before adding new entities.
+•	Reuse existing Tournament, Team, Stage, Group and Match concepts wherever possible.
+•	Keep reusable Team identity separate from tournament participation where the foundation permits it.
+•	Represent Kyykkä result workflow explicitly.
+•	Do not build a second parallel bracket engine.
+•	Audit history must be append-only.
+9. Kyykkä Result State Machine
+Scheduled → Result Submitted → Awaiting Confirmation → Confirmed
+Awaiting Confirmation → Disputed → Admin Review → Admin Resolved → Final
+Permissions
+•	Home team: submit its own result.
+•	Away team: confirm or dispute.
+•	Admin: review, edit and resolve.
+•	Public users: read published information only.
+•	Server-side authorization is mandatory.
+Idempotency and locking
+•	Repeated submissions must not create duplicates.
+•	Disputed matches are locked for normal participants.
+•	Final results require elevated permission to change.
+•	Concurrent operations must be transactional.
+10. Dispute Center
+•	Match/tournament context.
+•	Original submission.
+•	Away team's proposed correction.
+•	Explanation/comments.
+•	Timestamped history.
+•	Current state.
+•	Admin resolution and final result.
+11. Mobile Team Experience
+The original requirement allows team selection by shortened name. Name-only access is not secure enough for production; use an identifier plus PIN/QR or another authorization mechanism.
+•	Current match first.
+•	Large touch targets.
+•	Minimal steps.
+•	Clear Submit / Confirm / Dispute actions.
+•	Good behavior on slow connections.
+•	No access to other teams' private operations.
+12. Google Forms / Team Import
+Recommended flow: Google Forms → Google Sheets → CSV or future integration → Admin Import → validation/preview → confirmation → tournament participants.
+•	Validate before writing to a live tournament.
+•	Detect duplicate names/identifiers.
+•	Record who imported and when.
+•	Never import unvalidated data directly into production tournament state.
+13. Public Pages
+•	Tournament home.
+•	Schedule.
+•	Group standings.
+•	Playoff bracket.
+•	Published results.
+•	Optional live spectator display.
+Do not expose credentials, private disputes or administrative data.
+14. Team Pages
+•	Team access/search.
+•	Team dashboard.
+•	Current and upcoming matches.
+•	Match history.
+•	Result submission.
+•	Result confirmation.
+•	Dispute submission.
+•	Standings and bracket.
+15. Admin Pages
+•	Admin dashboard.
+•	Tournament configuration.
+•	Team management and import.
+•	Group/stage management.
+•	Match management.
+•	Dispute center.
+•	Tournament monitoring.
+•	Audit/history.
+•	Statistics.
+16. Kyykkä Scoring & Ranking — Phase 2
+The original specification explicitly places Kyykkä-specific scoring/ranking after the core system is functional.
+•	Kyykkä score entry.
+•	Automatic group ranking.
+•	OKA calculation.
+•	Head-to-head tiebreakers.
+•	Score difference and other agreed criteria.
+•	Configurable ranking rules.
+Exact mathematical rules must be supplied and approved before implementation; this blueprint does not invent missing Kyykkä rules.
+17. Authentication & Authorization
+•	Strong authentication for admins.
+•	Secure team access; no name-only authorization.
+•	Server-side authorization on all mutations.
+•	Tournament-scoped permissions.
+•	Auditable admin actions.
+•	No secrets in source control.
+18. Security
+•	HTTPS in production.
+•	Secure tokens/cookies according to selected auth model.
+•	Input validation for results and imports.
+•	Duplicate-submission protection.
+•	Rate limiting where appropriate.
+•	Backups and restore testing.
+•	Dependency/container scanning.
+•	AGPL-3.0 review before production.
+This is an engineering blueprint, not legal advice.
+19. Realtime & Monitoring
+The original requirement calls for real-time tournament monitoring. Reuse the foundation's update mechanisms where possible and add WebSocket/SSE-style realtime only where necessary.
+•	Admin progress dashboard.
+•	Optional public live display.
+•	Operational logs with tournament/match context.
+•	Health checks.
+20. Reliability
+•	Transactional result operations.
+•	Idempotent writes.
+•	Append-only audit.
+•	Automated PostgreSQL backups.
+•	Restore test before production.
+•	Container health checks.
+•	Separate staging and production configuration.
+•	Graceful handling of temporary network/database failures.
+21. Testing Strategy
+Foundation verification
+•	Run the unmodified upstream application locally.
+•	Run existing tests.
+•	Create sample tournaments.
+•	Verify groups, round robin, elimination and standings.
+Kyykkä workflow tests
+•	Home submits.
+•	Away confirms.
+•	Away disputes.
+•	Disputed match locks.
+•	Admin resolves.
+•	Final result updates standings/bracket.
+•	Unauthorized mutation fails.
+•	Duplicate submissions are safe.
+•	Audit history is complete.
+Scale tests
+•	14-team Pro.
+•	80-team / 16-group Normal.
+•	40-team / 8-group Business.
+•	Three concurrent tournaments.
+•	Concurrent result submissions.
+22. Development Order
+7.	Pin the selected Bracket release/commit and document it.
+8.	Run the unmodified system locally with Docker.
+9.	Map database entities, API and permission model.
+10.	Create Kyykkä extension structure.
+11.	Implement tournament configuration and validation.
+12.	Verify Pro/Normal/Business structures.
+13.	Implement secure team access.
+14.	Implement result state machine.
+15.	Implement disputes and audit history.
+16.	Adapt mobile team UI.
+17.	Implement CSV/Google Forms import.
+18.	Implement Kyykkä scoring and ranking.
+19.	Add realtime monitoring where needed.
+20.	Add production security, backups and monitoring.
+21.	Deploy staging to Azure.
+22.	Run acceptance tests.
+23.	Deploy production and connect the domain.
+23. MVP Definition of Done
+•	Admin can create/configure tournaments.
+•	Pro, Normal and Business examples work without source-code changes.
+•	Teams can be imported with csv and managed.
+•	Teams can securely access their own view.
+•	Home team can submit.
+•	Away team can confirm/dispute.
+•	Disputed matches lock.
+•	Admin can resolve.
+•	Important actions are auditable.
+•	Standings/brackets update after final results.
+•	Public mobile pages work.
+•	Admin monitoring works.
+•	Three tournaments can operate simultaneously.
+•	Azure deployment is reliable.
+•	Backup/restore is tested.
+•	Open-source obligations are documented.
+24. Future Features
+•	QR login.
+•	Match notifications.
+•	Advanced statistics.
+•	Multiple tournament seasons.
+•	Spectator/live displays.
+•	Bracket API integrations.
+•	Expanded Kyykkä statistics.
+•	Automated registration integrations.
+•	Additional ranking systems.
+25. Decisions Before Coding
+•	Confirm exact Bracket release/commit.
+•	Complete source-level data-model/API review.
+•	Confirm AGPL-3.0 compliance approach.
+•	Select Azure container platform.
+•	Select team authentication method.
+•	Document exact Kyykkä scoring/ranking rules.
+•	Define import CSV schema.
+•	Define admin roles.
+•	Define tournament configuration rules.
+•	Prepare acceptance datasets for all three tournament examples.
+26. Final Architecture Decision
+Recommended implementation: a Kyykkä-focused fork/extension of evroon/bracket, deployed as containers on Azure and backed by managed PostgreSQL.
+The central principle is to reuse the mature tournament/bracket foundation and concentrate custom development on Kyykkä requirements: result confirmation, disputes, scoring, ranking, secure team access, mobile workflow and tournament operations.
+
+
+New details:
+
+The domain will be: kyykka.app
+every game is assigned to one field. Manually put down by the admin? if this it says “TBA” before.
+In the first view for the user there should be selection of running tournaments. This is for the occasion when there is multiple tournaments same time running.

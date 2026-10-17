@@ -1,3 +1,18 @@
+# kyykka.app
+
+Kyykkä-turnausten hallintajärjestelmä, jota ylläpitää Polytekninen Willimiesklubi.
+
+> **Alkuperä ja lisenssi:** Tämä projekti pohjautuu [evroon/bracket](https://github.com/evroon/bracket)-projektiin
+> (commit [`d3885edc`](https://github.com/evroon/bracket/commit/d3885edc), 16.10.2026), joka on lisensoitu
+> [AGPL-3.0](LICENSE):lla. Polytekninen Willimiesklubi on muokannut koodia vuodesta 2026 alkaen. Tämä projekti
+> on itsenäinen fork, eikä se ole Bracketin alkuperäisen tekijän ylläpitämä. Koko projekti on lisensoitu AGPL-3.0:lla.
+>
+> Lähdekoodi: https://github.com/Polytekninen-Willimiesklubi/kyykka-app
+
+Alla on Bracketin alkuperäinen README.
+
+---
+
 <p align="center">
   <img
     width="500"

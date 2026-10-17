@@ -1,0 +1,95 @@
+# CLAUDE.md: Kyykkä Tournament Management System
+
+Tämä tiedosto kertoo agentille, miten tässä repositoriossa työskennellään. Lue se ja `kyykka-docs/`-kansion dokumentit ennen kuin muutat mitään.
+
+## Projekti lyhyesti
+
+Kyykkä-turnausten hallintajärjestelmä osoitteessa kyykka.app. Pohjana on evroon/bracket (fork), jota laajennetaan Kyykkä-työnkuluilla: tuloksen kaksivaiheinen vahvistus, kiistat, pisteytys ja sijoitus, joukkuekohtainen PIN-pääsy, aikataulutus ja CSV-tuonti. Tuotanto pyörii kontteina Azuressa ja tietokantana on hallittu PostgreSQL.
+
+## Totuuden lähteet
+
+1. `kyykka-docs/kyykka-technical-spec.md`: määrittely ja säännöt. Tämä on ensisijainen lähde.
+2. `kyykka-docs/blueprint.txt`: alkuperäinen Pre-Development Blueprint.
+3. `kyykka-docs/upstream-analysis.md`: Bracketin todellinen skeema, API ja rajoitteet (syntyy ensimmäisessä tehtävässä).
+
+Jos lähteet ovat ristiriidassa, kysy minulta. Älä ratkaise ristiriitaa itse.
+
+## Tärkeimmät säännöt
+
+- **Älä arvaa avoimia kohtia.** Määrittelyssä `[AVOIN]`-merkityt asiat ovat päättämättä. Kun työ koskee sellaista, pysähdy ja kysy. Älä keksi kyykän sääntöjä.
+- **Älä rakenna toista turnausmoottoria.** Käytä Bracketin Tournament-, Team-, Stage-, Group- ja Match-käsitteitä. Kyykkä-lisäykset tehdään omiin tauluihin ja moduuleihin, jotka viittaavat Bracketin tauluihin.
+- **Tämä on hard fork.** Pohjana on yksi kiinnitetty Bracketin versio, eikä upstream-päivityksiä oteta jatkossa. Bracketin koodia saa muokata, kun se on perusteltua. Kirjaa merkittävät muutokset upstream-koodiin tiedostoon `kyykka-docs/upstream-changes.md` (tiedosto, syy, muutos), jotta tiedetään mikä on alkuperäistä ja mikä omaa.
+- **Pidä Kyykkä-koodi erillään.** Uusi koodi omaan kansioonsa/moduuliinsa, ei sekoitettuna upstream-tiedostoihin, ellei se ole välttämätöntä.
+- **Rakenteet ovat dataa, eivät koodia.** Pro/Normal/Business ovat konfiguraatioesiasetuksia. Älä kovakoodaa sarjatyyppejä, lohkomääriä tai joukkuemääriä.
+
+## Toimintaperiaatteet
+
+### Oikeudet ja tietoturva
+- Kaikki mutaatiot tarkistetaan **palvelimella**. Käyttöliittymän piilotus ei ole oikeudenhallintaa.
+- Oikeudet ovat turnauskohtaisia. Joukkue näkee ja muuttaa vain oman turnauksensa ja oman joukkueensa asioita.
+- PIN-koodit tallennetaan hajautettuina (hash), ei selkotekstinä. PIN-kirjautumiselle on rate limiting.
+- Ei salaisuuksia versionhallintaan (avaimet, salasanat, yhteysmerkkijonot). Käytä ympäristömuuttujia ja `.env.example`-tiedostoa.
+- Syötteet validoidaan (tulokset, CSV-tuonti). Henkilötietoja tallennetaan vain tarvittava.
+
+### Tulokset ja tilakone
+- Noudata määrittelyn tilakonetta (kohta 5). Kotijoukkue lähettää, vierasjoukkue vahvistaa tai kiistää, admin ratkaisee.
+- Tulosoperaatiot ovat **transaktioita** ja **idempotentteja** (duplikaattilähetys ei saa luoda toista tulosta). Käytä versiokenttää tai vastaavaa samanaikaisuuden hallintaan.
+- Kiistan alla oleva ottelu on lukittu joukkueilta. Lopullisen tuloksen muuttaminen vaatii admin-oikeuden ja kirjautuu lokiin.
+- Pelitulos, voittaja, sarjapisteet ja OKA **lasketaan palvelimella** tallennetuista erätuloksista. Niitä ei tallenneta itsenäisinä totuuksina.
+
+### Audit-loki
+- Audit-loki on **append-only**. Ei UPDATE- eikä DELETE-oikeutta sovelluskäyttäjälle.
+- Kirjaa ottelun luonti, tuloksen lähetys, vahvistus, kiista, admin-muutokset ja ratkaisut: kuka, milloin, mitä (ennen ja jälkeen).
+
+### Ajat
+- Tallenna ajat UTC:nä, näytä Europe/Helsinki -ajassa.
+
+### Sijoitus ja tasatilanteet
+- Sijoituslogiikka noudattaa määrittelyn kohtaa 6. Järjestelmä **ei koskaan arvo itse**. Ratkaisematon tasatilanne siirtää lohkon tilaan `needs_admin_decision`, ja pudotuspelien muodostus estetään.
+- Jokaiselle sääntöhaaralle tehdään oma testi.
+
+## Työskentelytapa
+
+- **Etene pienissä paloissa** määrittelyn kohdan 22 (kehitysjärjestys) mukaan. Älä hyppää vaiheiden yli.
+- **Suunnittele ennen toteutusta** isommissa muutoksissa. Esitä suunnitelma ja odota hyväksyntääni ennen kuin kirjoitat paljon koodia.
+- **Testit mukana.** Jokainen ominaisuus tulee testien kanssa. Aja olemassa olevat testit ennen ja jälkeen muutoksen. Älä poista tai heikennä testejä saadaksesi vihreää.
+- **Yksi haara per ominaisuus** (`feature/...`), selkeät commitit. Älä pushaa suoraan `main`-haaraan.
+- **Älä tee tuhoavia toimia** (tietokannan nollaus, `git reset --hard`, force push, tiedostojen poisto) kysymättä ensin.
+- Kun jokin ei toimi tai olettamus osoittautuu vääräksi, kerro se suoraan ja ehdota vaihtoehtoa. Älä kiertele ongelmaa hiljaa.
+- Pidä yhteenvedot lyhyinä: mitä tehtiin, mitä testattiin, mitä jäi avoimeksi.
+
+## Komennot
+
+Täytetään upstream-analyysin jälkeen. Kirjaa tähän, kun ne on varmistettu ajamalla:
+
+- Käynnistys paikallisesti (Docker): `TODO`
+- Backend-testit: `TODO`
+- Frontend-testit ja lint: `TODO`
+- Tietokantamigraatiot: `TODO`
+
+## Lisenssi (AGPL-3.0)
+
+Bracket (https://github.com/evroon/bracket) on AGPL-3.0-lisensoitu, joten koko tämä sovellus on AGPL-3.0, myös itse kirjoitettu koodi. Upstream-päivityksiä ei tarvitse seurata, mutta seuraavat ovat pakollisia:
+
+- **Älä poista tai muuta `LICENSE`-tiedostoa** äläkä vaihda lisenssiä. Uusiin tiedostoihin ei saa lisätä AGPL:n kanssa ristiriitaisia lisenssiehtoja.
+- **Älä poista alkuperäisiä tekijänoikeusmerkintöjä** Bracketin tiedostoista, README:stä tai käyttöliittymästä.
+- **README:ssä on alkuperämerkintä:** pohjautuu evroon/bracket-projektiin (AGPL-3.0), käytetty pohjaversio (tag/commit) ja maininta, että Polytekninen Willimiesklubi on muokannut koodia vuodesta 2026 alkaen.
+- **Sovelluksessa on näkyvä linkki lähdekoodiin** (https://github.com/Polytekninen-Willimiesklubi/kyykka-app), esim. alatunnisteessa. Älä poista sitä.
+- **Tuotannossa ajetaan vain sitä koodia, joka on julkisessa repossa.** Ei muutoksia pelkästään palvelimelle.
+- Uudet riippuvuudet: tarkista, että lisenssi on yhteensopiva AGPL-3.0:n kanssa (esim. MIT, BSD, Apache-2.0, LGPL, GPL-3.0). Kysy, jos olet epävarma.
+
+Tämä ei ole oikeudellista neuvontaa.
+
+## Ensimmäinen tehtävä (ei koodausta)
+
+1. ~~Valitse pohjaversio.~~ Tehty: pohjana on evroon/bracket master, commit `d3885edc` (16.10.2026). Tämä on uudempi kuin v3.0.0-rc1, ja mukana ovat tietoturvakorjaukset #1721 ja #1660.
+2. Aja muokkaamaton Bracket paikallisesti Dockerilla ja aja sen olemassa olevat testit.
+3. Luo esimerkkiturnaus ja tarkista lohkot, round robin, pudotuspelit ja sarjataulukko.
+4. Kirjoita `kyykka-docs/upstream-analysis.md`, jossa verrataan Bracketia määrittelyyn:
+   - tietomalli: Tournament, Team, Stage, Group, Match
+   - tulosmalli: yksi luku per joukkue vai useampi? Meillä on neljä lukua per ottelu (kaksi erää per joukkue)
+   - aikataulutus ja kentät: tukeeko kentän asetusta, ottelun kestoa, taukoja ja "TBA"-tilaa
+   - käyttäjä- ja oikeusmalli: voiko joukkuekohtaisen PIN-pääsyn lisätä, ja miten admin-tunnistautuminen toimii
+   - API ja päivitysmekanismit (realtime)
+   - mikä on käytettävissä sellaisenaan, mikä vaatii laajennuksen ja mitkä määrittelyn oletukset eivät pidä
+5. Pysähdy ja esitä analyysi minulle. Älä aloita toteutusta ennen hyväksyntääni.
