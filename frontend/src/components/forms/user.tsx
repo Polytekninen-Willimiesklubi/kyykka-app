@@ -34,18 +34,8 @@ export default function UserForm({ user, t, i18n }: { user: UserPublic; t: any; 
   });
 
   const locales = [
-    { value: 'de', label: '🇩🇪 German' },
-    { value: 'el', label: '🇬🇷 Greek' },
-    { value: 'en', label: '🇺🇸 English' },
-    { value: 'es', label: '🇪🇸 Spanish' },
-    { value: 'fa', label: '🌐 Persian' },
-    { value: 'fr', label: '🇫🇷 French' },
-    { value: 'it', label: '🇮🇹 Italian' },
-    { value: 'ja', label: '🇯🇵 Japanese' },
-    { value: 'nl', label: '🇳🇱 Dutch' },
-    { value: 'pt', label: '🇵🇹 Portuguese' },
-    { value: 'sv', label: '🇸🇪 Swedish' },
-    { value: 'zh', label: '🇨🇳 Chinese' },
+    { value: 'fi', label: '🇫🇮 Suomi' },
+    { value: 'en', label: '🇬🇧 English' },
   ];
 
   const changeLanguage = (newLocale: string | null) => {

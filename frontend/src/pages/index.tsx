@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import TournamentsCardTable from '@components/card_tables/tournaments';
-import TournamentModal from '@components/modals/tournament_modal';
+import KyykkaTournamentModal from '@components/modals/kyykka_tournament_modal';
 import { TournamentFilter } from '@components/utils/tournament';
 import { capitalize } from '@components/utils/util';
 import { checkForAuthError, getTournaments } from '@services/adapter';
@@ -26,11 +26,11 @@ export default function HomePage() {
         <Grid.Col span="content" className={classes.fullWithMobile}>
           <Select
             size="md"
-            placeholder="Pick value"
+            placeholder={t('filter_placeholder')}
             data={[
-              { label: 'All', value: 'ALL' },
-              { label: 'Archived', value: 'ARCHIVED' },
-              { label: 'Open', value: 'OPEN' },
+              { label: t('filter_all'), value: 'ALL' },
+              { label: t('filter_archived'), value: 'ARCHIVED' },
+              { label: t('filter_open'), value: 'OPEN' },
             ]}
             allowDeselect={false}
             value={filter}
@@ -39,7 +39,7 @@ export default function HomePage() {
           />
         </Grid.Col>
         <Grid.Col span="content" className={classes.fullWithMobile}>
-          <TournamentModal swrTournamentsResponse={swrTournamentsResponse} />
+          <KyykkaTournamentModal swrTournamentsResponse={swrTournamentsResponse} />
         </Grid.Col>
       </Grid>
       <TournamentsCardTable swrTournamentsResponse={swrTournamentsResponse} />

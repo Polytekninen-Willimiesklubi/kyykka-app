@@ -1,6 +1,7 @@
 import { Center, Group, Image, Text, Title, UnstyledButton } from '@mantine/core';
 
 import PreloadLink from '@components/utils/link';
+import i18n from '../../../i18n';
 
 export function Brand() {
   return (
@@ -10,9 +11,9 @@ export function Brand() {
           <Image
             style={{ width: '38px', marginRight: '0px' }}
             src="/favicon.svg"
-            alt="Bracket logg"
+            alt={i18n.t('brand_logo_alt')}
           />
-          <Title style={{ height: '38px', marginBottom: '0.4rem' }}>Bracket</Title>
+          <Title style={{ height: '38px', marginBottom: '0.4rem' }}>kyykka.app</Title>
         </Group>
       </UnstyledButton>
     </Center>
@@ -27,10 +28,10 @@ export function BrandFooter() {
           mb="0.25rem"
           style={{ width: '32px', marginRight: '0px' }}
           src="/favicon.svg"
-          alt="Bracket logg"
+          alt={i18n.t('brand_logo_alt')}
         />
         <Text size="xl" ml="0.75rem">
-          Bracket
+          kyykka.app
         </Text>
       </Center>
     </Center>

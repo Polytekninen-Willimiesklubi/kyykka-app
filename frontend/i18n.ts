@@ -8,7 +8,10 @@ i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    fallbackLng: 'en',
+    // Finnish by default, regardless of the browser language. A language picked by the user
+    // (query string or localStorage) still takes precedence.
+    fallbackLng: 'fi',
+    detection: { order: ['querystring', 'localStorage'] },
     defaultNS: 'common',
     interpolation: {
       escapeValue: false,

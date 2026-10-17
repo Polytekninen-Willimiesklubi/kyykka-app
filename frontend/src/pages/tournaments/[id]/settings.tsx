@@ -45,13 +45,14 @@ import {
   updateTournament,
 } from '@services/tournament';
 import dayjs from 'dayjs';
+import i18n from '../../../../i18n';
 
 export function TournamentLogo({ tournament }: { tournament: Tournament | null }) {
   if (tournament == null || tournament.logo_path == null) return null;
   return (
     <Image
       radius="md"
-      alt="Logo of the tournament"
+      alt={i18n.t('tournament_logo_alt')}
       src={`${getBaseApiUrl()}/static/tournament-logos/${tournament.logo_path}`}
     />
   );
@@ -176,16 +177,7 @@ function GeneralTournamentForm({
         {...form.getInputProps('name')}
       />
 
-      <Select
-        withAsterisk
-        data={clubs.map((p) => ({ value: `${p.id}`, label: p.name }))}
-        label={capitalize(t('clubs_title'))}
-        placeholder={t('club_select_placeholder')}
-        searchable
-        limit={20}
-        mt="lg"
-        {...form.getInputProps('club_id')}
-      />
+      {/* Kyykkä: all tournaments belong to the single PoWi club, so the club is not shown. */}
 
       <Fieldset legend={t('planning_of_matches_legend')} mt="lg" radius="md">
         <Text fz="sm">{t('planning_of_matches_description')}</Text>

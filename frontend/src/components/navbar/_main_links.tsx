@@ -73,7 +73,6 @@ export function getBaseLinksDict() {
   const { t } = useTranslation();
 
   return [
-    { link: '/clubs', label: capitalize(t('clubs_title')), links: [], icon: IconUsers },
     { link: '/', label: capitalize(t('tournaments_title')), links: [], icon: IconHome },
     {
       link: '/user',
@@ -86,12 +85,18 @@ export function getBaseLinksDict() {
       link: '',
       label: t('more_title'),
       links: [
-        { link: 'https://docs.bracketapp.nl/', label: t('website_title'), icon: IconBrowser },
+        // The source code link is required by the AGPL-3.0 license.
         {
-          link: 'https://github.com/evroon/bracket',
-          label: t('github_title'),
+          link: 'https://github.com/Polytekninen-Willimiesklubi/kyykka-app',
+          label: t('source_code_title'),
           icon: IconBrandGithub,
         },
+        {
+          link: 'https://github.com/evroon/bracket',
+          label: t('bracket_project_title'),
+          icon: IconBrandGithub,
+        },
+        { link: 'https://docs.bracketapp.nl/', label: t('website_title'), icon: IconBrowser },
         { link: `${getBaseApiUrl()}/docs`, label: t('api_docs_title'), icon: IconBook },
       ],
     },

@@ -9,7 +9,7 @@ import { DoubleHeader, getTournamentHeadTitle } from '@components/dashboard/layo
 import { NoContent } from '@components/no_content/empty_table_info';
 import { StandingsTableForStageItem } from '@components/tables/standings';
 import { TableSkeletonTwoColumns } from '@components/utils/skeletons';
-import { responseIsValid, setTitle } from '@components/utils/util';
+import { capitalize, responseIsValid, setTitle } from '@components/utils/util';
 import { StagesWithStageItemsResponse } from '@openapi';
 import { getStagesLive } from '@services/adapter';
 import { getTournamentResponseByEndpointName } from '@services/dashboard';
@@ -54,8 +54,8 @@ export function StandingsContent({
   if (rows.length < 1) {
     return (
       <NoContent
-        title={`${t('could_not_find_any_alert')} ${t('teams_title')}`}
-        description=""
+        title={capitalize(t('teams_title'))}
+        description={t('empty_list_description')}
         icon={<AiOutlineHourglass />}
       />
     );
