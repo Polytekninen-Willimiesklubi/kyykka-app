@@ -26,6 +26,7 @@ Pelaajilla **ei ole käyttäjätilejä**. Pelaajista ei tallenneta käyttäjäti
 - Yksi rooli. Admin voi luoda ja muokata turnauksia, hallita joukkueita, asettaa kenttiä, ratkaista kiistat, ratkaista tasatilanteet ja seurata turnauksen etenemistä.
 - **Yksi yhteinen admin-tunnus kaikille järjestäjille** (päätetty 2026-10-17). Audit-lokiin kirjataan toimijaksi "admin". Yksittäistä järjestäjää ei eritellä.
 - Admin-sivut ovat osoitteessa `kyykka.app/admin`.
+- **Yksi kerho "PoWi"** (päätetty 2026-10-17). Bracket vaatii, että jokainen turnaus kuuluu kerhoon (club), ja kerho määrää käyttöoikeudet. Sovellus luo kerhon automaattisesti ja liittää yhteisen admin-tunnuksen siihen. Kerhon valinta ja kerhosivut piilotetaan adminilta, ja kaikki turnaukset luodaan tämän kerhon alle.
 - Tunnistautuminen käyttäjätunnuksella ja salasanalla. **Ei 2FA:ta** (päätetty 2026-10-17), jotta kuka tahansa järjestäjistä voi tarvittaessa kirjautua admin-sivuille.
 - Tunnus ja salasana tulevat ympäristömuuttujista tai Key Vaultista, **ei koskaan repoon**. Koska tunnus on yhteinen eikä 2FA:ta ole, tuotannon salasanan pitää olla pitkä ja satunnainen, ja se vaihdetaan, kun järjestäjäporukka vaihtuu.
 - Kirjautumisyrityksiä rajoitetaan (rate limiting) **IP-osoitteen mukaan**, ei tunnuksen lukituksena. Yhteisen tunnuksen lukitus estäisi kaikkien järjestäjien pääsyn kesken turnauksen.
