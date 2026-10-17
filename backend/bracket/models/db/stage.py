@@ -23,3 +23,5 @@ class StageUpdateBody(BaseModelORM):
 
 class StageActivateBody(BaseModelORM):
     direction: Literal["next", "previous"] = "next"
+    # Required when going back from a stage that has recorded results, as they will be cleared.
+    confirm_discard_results: bool = False

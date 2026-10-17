@@ -34,7 +34,8 @@ export default function ActivatePreviousStageModal({
       >
         <form
           onSubmit={form.onSubmit(async () => {
-            await activateNextStage(tournamentId, 'previous');
+            // The user confirmed in this modal that results of the current stage are discarded.
+            await activateNextStage(tournamentId, 'previous', true);
             swrStagesResponse.mutate();
             swrRankingsPerStageItemResponse.mutate();
             setOpened(false);

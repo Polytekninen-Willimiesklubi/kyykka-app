@@ -3,6 +3,7 @@ from starlette import status
 
 from bracket.config import config
 from bracket.database import database
+from bracket.kyykka.stage_guard import ensure_results_discard_confirmed
 from bracket.logic.scheduling.builder import determine_available_inputs
 from bracket.logic.scheduling.handle_stage_activation import (
     get_updates_to_inputs_in_activated_stage,
@@ -136,6 +137,7 @@ async def activate_next_stage(
         await update_matches_in_activated_stage(tournament_id, new_active_stage_id)
     else:
         if deactivated_stage:
+            ensure_results_discard_confirmed(deactivated_stage, stage_body.confirm_discard_results)
             await update_matches_in_deactivated_stage(tournament_id, deactivated_stage)
 
     await sql_activate_next_stage(new_active_stage_id, tournament_id)

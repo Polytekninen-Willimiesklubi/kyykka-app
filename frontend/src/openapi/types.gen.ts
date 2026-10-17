@@ -865,6 +865,10 @@ export type SingleTeamResponse = {
  */
 export type StageActivateBody = {
   /**
+   * Confirm Discard Results
+   */
+  confirm_discard_results: boolean;
+  /**
    * Direction
    */
   direction: 'next' | 'previous';
