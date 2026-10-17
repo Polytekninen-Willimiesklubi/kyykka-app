@@ -30,8 +30,8 @@ class Config(BaseSettings):
     admin_email: str | None = None
     admin_password: str | None = None
     allow_insecure_http_sso: bool = False
-    allow_user_registration: bool = True
-    allow_demo_user_registration: bool = True
+    allow_user_registration: bool = False
+    allow_demo_user_registration: bool = False
     captcha_secret: str | None = None
     base_url: str = "http://localhost:8400"
     cors_origin_regex: str = ""
@@ -42,6 +42,9 @@ class Config(BaseSettings):
     sentry_dsn: str | None = None
     serve_frontend: bool = False
     api_prefix: str = ""
+    # Number of reverse proxies in front of the app that append to X-Forwarded-For.
+    # 0 = use the direct peer address. Azure Container Apps ingress: 1.
+    trusted_proxy_hops: int = 0
 
     def is_cors_enabled(self) -> bool:
         return self.cors_origins != "*"

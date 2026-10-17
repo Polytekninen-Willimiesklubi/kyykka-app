@@ -1619,6 +1619,11 @@
       },
       "StageActivateBody": {
         "properties": {
+          "confirm_discard_results": {
+            "default": false,
+            "title": "Confirm Discard Results",
+            "type": "boolean"
+          },
           "direction": {
             "default": "next",
             "enum": [
@@ -1630,7 +1635,8 @@
           }
         },
         "required": [
-          "direction"
+          "direction",
+          "confirm_discard_results"
         ],
         "title": "StageActivateBody",
         "type": "object"

@@ -238,3 +238,6 @@ rankings = Table(
     Column("loss_points", Float, nullable=False),
     Column("add_score_points", Boolean, nullable=False),
 )
+
+# Kyykkä tables share this metadata, so that `metadata.create_all` creates them too.
+import bracket.kyykka.schema  # noqa: E402, F401  # pylint: disable=wrong-import-position,unused-import,cyclic-import

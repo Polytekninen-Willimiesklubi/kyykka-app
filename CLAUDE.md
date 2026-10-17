@@ -16,6 +16,7 @@ Jos lähteet ovat ristiriidassa, kysy minulta. Älä ratkaise ristiriitaa itse.
 
 ## Tärkeimmät säännöt
 
+- **Pelaajan helppokäyttöisyys ensin** (määrittelyn kohta 0). Pelaaja: `kyykka.app` → sarja → PIN → omat pelit ja tulosten kirjaus. Pelaajilla ei ole käyttäjätilejä. Admin: `kyykka.app/admin` ja järjestäjien yhteinen tunnus. Kun vaihtoehdoista pitää valita, valitse pelaajalle yksinkertaisin, kunhan tietoturva ja säännöt eivät kärsi.
 - **Älä arvaa avoimia kohtia.** Määrittelyssä `[AVOIN]`-merkityt asiat ovat päättämättä. Kun työ koskee sellaista, pysähdy ja kysy. Älä keksi kyykän sääntöjä.
 - **Älä rakenna toista turnausmoottoria.** Käytä Bracketin Tournament-, Team-, Stage-, Group- ja Match-käsitteitä. Kyykkä-lisäykset tehdään omiin tauluihin ja moduuleihin, jotka viittaavat Bracketin tauluihin.
 - **Tämä on hard fork.** Pohjana on yksi kiinnitetty Bracketin versio, eikä upstream-päivityksiä oteta jatkossa. Bracketin koodia saa muokata, kun se on perusteltua. Kirjaa merkittävät muutokset upstream-koodiin tiedostoon `kyykka-docs/upstream-changes.md` (tiedosto, syy, muutos), jotta tiedetään mikä on alkuperäistä ja mikä omaa.
@@ -39,7 +40,7 @@ Jos lähteet ovat ristiriidassa, kysy minulta. Älä ratkaise ristiriitaa itse.
 
 ### Audit-loki
 - Audit-loki on **append-only**. Ei UPDATE- eikä DELETE-oikeutta sovelluskäyttäjälle.
-- Kirjaa ottelun luonti, tuloksen lähetys, vahvistus, kiista, admin-muutokset ja ratkaisut: kuka, milloin, mitä (ennen ja jälkeen).
+- Kirjaa ottelun luonti, tuloksen lähetys, vahvistus, kiista, admin-muutokset ja ratkaisut: kuka, milloin, mitä (ennen ja jälkeen). "Kuka" on joko joukkue (PIN-sessio) tai "admin" (yhteinen tunnus). Yksittäisiä henkilöitä ei tunnisteta.
 
 ### Ajat
 - Tallenna ajat UTC:nä, näytä Europe/Helsinki -ajassa.
@@ -50,7 +51,11 @@ Jos lähteet ovat ristiriidassa, kysy minulta. Älä ratkaise ristiriitaa itse.
 
 ## Työskentelytapa
 
-- **Etene pienissä paloissa** määrittelyn kohdan 22 (kehitysjärjestys) mukaan. Älä hyppää vaiheiden yli.
+- **Etene pienissä paloissa** kehitysjärjestyksen mukaan (`kyykka-docs/blueprint.txt` kohta 22). Ennen sen vaihetta 10 tehdään upstream-analyysin perusteella lisätyt vaiheet (päätetty 2026-10-17):
+  1. ~~Tietoturvakorjaus: `match_dependency` ja `round_dependency` rajaamaan turnaukseen, regressiotestit (`upstream-analysis.md` kohta 8.1).~~ Tehty 2026-10-17.
+  2. ~~Tuotannon perusasetukset: avoin rekisteröityminen ja demotilit pois, rate limiting kirjautumiseen.~~ Tehty 2026-10-17.
+  3. ~~Vaiheen deaktivoinnin tulosnollaus estetään tai suojataan.~~ Tehty 2026-10-17 (vahvistus vaaditaan; audit-merkintä lisätään, kun audit-loki tehdään).
+- Älä hyppää vaiheiden yli.
 - **Suunnittele ennen toteutusta** isommissa muutoksissa. Esitä suunnitelma ja odota hyväksyntääni ennen kuin kirjoitat paljon koodia.
 - **Testit mukana.** Jokainen ominaisuus tulee testien kanssa. Aja olemassa olevat testit ennen ja jälkeen muutoksen. Älä poista tai heikennä testejä saadaksesi vihreää.
 - **Yksi haara per ominaisuus** (`feature/...`), selkeät commitit. Älä pushaa suoraan `main`-haaraan.
@@ -62,10 +67,30 @@ Jos lähteet ovat ristiriidassa, kysy minulta. Älä ratkaise ristiriitaa itse.
 
 Täytetään upstream-analyysin jälkeen. Kirjaa tähän, kun ne on varmistettu ajamalla:
 
-- Käynnistys paikallisesti (Docker): `TODO`
-- Backend-testit: `TODO`
-- Frontend-testit ja lint: `TODO`
-- Tietokantamigraatiot: `TODO`
+- Käynnistys paikallisesti (Docker, varmistettu 2026-10-17). `docker-compose.yml` käyttää valmista upstream-imagea, joten image buildataan itse:
+  ```bash
+  docker build -t kyykka-app:dev .
+  docker network create kyykka-dev
+  docker run -d --name kyykka-dev-pg --network kyykka-dev -e POSTGRES_USER=bracket_dev -e POSTGRES_PASSWORD=bracket_dev -e POSTGRES_DB=bracket_dev postgres:18
+  docker run -d --name kyykka-dev-app --network kyykka-dev -p 8400:8400 -e ENVIRONMENT=DEVELOPMENT -e SERVE_FRONTEND=true -e API_PREFIX=/api -e CORS_ORIGINS=http://localhost:8400 -e PG_DSN=postgresql://bracket_dev:bracket_dev@kyykka-dev-pg:5432/bracket_dev kyykka-app:dev
+  ```
+  Sovellus: http://localhost:8400. Kehityksen admin-tunnus on `DevelopmentConfig`:ssa (`backend/bracket/config.py`).
+- Testitietokanta: `docker run -d --name bracket-ci-pg -e POSTGRES_USER=bracket_ci -e POSTGRES_PASSWORD=bracket_ci -e POSTGRES_DB=bracket_ci -p 5532:5432 postgres:18`
+- Backend-yksikkötestit (ei vaadi tietokantaa): `cd backend && ENVIRONMENT=CI uv run pytest tests/unit_tests`
+- Backend-kaikki testit (varmistettu, 103 läpi 2026-10-17): `cd backend && ENVIRONMENT=CI uv run pytest .`. Vaatii testitietokannan yllä.
+- Backend-lint: `cd backend && uv run ruff format --check . && uv run ruff check . && uv run mypy . && uv run pylint bracket tests cli.py`
+- Frontend (tsc + oxfmt, ei yksikkötestejä): `cd frontend && pnpm i && pnpm test`
+- API-skeema: kun backendin pyyntö- tai vastausmalleja muutetaan, aja `cd backend && ENVIRONMENT=CI uv run ./cli.py generate-openapi` (unit-testi `openapi_test` vaatii sen). Frontendin generointi `pnpm openapi-ts` muuttaa nykyisellä generaattoriversiolla 16 tiedostoa, joten päivitä `frontend/src/openapi/types.gen.ts` käsin vain muuttuneilta osin, kunnes generaattori päivitetään erikseen.
+- Tietokantamigraatiot: Alembic (`backend/alembic`). Ajetaan automaattisesti sovelluksen käynnistyksessä (`auto_run_migrations=True`). **Huom:** tyhjä tietokanta luodaan `metadata.create_all`-kutsulla ja leimataan headiin, eikä Bracketin migraatioketju toimi tyhjästä kannasta. Siksi:
+  - Kyykkä-taulut määritellään tiedostossa `bracket/kyykka/schema.py` Bracketin `metadata`-olioon (import on `bracket/schema.py`:n lopussa), **ja** jokaiselle muutokselle tehdään migraatio hakemistoon `backend/alembic/versions/`.
+  - Migraation testaus: luo testikanta `docker exec bracket-ci-pg psql -U bracket_ci -c "CREATE DATABASE kyykka_migtest"`, aja sille `metadata.create_all`, pudota uusi taulu, `alembic stamp <edellinen revisio>`, sitten `alembic upgrade head` ja `alembic check` (vaatii `PG_DSN=postgresql://bracket_ci:bracket_ci@localhost:5532/kyykka_migtest`). `alembic check` ei saa löytää eroja. Lopuksi poista testikanta.
+
+## Tuotannon ympäristömuuttujat (Kyykkä-lisäykset)
+
+- `ADMIN_EMAIL`: yhteinen admin-käyttäjätunnus (esim. `powilainen`). Kenttä ei vaadi sähköpostimuotoa.
+- `ADMIN_PASSWORD`: yhteinen salasana Key Vaultista, ei koskaan repoon. Synkronoidaan jokaisessa käynnistyksessä.
+- `TRUSTED_PROXY_HOPS=1` Azure Container Appsissa. Ilman sitä kaikki käyttäjät näyttävät tulevan välityspalvelimen IP:stä, ja rate limiting estäisi kaikki kerralla.
+- `ALLOW_USER_REGISTRATION` ja `ALLOW_DEMO_USER_REGISTRATION` ovat oletuksena `false`. Älä aseta niitä tuotannossa.
 
 ## Lisenssi (AGPL-3.0)
 
@@ -81,6 +106,8 @@ Bracket (https://github.com/evroon/bracket) on AGPL-3.0-lisensoitu, joten koko t
 Tämä ei ole oikeudellista neuvontaa.
 
 ## Ensimmäinen tehtävä (ei koodausta)
+
+**Tila 2026-10-17: kaikki kohdat tehty.** Ajamalla varmistetut tulokset ovat `upstream-analysis.md`:n kohdassa 11. Seuraavaksi kehitysjärjestyksen esivaihe 1 (tietoturvakorjaus).
 
 1. ~~Valitse pohjaversio.~~ Tehty: pohjana on evroon/bracket master, commit `d3885edc` (16.10.2026). Tämä on uudempi kuin v3.0.0-rc1, ja mukana ovat tietoturvakorjaukset #1721 ja #1660.
 2. Aja muokkaamaton Bracket paikallisesti Dockerilla ja aja sen olemassa olevat testit.

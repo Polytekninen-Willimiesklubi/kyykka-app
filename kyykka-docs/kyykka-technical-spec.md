@@ -9,23 +9,39 @@ Tämä dokumentti täydentää Pre-Development Blueprintin. Se kokoaa yhteen kes
 
 ---
 
+## 0. Ohjaava periaate: helppokäyttöisyys pelaajalle
+
+Sovelluksen tärkein laatuvaatimus on, että pelaajan on **todella helppo** käyttää sitä. Kun suunnitteluvaihtoehdoista pitää valita, valitaan se, joka on pelaajalle yksinkertaisin, kunhan tietoturva ja määrittelyn säännöt eivät kärsi. (Päätetty 2026-10-17.)
+
+Peruskäyttötapaukset:
+
+- **Pelaaja:** avaa `kyykka.app` → valitsee sarjan → syöttää PIN-koodin → näkee joukkueensa pelit ja kirjaa tulokset.
+- **Admin:** avaa `kyykka.app/admin` → kirjautuu järjestäjien yhteisillä tunnuksilla → luo, muokkaa ja seuraa turnauksia.
+
+Pelaajilla **ei ole käyttäjätilejä**. Pelaajista ei tallenneta käyttäjätietoja. Joukkueen PIN on joukkueen tunniste: koska PIN annetaan vain joukkueelle, sen kautta tehdyt muutokset ovat joukkueen tekemiä.
+
 ## 1. Roolit ja pääsy
 
 ### 1.1 Admin
 - Yksi rooli. Admin voi luoda ja muokata turnauksia, hallita joukkueita, asettaa kenttiä, ratkaista kiistat, ratkaista tasatilanteet ja seurata turnauksen etenemistä.
-- Suositus: jokaisella ylläpitäjällä on oma tunnus (oikeudet samat), jotta audit-lokiin tulee henkilö eikä pelkkä "admin".
-- Vahva tunnistautuminen (salasana + tarvittaessa 2FA). Kaikki mutaatiot tarkistetaan palvelimella.
+- **Yksi yhteinen admin-tunnus kaikille järjestäjille** (päätetty 2026-10-17). Audit-lokiin kirjataan toimijaksi "admin". Yksittäistä järjestäjää ei eritellä.
+- Admin-sivut ovat osoitteessa `kyykka.app/admin`.
+- Tunnistautuminen käyttäjätunnuksella ja salasanalla. **Ei 2FA:ta** (päätetty 2026-10-17), jotta kuka tahansa järjestäjistä voi tarvittaessa kirjautua admin-sivuille.
+- Tunnus ja salasana tulevat ympäristömuuttujista tai Key Vaultista, **ei koskaan repoon**. Koska tunnus on yhteinen eikä 2FA:ta ole, tuotannon salasanan pitää olla pitkä ja satunnainen, ja se vaihdetaan, kun järjestäjäporukka vaihtuu.
+- Kirjautumisyrityksiä rajoitetaan (rate limiting) **IP-osoitteen mukaan**, ei tunnuksen lukituksena. Yhteisen tunnuksen lukitus estäisi kaikkien järjestäjien pääsyn kesken turnauksen.
+- Kaikki mutaatiot tarkistetaan palvelimella.
 
 ### 1.2 Joukkue
 1. Käyttäjä avaa kyykka.app ja näkee listan **käynnissä olevista turnauksista**.
 2. Valitsee turnauksen. Jos käynnissä on vain yksi, valinnan voi ohittaa **[AVOIN: ohitetaanko]**.
-3. Valitsee joukkueensa ja syöttää adminin erikseen lähettämän **PIN-koodin**.
+3. Syöttää adminin erikseen lähettämän **PIN-koodin**. Joukkuetta ei valita erikseen, koska PIN kertoo joukkueen (päätetty 2026-10-17).
 4. Saa joukkuekohtaisen session, joka on rajattu siihen turnaukseen ja siihen joukkueeseen.
 
 PIN-säännöt:
-- PIN on joukkue- ja turnauskohtainen.
+- PIN on joukkue- ja turnauskohtainen ja **uniikki turnauksen sisällä**.
+- **6 numeroa**, generoidaan satunnaisesti (kryptografisesti turvallinen satunnaisluku). Ei johdeta joukkueen numerosta, nimestä tai järjestyksestä.
 - Tallennetaan hajautettuna (hash). Admin näkee sen vain luontihetkellä tai generoi uuden.
-- Vähintään 6 merkkiä tai lukitus muutaman väärän yrityksen jälkeen (rate limiting).
+- Väärät yritykset rajoitetaan **IP-osoitteen mukaan** (rate limiting). Joukkuekohtaista lukitusta ei käytetä, koska PIN-kirjautuminen ei kohdistu tiettyyn joukkueeseen, eikä toisen joukkueen kiusaaminen lukituksella saa olla mahdollista.
 - Adminille "PIN-lista" -vienti (joukkue, kapteeni, puhelinnumero, PIN).
 - Audit-lokiin kirjataan joukkue, ei yksittäistä pelaajaa.
 
@@ -67,7 +83,7 @@ Esimerkkejä (esiasetuksia):
 ## 3. Ottelu ja pisteytys
 
 ### 3.1 Pelin kulku
-- Pelin alussa on 160 pistettä per joukkue, ja tavoite on saada se mahdollisimman pieneksi.
+- Jokainen erä alkaa 80 pisteestä per joukkue, joten kahden erän pelissä on yhteensä 160 pistettä. Tavoite on saada pisteet mahdollisimman pieniksi.
 - Peli koostuu **kahdesta erästä**. Kummankin joukkueen pisteet syötetään erittäin erikseen.
 - Pelitulos = erä 1 + erä 2. **Pienempi summa voittaa.**
 - Pisteet voivat olla negatiivisia. Esimerkki: joukkue 1: -2, joukkue 2: 10, joukkue 1 voittaa.
@@ -78,7 +94,7 @@ Per ottelu tallennetaan neljä lukua: `home_r1`, `home_r2`, `away_r1`, `away_r2`
 
 ### 3.3 Validointi
 - Kokonaisluvut, negatiiviset sallittu.
-- Varoitus (ei esto), jos yhden erän arvo on yli 160 tai epätavallisen pieni. Varmistuskysely käyttäjälle ennen lähetystä.
+- Varoitus (ei esto), jos yhden erän arvo on yli 80 (erän lähtöpisteet) tai epätavallisen pieni. Varmistuskysely käyttäjälle ennen lähetystä.
 - Kaikki neljä lukua vaaditaan.
 
 **[AVOIN]** Tarkka alaraja negatiivisille arvoille (onko teoreettinen minimi?).
@@ -108,6 +124,7 @@ Perusperiaate: **tarkista ensin Bracketin skeema** ja käytä sen Tournament, Te
 ```text
 kyykka_tournament_config
   tournament_id (FK -> bracket tournament)  PK
+  status (draft | running | finished),
   field_count, match_duration_min, first_match_start,
   group_to_playoff_break_min, playoff_round_break_min,
   playoff_seeding_mode, playoff_qualifiers, timezone
@@ -118,13 +135,12 @@ kyykka_team_profile
 
 kyykka_team_access
   id PK, tournament_id, team_id,
-  pin_hash, failed_attempts, locked_until,
+  pin_hash,                -- HMAC-SHA256(palvelimen salainen avain, tournament_id + PIN)
   created_at, rotated_at
+  UNIQUE (tournament_id, pin_hash), UNIQUE (team_id)
 
 kyykka_match
   match_id (FK -> bracket match)  PK
-  field_no (nullable -> "TBA"), field_order (nullable int),
-  scheduled_start (nullable, UTC),
   home_r1, home_r2, away_r1, away_r2 (nullable int),
   tiebreak_home (nullable 0/1), tiebreak_away (nullable 0/1),
   is_series_final bool,
@@ -155,6 +171,10 @@ kyykka_standing_override
 ```
 
 Huomioita:
+- **PIN-hash (päätetty 2026-10-17):** koska joukkue haetaan pelkän PIN-koodin perusteella, PIN tallennetaan avainnetulla hashilla (HMAC). Se on deterministinen, joten haku on yksi indeksoitu kysely, ja uniikkius varmistetaan tietokannan rajoitteella. Salainen avain tulee ympäristömuuttujasta tai Key Vaultista eikä ole tietokannassa, joten vuotanut tietokanta ei yksin paljasta PIN-koodeja. Hitaasta salasanahashista (bcrypt) ei olisi hyötyä: 6 numeron avaruus on niin pieni, että sen voi käydä läpi joka tapauksessa, ja jokaisen hashin vertaaminen tekisi kirjautumisesta hitaan.
+- **Tulosmalli (päätetty 2026-10-17):** `kyykka_match` ja `kyykka_match_extra_round` ovat tuloksen ainoa totuus. Kun ottelu on `Final`, palvelin kirjoittaa johdetut arvot Bracketin score-kenttiin. Bracketin `get_winner()` ja sijoituslaskenta muutetaan kutsumaan Kyykkä-logiikkaa (pienempi summa voittaa, pikauusinta ja lisäerät huomioidaan). Muutokset kirjataan tiedostoon `upstream-changes.md`.
+- **Kenttä, järjestys ja aika (päätetty 2026-10-17):** käytetään Bracketin `matches`-taulun kenttiä `court_id` (tyhjä = "TBA"), `position_in_schedule` (= kentän ottelujärjestys) ja `start_time` (UTC). Niitä ei toisteta `kyykka_match`-taulussa.
+- **Turnauksen tila (päätetty 2026-10-17):** `draft / running / finished` on `kyykka_tournament_config.status`-kentässä. Bracketin `OPEN / ARCHIVED` jää ennalleen.
 - `kyykka_audit_log`: ei UPDATE- eikä DELETE-oikeutta sovelluskäyttäjälle (käytä tietokannan oikeuksia tai triggeriä).
 - Kaikki tulosoperaatiot ovat transaktioita, ja `version` estää samanaikaiset ylikirjoitukset.
 - Ajat tallennetaan UTC:nä ja näytetään Europe/Helsinki -ajassa.
@@ -226,9 +246,10 @@ Seedausvaihtoehto valitaan turnausta luotaessa (`playoff_seeding_mode`). Ehdotet
 | `random_draw` | Admin käynnistää arvonnan, järjestelmä ehdottaa parit (samasta lohkosta tulleet erillään), ja admin vahvistaa. Arvonnan siemen ja tulos tallennetaan lokiin. |
 | `manual` | Admin asettaa parit käsin. |
 
+**Päätetty 2026-10-17:** `playoff_qualifiers` on yksi arvoista 2, 4, 8, 16 tai 32. Byejä ei tueta ensimmäisessä versiossa, koska Bracketin pudotuspelipuu tukee vain näitä kokoja.
+
 **[AVOIN]** Seuraavat asiat on päätettävä ennen toteutusta:
 - Tarkka sääntö `ranked_overall`-tilan yhteiselle järjestykselle eri kokoisissa lohkoissa (ks. kohta 6, sarjapisteet eivät sovi suoraan vertailuun).
-- Mitä tehdään, jos `playoff_qualifiers` ei ole kahden potenssi (byet vai ei sallittu)?
 - Miten etenevien määrä jaetaan lohkoille, jos lohkot ovat eri kokoisia (sama määrä jokaisesta lohkosta vai suhteessa kokoon)?
 - Tulevatko samasta lohkosta tulleiden välttämissäännöt voimaan vain ensimmäisellä kierroksella?
 
@@ -243,7 +264,7 @@ Bracket-moottori generoi puun. Kyykkä-laajennus tuottaa vain seedatun osallistu
 - Ennen asetusta kenttä ja aloitusaika näytetään muodossa **"TBA"**.
 
 ### 8.2 Aloitusaikojen laskenta
-Jokaisella kentällä ottelut ketjutetaan `field_order`-järjestyksessä:
+Jokaisella kentällä ottelut ketjutetaan `position_in_schedule`-järjestyksessä (Bracketin kenttä):
 
 ```text
 start(n) = first_match_start + (n - 1) * match_duration_min      (kentän n:s ottelu)
@@ -265,7 +286,7 @@ Esimerkki: viimeinen lohkopeli alkaa 18.00 ja kestää 30 min, päättyy 18.30. 
 - Admin voi siirtää yksittäisen ottelun tai koko kentän aikataulua ("+10 min tästä eteenpäin").
 - Jos kenttää ei ole asetettu, aikaa ei lasketa ("TBA").
 - Admin voi vaihtaa ottelujärjestystä kentällä.
-- Selvitä Bracketin oman aikatauluttimen yhteensopivuus. Jos sen malli (kesto, marginaali, kentät) ei riitä, laskenta tehdään Kyykkä-laajennuksessa.
+- Bracketin aikataulutin ei tunne taukoja (ks. `upstream-analysis.md` kohta 5), joten aikojen laskenta tehdään Kyykkä-laajennuksessa. Tulos tallennetaan Bracketin kenttiin.
 
 ### 8.4 Mitoitus
 Lohko-otteluiden määrä per lohko on n(n-1)/2:
@@ -321,6 +342,8 @@ Admin:
 - Syötteiden validointi (tulokset, tuonti)
 - Idempotentit kirjoitukset, transaktiot, optimistinen lukitus
 - Append-only audit
+- Tuotannossa avoin rekisteröityminen ja demotilit pois päältä. Adminit luodaan käsin.
+- Vaiheen deaktivointi ei saa nollata tuloksia huomaamatta: estetään tai vaaditaan erillinen vahvistus, ja toimenpide kirjataan audit-lokiin. (Päätetty 2026-10-17, Bracket nollaa ne oletuksena.)
 - Automaattiset PostgreSQL-varmuuskopiot ja palautustesti ennen tuotantoa
 - Erilliset staging- ja tuotantoasetukset
 - AGPL-3.0: lähdekoodi tarjotaan käyttäjille, dokumentoitava ennen tuotantoa (ei oikeudellinen neuvo)
@@ -349,8 +372,8 @@ Sääntöihin liittyvät testit:
 3. Aikaraja tai automaattinen vahvistus, jos vierasjoukkue ei vahvista.
 4. Kahden joukkueen jäännöstasatilanne OKA:n jälkeen: admin-päätös (ehdotus) vai keskinäinen peli?
 5. Lohkojen välinen vertailu eri kokoisten lohkojen välillä (sarjapisteet eivät ole vertailukelpoisia).
-6. Seedauksen tarkat säännöt, byet, etenevien jako epätasaisille lohkoille.
-7. Admin-tunnusten määrä ja tunnistautumistapa (2FA).
+6. Seedauksen tarkat säännöt ja etenevien jako epätasaisille lohkoille. (Byet: päätetty, ei tueta ensimmäisessä versiossa, ks. kohta 7.)
+7. ~~Admin-tunnusten määrä ja tunnistautumistapa.~~ Ratkaistu 2026-10-17: yksi yhteinen tunnus, ei 2FA:ta (kohta 1.1).
 8. CSV-skeeman lopullinen muoto (puhelinnumero tulossa).
-9. Bracket-julkaisun tarkka versio tai commit sekä upstream-analyysin tulokset (kohdat 7-9 kehitysjärjestyksessä).
+9. ~~Bracket-julkaisun tarkka versio tai commit sekä upstream-analyysin tulokset.~~ Ratkaistu: commit `d3885edc`, analyysi tiedostossa `upstream-analysis.md`.
 10. Azure-konttialusta ja AGPL-3.0-käytäntö.

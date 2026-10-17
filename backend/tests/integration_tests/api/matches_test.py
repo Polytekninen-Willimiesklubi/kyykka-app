@@ -22,6 +22,7 @@ from bracket.utils.dummy_records import (
     DUMMY_STAGE_ITEM1,
     DUMMY_TEAM1,
     DUMMY_TEAM2,
+    DUMMY_TOURNAMENT,
 )
 from bracket.utils.http import HTTPMethod
 from tests.integration_tests.api.shared import SUCCESS_RESPONSE, send_tournament_request
@@ -36,6 +37,7 @@ from tests.integration_tests.sql import (
     inserted_stage_item,
     inserted_stage_item_input,
     inserted_team,
+    inserted_tournament,
 )
 
 
@@ -467,3 +469,73 @@ async def test_upcoming_matches_endpoint(
                 }
             ]
         }
+
+
+@pytest.mark.asyncio(loop_scope="session")
+async def test_cross_tournament_match_access_denied(
+    startup_and_shutdown_uvicorn_server: None, auth_context: AuthContext
+) -> None:
+    """Regression test: a match from tournament B cannot be updated via tournament A's URL."""
+    async with (
+        inserted_stage(
+            DUMMY_STAGE1.model_copy(update={"tournament_id": auth_context.tournament.id})
+        ) as own_stage,
+        inserted_stage_item(
+            DUMMY_STAGE_ITEM1.model_copy(
+                update={"stage_id": own_stage.id, "ranking_id": auth_context.ranking.id}
+            )
+        ) as own_stage_item,
+        inserted_round(
+            DUMMY_ROUND1.model_copy(update={"stage_item_id": own_stage_item.id})
+        ) as own_round,
+        inserted_tournament(
+            DUMMY_TOURNAMENT.model_copy(
+                update={"club_id": auth_context.club.id, "dashboard_endpoint": None}
+            )
+        ) as other_tournament,
+        inserted_stage(
+            DUMMY_STAGE1.model_copy(update={"tournament_id": other_tournament.id})
+        ) as other_stage,
+        inserted_stage_item(
+            DUMMY_STAGE_ITEM1.model_copy(
+                update={"stage_id": other_stage.id, "ranking_id": auth_context.ranking.id}
+            )
+        ) as other_stage_item,
+        inserted_round(
+            DUMMY_ROUND1.model_copy(update={"stage_item_id": other_stage_item.id})
+        ) as other_round,
+        inserted_match(
+            DUMMY_MATCH1.model_copy(
+                update={
+                    "round_id": other_round.id,
+                    "stage_item_input1_id": None,
+                    "stage_item_input2_id": None,
+                    "court_id": None,
+                }
+            )
+        ) as other_match,
+    ):
+        body = {
+            "stage_item_input1_score": 99,
+            "stage_item_input2_score": 99,
+            "round_id": own_round.id,
+            "court_id": None,
+        }
+        for method in (HTTPMethod.PUT, HTTPMethod.DELETE):
+            response = await send_tournament_request(
+                method,
+                f"matches/{other_match.id}",
+                auth_context,
+                None,
+                body if method == HTTPMethod.PUT else None,
+            )
+            assert response.get("detail") == f"Could not find match with id {other_match.id}"
+
+        match_after = await fetch_one_parsed_certain(
+            database,
+            Match,
+            query=matches.select().where(matches.c.id == other_match.id),
+        )
+        assert match_after.round_id == other_round.id
+        assert match_after.stage_item_input1_score == other_match.stage_item_input1_score
+        assert match_after.stage_item_input2_score == other_match.stage_item_input2_score

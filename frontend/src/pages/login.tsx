@@ -1,13 +1,4 @@
-import {
-  Anchor,
-  Button,
-  Container,
-  Paper,
-  PasswordInput,
-  Text,
-  TextInput,
-  Title,
-} from '@mantine/core';
+import { Button, Container, Paper, PasswordInput, Text, TextInput, Title } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { showNotification } from '@mantine/notifications';
 import { IconCheck } from '@tabler/icons-react';
@@ -48,7 +39,7 @@ export default function LoginPage() {
     },
 
     validate: {
-      email: (value) => (/^\S+@\S+$/.test(value) ? null : t('invalid_email_validation')),
+      email: (value) => (value.trim().length > 0 ? null : t('invalid_username_validation')),
       password: (value) => (value.length >= 8 ? null : t('invalid_password_validation')),
     },
   });
@@ -88,11 +79,11 @@ export default function LoginPage() {
             onSubmit={form.onSubmit(async (values) => attemptLogin(values.email, values.password))}
           >
             <TextInput
-              label={t('email_input_label')}
-              placeholder={t('email_input_placeholder')}
+              label={t('username_input_label')}
+              placeholder={t('username_input_placeholder')}
               required
               my="lg"
-              type="email"
+              autoComplete="username"
               {...form.getInputProps('email')}
             />
             <PasswordInput
@@ -106,15 +97,6 @@ export default function LoginPage() {
               {t('sign_in_title')}
             </Button>
           </form>
-          <Text c="dimmed" size="sm" ta="center" mt={15}>
-            <Anchor<'a'> onClick={() => navigate('/create-account')} size="sm">
-              {t('create_account_button')}
-            </Anchor>
-            {' - '}
-            <Anchor<'a'> onClick={() => navigate('/password-reset')} size="sm">
-              {t('forgot_password_button')}
-            </Anchor>
-          </Text>
         </Paper>
       </Container>
     </>

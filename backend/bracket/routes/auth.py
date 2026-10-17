@@ -10,6 +10,12 @@ from starlette.requests import Request
 
 from bracket.config import config
 from bracket.database import database
+from bracket.kyykka.rate_limit import (
+    ADMIN_LOGIN_LIMIT,
+    check_rate_limit,
+    get_client_ip,
+    record_failure,
+)
 from bracket.models.db.tournament import Tournament
 from bracket.models.db.user import UserInDB, UserPublic
 from bracket.schema import tournaments
@@ -168,9 +174,15 @@ async def user_authenticated_or_public_dashboard_by_endpoint_name(
 
 
 @router.post("/token", response_model=Token)
-async def login_for_access_token(form_data: OAuth2PasswordRequestForm = Depends()) -> Token:
+async def login_for_access_token(
+    request: Request, form_data: OAuth2PasswordRequestForm = Depends()
+) -> Token:
+    client_ip = get_client_ip(request)
+    await check_rate_limit(ADMIN_LOGIN_LIMIT, client_ip)
+
     user = await authenticate_user(form_data.username, form_data.password)
     if not user:
+        await record_failure(ADMIN_LOGIN_LIMIT, client_ip)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect email or password",
