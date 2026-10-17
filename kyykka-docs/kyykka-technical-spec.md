@@ -9,12 +9,27 @@ Tämä dokumentti täydentää Pre-Development Blueprintin. Se kokoaa yhteen kes
 
 ---
 
+## 0. Ohjaava periaate: helppokäyttöisyys pelaajalle
+
+Sovelluksen tärkein laatuvaatimus on, että pelaajan on **todella helppo** käyttää sitä. Kun suunnitteluvaihtoehdoista pitää valita, valitaan se, joka on pelaajalle yksinkertaisin, kunhan tietoturva ja määrittelyn säännöt eivät kärsi. (Päätetty 2026-10-17.)
+
+Peruskäyttötapaukset:
+
+- **Pelaaja:** avaa `kyykka.app` → valitsee sarjan → syöttää PIN-koodin → näkee joukkueensa pelit ja kirjaa tulokset.
+- **Admin:** avaa `kyykka.app/admin` → kirjautuu järjestäjien yhteisillä tunnuksilla → luo, muokkaa ja seuraa turnauksia.
+
+Pelaajilla **ei ole käyttäjätilejä**. Pelaajista ei tallenneta käyttäjätietoja. Joukkueen PIN on joukkueen tunniste: koska PIN annetaan vain joukkueelle, sen kautta tehdyt muutokset ovat joukkueen tekemiä.
+
 ## 1. Roolit ja pääsy
 
 ### 1.1 Admin
 - Yksi rooli. Admin voi luoda ja muokata turnauksia, hallita joukkueita, asettaa kenttiä, ratkaista kiistat, ratkaista tasatilanteet ja seurata turnauksen etenemistä.
-- Suositus: jokaisella ylläpitäjällä on oma tunnus (oikeudet samat), jotta audit-lokiin tulee henkilö eikä pelkkä "admin".
-- Tunnistautuminen salasanalla. **Ei 2FA:ta** (päätetty 2026-10-17), jotta kuka tahansa järjestäjistä voi tarvittaessa kirjautua admin-sivuille. Kirjautumisyrityksiä rajoitetaan (rate limiting). Kaikki mutaatiot tarkistetaan palvelimella.
+- **Yksi yhteinen admin-tunnus kaikille järjestäjille** (päätetty 2026-10-17). Audit-lokiin kirjataan toimijaksi "admin". Yksittäistä järjestäjää ei eritellä.
+- Admin-sivut ovat osoitteessa `kyykka.app/admin`.
+- Tunnistautuminen käyttäjätunnuksella ja salasanalla. **Ei 2FA:ta** (päätetty 2026-10-17), jotta kuka tahansa järjestäjistä voi tarvittaessa kirjautua admin-sivuille.
+- Tunnus ja salasana tulevat ympäristömuuttujista tai Key Vaultista, **ei koskaan repoon**. Koska tunnus on yhteinen eikä 2FA:ta ole, tuotannon salasanan pitää olla pitkä ja satunnainen, ja se vaihdetaan, kun järjestäjäporukka vaihtuu.
+- Kirjautumisyrityksiä rajoitetaan (rate limiting) **IP-osoitteen mukaan**, ei tunnuksen lukituksena. Yhteisen tunnuksen lukitus estäisi kaikkien järjestäjien pääsyn kesken turnauksen.
+- Kaikki mutaatiot tarkistetaan palvelimella.
 
 ### 1.2 Joukkue
 1. Käyttäjä avaa kyykka.app ja näkee listan **käynnissä olevista turnauksista**.
@@ -355,7 +370,7 @@ Sääntöihin liittyvät testit:
 4. Kahden joukkueen jäännöstasatilanne OKA:n jälkeen: admin-päätös (ehdotus) vai keskinäinen peli?
 5. Lohkojen välinen vertailu eri kokoisten lohkojen välillä (sarjapisteet eivät ole vertailukelpoisia).
 6. Seedauksen tarkat säännöt ja etenevien jako epätasaisille lohkoille. (Byet: päätetty, ei tueta ensimmäisessä versiossa, ks. kohta 7.)
-7. Admin-tunnusten määrä: oma tunnus jokaiselle järjestäjälle vai yhteinen tunnus? (2FA: päätetty, ei käytetä.)
+7. ~~Admin-tunnusten määrä ja tunnistautumistapa.~~ Ratkaistu 2026-10-17: yksi yhteinen tunnus, ei 2FA:ta (kohta 1.1).
 8. CSV-skeeman lopullinen muoto (puhelinnumero tulossa).
 9. ~~Bracket-julkaisun tarkka versio tai commit sekä upstream-analyysin tulokset.~~ Ratkaistu: commit `d3885edc`, analyysi tiedostossa `upstream-analysis.md`.
 10. Azure-konttialusta ja AGPL-3.0-käytäntö.

@@ -16,6 +16,7 @@ Jos lähteet ovat ristiriidassa, kysy minulta. Älä ratkaise ristiriitaa itse.
 
 ## Tärkeimmät säännöt
 
+- **Pelaajan helppokäyttöisyys ensin** (määrittelyn kohta 0). Pelaaja: `kyykka.app` → sarja → PIN → omat pelit ja tulosten kirjaus. Pelaajilla ei ole käyttäjätilejä. Admin: `kyykka.app/admin` ja järjestäjien yhteinen tunnus. Kun vaihtoehdoista pitää valita, valitse pelaajalle yksinkertaisin, kunhan tietoturva ja säännöt eivät kärsi.
 - **Älä arvaa avoimia kohtia.** Määrittelyssä `[AVOIN]`-merkityt asiat ovat päättämättä. Kun työ koskee sellaista, pysähdy ja kysy. Älä keksi kyykän sääntöjä.
 - **Älä rakenna toista turnausmoottoria.** Käytä Bracketin Tournament-, Team-, Stage-, Group- ja Match-käsitteitä. Kyykkä-lisäykset tehdään omiin tauluihin ja moduuleihin, jotka viittaavat Bracketin tauluihin.
 - **Tämä on hard fork.** Pohjana on yksi kiinnitetty Bracketin versio, eikä upstream-päivityksiä oteta jatkossa. Bracketin koodia saa muokata, kun se on perusteltua. Kirjaa merkittävät muutokset upstream-koodiin tiedostoon `kyykka-docs/upstream-changes.md` (tiedosto, syy, muutos), jotta tiedetään mikä on alkuperäistä ja mikä omaa.
@@ -39,7 +40,7 @@ Jos lähteet ovat ristiriidassa, kysy minulta. Älä ratkaise ristiriitaa itse.
 
 ### Audit-loki
 - Audit-loki on **append-only**. Ei UPDATE- eikä DELETE-oikeutta sovelluskäyttäjälle.
-- Kirjaa ottelun luonti, tuloksen lähetys, vahvistus, kiista, admin-muutokset ja ratkaisut: kuka, milloin, mitä (ennen ja jälkeen).
+- Kirjaa ottelun luonti, tuloksen lähetys, vahvistus, kiista, admin-muutokset ja ratkaisut: kuka, milloin, mitä (ennen ja jälkeen). "Kuka" on joko joukkue (PIN-sessio) tai "admin" (yhteinen tunnus). Yksittäisiä henkilöitä ei tunnisteta.
 
 ### Ajat
 - Tallenna ajat UTC:nä, näytä Europe/Helsinki -ajassa.
