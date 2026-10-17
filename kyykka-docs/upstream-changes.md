@@ -17,3 +17,5 @@ Pohja: evroon/bracket commit `d3885edc`. Tähän kirjataan merkittävät muutoks
 | 2026-10-17 | `backend/openapi/openapi.json`, `frontend/src/openapi/types.gen.ts` | Uusi kenttä API:ssa. | Skeema generoitu uudelleen. TS-tyyppeihin lisätty vain uusi kenttä, koska uudempi generaattoriversio olisi muuttanut 16 tiedostoa. |
 | 2026-10-17 | `frontend/src/services/stage.tsx`, `frontend/src/components/modals/activate_previous_stage_modal.tsx` | Vahvistusikkuna on jo olemassa ja varoittaa tulosten katoamisesta. | Ikkuna lähettää `confirm_discard_results: true`. |
 | 2026-10-17 | `frontend/src/components/modals/tournament_modal.tsx`, `frontend/src/pages/tournaments/[id]/settings.tsx` | Seuraava peli alkaa heti edellisen jälkeen (määrittely 8.2), joten otteluiden välinen aika voi olla 0. Backend salli sen jo. | Validointi `> 0` → `>= 0`. Uuden turnauksen oletusarvo 5 → 0 min. |
+| 2026-10-17 | `backend/bracket/app.py` | Kyykkä-API. | Reititin `bracket.kyykka.routes` rekisteröity nimellä "Kyykkä". |
+| 2026-10-17 | `backend/openapi/openapi.json` | Uudet Kyykkä-endpointit. | Skeema generoitu uudelleen. Frontendin TS-tyypit päivitetään admin-lomakkeen PR:ssä. |

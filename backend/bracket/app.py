@@ -15,6 +15,7 @@ from starlette.staticfiles import StaticFiles
 from bracket.config import Environment, config, environment, init_sentry
 from bracket.cronjobs.scheduling import start_cronjobs
 from bracket.database import database
+from bracket.kyykka import routes as kyykka_routes
 from bracket.kyykka.admin_account import ensure_admin_account
 from bracket.models.metrics import RequestDefinition, get_request_metrics
 from bracket.routes import (
@@ -81,6 +82,7 @@ routers = {
     "Teams": teams.router,
     "Tournaments": tournaments.router,
     "Users": users.router,
+    "Kyykkä": kyykka_routes.router,
 }
 
 table_of_contents = "\n\n".join(

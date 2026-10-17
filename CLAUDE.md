@@ -77,7 +77,7 @@ Täytetään upstream-analyysin jälkeen. Kirjaa tähän, kun ne on varmistettu 
   Sovellus: http://localhost:8400. Kehityksen admin-tunnus on `DevelopmentConfig`:ssa (`backend/bracket/config.py`).
 - Testitietokanta: `docker run -d --name bracket-ci-pg -e POSTGRES_USER=bracket_ci -e POSTGRES_PASSWORD=bracket_ci -e POSTGRES_DB=bracket_ci -p 5532:5432 postgres:18`
 - Backend-yksikkötestit (ei vaadi tietokantaa): `cd backend && ENVIRONMENT=CI uv run pytest tests/unit_tests`
-- Backend-kaikki testit (varmistettu, 103 läpi 2026-10-17): `cd backend && ENVIRONMENT=CI uv run pytest .`. Vaatii testitietokannan yllä.
+- Backend-kaikki testit (varmistettu, 150 läpi 2026-10-17): `cd backend && ENVIRONMENT=CI uv run pytest .`. Vaatii testitietokannan yllä.
 - Backend-lint: `cd backend && uv run ruff format --check . && uv run ruff check . && uv run mypy . && uv run pylint bracket tests cli.py`
 - Frontend (tsc + oxfmt, ei yksikkötestejä): `cd frontend && pnpm i && pnpm test`
 - API-skeema: kun backendin pyyntö- tai vastausmalleja muutetaan, aja `cd backend && ENVIRONMENT=CI uv run ./cli.py generate-openapi` (unit-testi `openapi_test` vaatii sen). Frontendin generointi `pnpm openapi-ts` muuttaa nykyisellä generaattoriversiolla 16 tiedostoa, joten päivitä `frontend/src/openapi/types.gen.ts` käsin vain muuttuneilta osin, kunnes generaattori päivitetään erikseen.

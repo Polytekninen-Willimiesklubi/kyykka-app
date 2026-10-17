@@ -73,6 +73,9 @@ Huomioita:
 - Lohkot eivät välttämättä ole tasakokoisia (esim. 13 joukkuetta / 2 lohkoa = 7 + 6). Jako tehdään siten, että koot eroavat korkeintaan yhdellä, ja admin voi muuttaa jakoa.
 - Turnauksen luontinäkymässä näytetään **arvioitu päättymisaika** ja otteluiden kokonaismäärä, jotta ylimitoitus huomataan heti.
 - Turnaukset ovat toisistaan eristettyjä (kaikki data sidotaan `tournament_id`:hen).
+- **Ensimmäisen version rajaukset (päätetty 2026-10-17):** pudotuspeleihin etenevien määrän pitää jakautua tasan lohkoille (kaikki esiasetukset täyttävät tämän). Seedaustapa on `manual`: pudotuspelipaikat asetetaan käsin, kunnes kohdan 7 säännöt on päätetty. Joukkueet lisätään lohkoihin myöhemmin (CSV-tuonti).
+- **Arvioitu päättymisaika** on optimistinen: se olettaa, että kentät ovat käytössä rinnakkain ilman tyhjää aikaa ja ettei joukkue pelaa kahta peliä yhtä aikaa. Todellinen aikataulu voi venyä.
+- Toteutus: `backend/bracket/kyykka/tournament_config.py` (säännöt ja arvio) ja `structure.py` (luonti Bracketin rakenteeksi). API: `GET /kyykka/presets`, `POST /kyykka/tournaments/preview`, `POST /kyykka/tournaments` ja `GET /tournaments/{id}/kyykka/config`.
 
 Esimerkkejä (esiasetuksia):
 - Pro: 14 joukkuetta, 2 lohkoa, 8 pudotuspeleihin
