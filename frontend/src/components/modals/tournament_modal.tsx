@@ -54,7 +54,7 @@ function GeneralTournamentForm({
       players_can_be_in_multiple_teams: false,
       auto_assign_courts: true,
       duration_minutes: 10,
-      margin_minutes: 5,
+      margin_minutes: 0,
     },
 
     validate: {
@@ -64,7 +64,7 @@ function GeneralTournamentForm({
       duration_minutes: (value) =>
         value != null && value > 0 ? null : t('duration_minutes_choose_title'),
       margin_minutes: (value) =>
-        value != null && value > 0 ? null : t('margin_minutes_choose_title'),
+        value != null && value >= 0 ? null : t('margin_minutes_choose_title'),
     },
   });
 
