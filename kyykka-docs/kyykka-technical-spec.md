@@ -108,6 +108,7 @@ Perusperiaate: **tarkista ensin Bracketin skeema** ja käytä sen Tournament, Te
 ```text
 kyykka_tournament_config
   tournament_id (FK -> bracket tournament)  PK
+  status (draft | running | finished),
   field_count, match_duration_min, first_match_start,
   group_to_playoff_break_min, playoff_round_break_min,
   playoff_seeding_mode, playoff_qualifiers, timezone
@@ -123,8 +124,6 @@ kyykka_team_access
 
 kyykka_match
   match_id (FK -> bracket match)  PK
-  field_no (nullable -> "TBA"), field_order (nullable int),
-  scheduled_start (nullable, UTC),
   home_r1, home_r2, away_r1, away_r2 (nullable int),
   tiebreak_home (nullable 0/1), tiebreak_away (nullable 0/1),
   is_series_final bool,
@@ -155,6 +154,9 @@ kyykka_standing_override
 ```
 
 Huomioita:
+- **Tulosmalli (päätetty 2026-10-17):** `kyykka_match` ja `kyykka_match_extra_round` ovat tuloksen ainoa totuus. Kun ottelu on `Final`, palvelin kirjoittaa johdetut arvot Bracketin score-kenttiin. Bracketin `get_winner()` ja sijoituslaskenta muutetaan kutsumaan Kyykkä-logiikkaa (pienempi summa voittaa, pikauusinta ja lisäerät huomioidaan). Muutokset kirjataan tiedostoon `upstream-changes.md`.
+- **Kenttä, järjestys ja aika (päätetty 2026-10-17):** käytetään Bracketin `matches`-taulun kenttiä `court_id` (tyhjä = "TBA"), `position_in_schedule` (= kentän ottelujärjestys) ja `start_time` (UTC). Niitä ei toisteta `kyykka_match`-taulussa.
+- **Turnauksen tila (päätetty 2026-10-17):** `draft / running / finished` on `kyykka_tournament_config.status`-kentässä. Bracketin `OPEN / ARCHIVED` jää ennalleen.
 - `kyykka_audit_log`: ei UPDATE- eikä DELETE-oikeutta sovelluskäyttäjälle (käytä tietokannan oikeuksia tai triggeriä).
 - Kaikki tulosoperaatiot ovat transaktioita, ja `version` estää samanaikaiset ylikirjoitukset.
 - Ajat tallennetaan UTC:nä ja näytetään Europe/Helsinki -ajassa.
@@ -226,9 +228,10 @@ Seedausvaihtoehto valitaan turnausta luotaessa (`playoff_seeding_mode`). Ehdotet
 | `random_draw` | Admin käynnistää arvonnan, järjestelmä ehdottaa parit (samasta lohkosta tulleet erillään), ja admin vahvistaa. Arvonnan siemen ja tulos tallennetaan lokiin. |
 | `manual` | Admin asettaa parit käsin. |
 
+**Päätetty 2026-10-17:** `playoff_qualifiers` on yksi arvoista 2, 4, 8, 16 tai 32. Byejä ei tueta ensimmäisessä versiossa, koska Bracketin pudotuspelipuu tukee vain näitä kokoja.
+
 **[AVOIN]** Seuraavat asiat on päätettävä ennen toteutusta:
 - Tarkka sääntö `ranked_overall`-tilan yhteiselle järjestykselle eri kokoisissa lohkoissa (ks. kohta 6, sarjapisteet eivät sovi suoraan vertailuun).
-- Mitä tehdään, jos `playoff_qualifiers` ei ole kahden potenssi (byet vai ei sallittu)?
 - Miten etenevien määrä jaetaan lohkoille, jos lohkot ovat eri kokoisia (sama määrä jokaisesta lohkosta vai suhteessa kokoon)?
 - Tulevatko samasta lohkosta tulleiden välttämissäännöt voimaan vain ensimmäisellä kierroksella?
 
@@ -243,7 +246,7 @@ Bracket-moottori generoi puun. Kyykkä-laajennus tuottaa vain seedatun osallistu
 - Ennen asetusta kenttä ja aloitusaika näytetään muodossa **"TBA"**.
 
 ### 8.2 Aloitusaikojen laskenta
-Jokaisella kentällä ottelut ketjutetaan `field_order`-järjestyksessä:
+Jokaisella kentällä ottelut ketjutetaan `position_in_schedule`-järjestyksessä (Bracketin kenttä):
 
 ```text
 start(n) = first_match_start + (n - 1) * match_duration_min      (kentän n:s ottelu)
@@ -265,7 +268,7 @@ Esimerkki: viimeinen lohkopeli alkaa 18.00 ja kestää 30 min, päättyy 18.30. 
 - Admin voi siirtää yksittäisen ottelun tai koko kentän aikataulua ("+10 min tästä eteenpäin").
 - Jos kenttää ei ole asetettu, aikaa ei lasketa ("TBA").
 - Admin voi vaihtaa ottelujärjestystä kentällä.
-- Selvitä Bracketin oman aikatauluttimen yhteensopivuus. Jos sen malli (kesto, marginaali, kentät) ei riitä, laskenta tehdään Kyykkä-laajennuksessa.
+- Bracketin aikataulutin ei tunne taukoja (ks. `upstream-analysis.md` kohta 5), joten aikojen laskenta tehdään Kyykkä-laajennuksessa. Tulos tallennetaan Bracketin kenttiin.
 
 ### 8.4 Mitoitus
 Lohko-otteluiden määrä per lohko on n(n-1)/2:
@@ -321,6 +324,8 @@ Admin:
 - Syötteiden validointi (tulokset, tuonti)
 - Idempotentit kirjoitukset, transaktiot, optimistinen lukitus
 - Append-only audit
+- Tuotannossa avoin rekisteröityminen ja demotilit pois päältä. Adminit luodaan käsin.
+- Vaiheen deaktivointi ei saa nollata tuloksia huomaamatta: estetään tai vaaditaan erillinen vahvistus, ja toimenpide kirjataan audit-lokiin. (Päätetty 2026-10-17, Bracket nollaa ne oletuksena.)
 - Automaattiset PostgreSQL-varmuuskopiot ja palautustesti ennen tuotantoa
 - Erilliset staging- ja tuotantoasetukset
 - AGPL-3.0: lähdekoodi tarjotaan käyttäjille, dokumentoitava ennen tuotantoa (ei oikeudellinen neuvo)
@@ -349,8 +354,8 @@ Sääntöihin liittyvät testit:
 3. Aikaraja tai automaattinen vahvistus, jos vierasjoukkue ei vahvista.
 4. Kahden joukkueen jäännöstasatilanne OKA:n jälkeen: admin-päätös (ehdotus) vai keskinäinen peli?
 5. Lohkojen välinen vertailu eri kokoisten lohkojen välillä (sarjapisteet eivät ole vertailukelpoisia).
-6. Seedauksen tarkat säännöt, byet, etenevien jako epätasaisille lohkoille.
+6. Seedauksen tarkat säännöt ja etenevien jako epätasaisille lohkoille. (Byet: päätetty, ei tueta ensimmäisessä versiossa, ks. kohta 7.)
 7. Admin-tunnusten määrä ja tunnistautumistapa (2FA).
 8. CSV-skeeman lopullinen muoto (puhelinnumero tulossa).
-9. Bracket-julkaisun tarkka versio tai commit sekä upstream-analyysin tulokset (kohdat 7-9 kehitysjärjestyksessä).
+9. ~~Bracket-julkaisun tarkka versio tai commit sekä upstream-analyysin tulokset.~~ Ratkaistu: commit `d3885edc`, analyysi tiedostossa `upstream-analysis.md`.
 10. Azure-konttialusta ja AGPL-3.0-käytäntö.

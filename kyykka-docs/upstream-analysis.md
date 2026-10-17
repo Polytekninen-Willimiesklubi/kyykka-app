@@ -206,7 +206,7 @@ Lähteet: [routes/auth.py](../backend/bracket/routes/auth.py), [config.py](../ba
 
 ## 10. Määrittelyyn ja päätöksiin vaikuttavat asiat
 
-Ehdotuksia, jotka vaativat hyväksyntäsi:
+**Kaikki kuusi hyväksytty 2026-10-17.** Päätökset on kirjattu määrittelyyn ([kyykka-technical-spec.md](kyykka-technical-spec.md)) ja CLAUDE.md:n kehitysjärjestykseen.
 
 1. **Tulosmalli:** vaihtoehto A (kohta 2). Kyykkä-tulos on totuus, ja Bracketin `get_winner()` ja sijoituslaskenta muutetaan kutsumaan Kyykkä-logiikkaa.
 2. **Poistetaan päällekkäisyys:** `kyykka_match.field_no`, `field_order` ja `scheduled_start` korvataan Bracketin kentillä `court_id`, `position_in_schedule` ja `start_time`.

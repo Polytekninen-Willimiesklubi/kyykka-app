@@ -50,7 +50,11 @@ Jos lähteet ovat ristiriidassa, kysy minulta. Älä ratkaise ristiriitaa itse.
 
 ## Työskentelytapa
 
-- **Etene pienissä paloissa** määrittelyn kohdan 22 (kehitysjärjestys) mukaan. Älä hyppää vaiheiden yli.
+- **Etene pienissä paloissa** kehitysjärjestyksen mukaan (`kyykka-docs/blueprint.txt` kohta 22). Ennen sen vaihetta 10 tehdään upstream-analyysin perusteella lisätyt vaiheet (päätetty 2026-10-17):
+  1. Tietoturvakorjaus: `match_dependency` ja `round_dependency` rajaamaan turnaukseen, regressiotestit (`upstream-analysis.md` kohta 8.1).
+  2. Tuotannon perusasetukset: avoin rekisteröityminen ja demotilit pois, rate limiting kirjautumiseen.
+  3. Vaiheen deaktivoinnin tulosnollaus estetään tai suojataan.
+- Älä hyppää vaiheiden yli.
 - **Suunnittele ennen toteutusta** isommissa muutoksissa. Esitä suunnitelma ja odota hyväksyntääni ennen kuin kirjoitat paljon koodia.
 - **Testit mukana.** Jokainen ominaisuus tulee testien kanssa. Aja olemassa olevat testit ennen ja jälkeen muutoksen. Älä poista tai heikennä testejä saadaksesi vihreää.
 - **Yksi haara per ominaisuus** (`feature/...`), selkeät commitit. Älä pushaa suoraan `main`-haaraan.
@@ -83,6 +87,8 @@ Bracket (https://github.com/evroon/bracket) on AGPL-3.0-lisensoitu, joten koko t
 Tämä ei ole oikeudellista neuvontaa.
 
 ## Ensimmäinen tehtävä (ei koodausta)
+
+Tila 2026-10-17: kohdat 1, 4 ja 5 tehty (analyysi lähdekoodista, ehdotukset hyväksytty). Kohdat 2 ja 3 odottavat Dockeria. Ajamalla varmistettavat asiat on listattu `upstream-analysis.md`:n kohdassa 11.
 
 1. ~~Valitse pohjaversio.~~ Tehty: pohjana on evroon/bracket master, commit `d3885edc` (16.10.2026). Tämä on uudempi kuin v3.0.0-rc1, ja mukana ovat tietoturvakorjaukset #1721 ja #1660.
 2. Aja muokkaamaton Bracket paikallisesti Dockerilla ja aja sen olemassa olevat testit.
