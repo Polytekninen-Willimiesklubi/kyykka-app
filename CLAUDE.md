@@ -54,7 +54,7 @@ Jos lähteet ovat ristiriidassa, kysy minulta. Älä ratkaise ristiriitaa itse.
 - **Etene pienissä paloissa** kehitysjärjestyksen mukaan (`kyykka-docs/blueprint.txt` kohta 22). Ennen sen vaihetta 10 tehdään upstream-analyysin perusteella lisätyt vaiheet (päätetty 2026-10-17):
   1. ~~Tietoturvakorjaus: `match_dependency` ja `round_dependency` rajaamaan turnaukseen, regressiotestit (`upstream-analysis.md` kohta 8.1).~~ Tehty 2026-10-17.
   2. ~~Tuotannon perusasetukset: avoin rekisteröityminen ja demotilit pois, rate limiting kirjautumiseen.~~ Tehty 2026-10-17.
-  3. Vaiheen deaktivoinnin tulosnollaus estetään tai suojataan.
+  3. ~~Vaiheen deaktivoinnin tulosnollaus estetään tai suojataan.~~ Tehty 2026-10-17 (vahvistus vaaditaan; audit-merkintä lisätään, kun audit-loki tehdään).
 - Älä hyppää vaiheiden yli.
 - **Suunnittele ennen toteutusta** isommissa muutoksissa. Esitä suunnitelma ja odota hyväksyntääni ennen kuin kirjoitat paljon koodia.
 - **Testit mukana.** Jokainen ominaisuus tulee testien kanssa. Aja olemassa olevat testit ennen ja jälkeen muutoksen. Älä poista tai heikennä testejä saadaksesi vihreää.
@@ -77,9 +77,10 @@ Täytetään upstream-analyysin jälkeen. Kirjaa tähän, kun ne on varmistettu 
   Sovellus: http://localhost:8400. Kehityksen admin-tunnus on `DevelopmentConfig`:ssa (`backend/bracket/config.py`).
 - Testitietokanta: `docker run -d --name bracket-ci-pg -e POSTGRES_USER=bracket_ci -e POSTGRES_PASSWORD=bracket_ci -e POSTGRES_DB=bracket_ci -p 5532:5432 postgres:18`
 - Backend-yksikkötestit (ei vaadi tietokantaa): `cd backend && ENVIRONMENT=CI uv run pytest tests/unit_tests`
-- Backend-kaikki testit (varmistettu, 102 läpi 2026-10-17): `cd backend && ENVIRONMENT=CI uv run pytest .`. Vaatii testitietokannan yllä.
+- Backend-kaikki testit (varmistettu, 103 läpi 2026-10-17): `cd backend && ENVIRONMENT=CI uv run pytest .`. Vaatii testitietokannan yllä.
 - Backend-lint: `cd backend && uv run ruff format --check . && uv run ruff check . && uv run mypy . && uv run pylint bracket tests cli.py`
 - Frontend (tsc + oxfmt, ei yksikkötestejä): `cd frontend && pnpm i && pnpm test`
+- API-skeema: kun backendin pyyntö- tai vastausmalleja muutetaan, aja `cd backend && ENVIRONMENT=CI uv run ./cli.py generate-openapi` (unit-testi `openapi_test` vaatii sen). Frontendin generointi `pnpm openapi-ts` muuttaa nykyisellä generaattoriversiolla 16 tiedostoa, joten päivitä `frontend/src/openapi/types.gen.ts` käsin vain muuttuneilta osin, kunnes generaattori päivitetään erikseen.
 - Tietokantamigraatiot: Alembic (`backend/alembic`). Ajetaan automaattisesti sovelluksen käynnistyksessä (`auto_run_migrations=True`). **Huom:** tyhjä tietokanta luodaan `metadata.create_all`-kutsulla ja leimataan headiin, eikä Bracketin migraatioketju toimi tyhjästä kannasta. Siksi:
   - Kyykkä-taulut määritellään tiedostossa `bracket/kyykka/schema.py` Bracketin `metadata`-olioon (import on `bracket/schema.py`:n lopussa), **ja** jokaiselle muutokselle tehdään migraatio hakemistoon `backend/alembic/versions/`.
   - Migraation testaus: luo testikanta `docker exec bracket-ci-pg psql -U bracket_ci -c "CREATE DATABASE kyykka_migtest"`, aja sille `metadata.create_all`, pudota uusi taulu, `alembic stamp <edellinen revisio>`, sitten `alembic upgrade head` ja `alembic check` (vaatii `PG_DSN=postgresql://bracket_ci:bracket_ci@localhost:5532/kyykka_migtest`). `alembic check` ei saa löytää eroja. Lopuksi poista testikanta.
