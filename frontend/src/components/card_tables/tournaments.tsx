@@ -10,12 +10,13 @@ import { TableSkeletonSingleColumn } from '@components/utils/skeletons';
 import { Tournament, TournamentsResponse } from '@openapi';
 import { getBaseApiUrl } from '@services/adapter';
 import classes from './tournaments.module.css';
+import i18n from '../../../i18n';
 
 export function TournamentLogo({ tournament }: { tournament: Tournament }) {
   return (
     <Image
       radius="md"
-      alt="Logo of the tournament"
+      alt={i18n.t('tournament_logo_alt')}
       src={`${getBaseApiUrl()}/static/tournament-logos/${tournament.logo_path}`}
       fallbackSrc={`https://placehold.co/318x160?text=${tournament.name}`}
       height={160}

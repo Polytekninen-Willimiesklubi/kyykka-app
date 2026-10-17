@@ -22,13 +22,14 @@ import { Club, Tournament, TournamentsResponse } from '@openapi';
 import { getBaseApiUrl, getClubs } from '@services/adapter';
 import { createTournament } from '@services/tournament';
 import dayjs from 'dayjs';
+import i18n from '../../../i18n';
 
 export function TournamentLogo({ tournament }: { tournament: Tournament | null }) {
   if (tournament == null || tournament.logo_path == null) return null;
   return (
     <Image
       radius="md"
-      alt="Logo of the tournament"
+      alt={i18n.t('tournament_logo_alt')}
       src={`${getBaseApiUrl()}/static/tournament-logos/${tournament.logo_path}`}
     />
   );

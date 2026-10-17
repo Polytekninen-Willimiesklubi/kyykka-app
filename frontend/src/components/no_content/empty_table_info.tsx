@@ -4,6 +4,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { HiMiniWrenchScrewdriver } from 'react-icons/hi2';
 
+import { capitalize } from '@components/utils/util';
 import classes from './empty_table_info.module.css';
 
 export function EmptyTableInfo({
@@ -17,12 +18,12 @@ export function EmptyTableInfo({
   return (
     <Alert
       icon={<IconAlertCircle size={16} />}
-      title={`No ${entity_name} found`}
+      title={capitalize(entity_name)}
       color="blue"
       radius="lg"
       mt={8}
     >
-      {t('could_not_find_any_alert')} {entity_name}
+      {t('empty_list_description')}
       {message}
     </Alert>
   );

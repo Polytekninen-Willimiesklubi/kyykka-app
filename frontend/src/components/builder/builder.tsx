@@ -86,11 +86,11 @@ function StageItemInputComboBox({
 
   const options = availableInputs
     .filter((option: StageItemInputChoice) => !option.already_taken)
-    .filter((item) => (item.label || 'None').toLowerCase().includes(search.toLowerCase().trim()))
+    .filter((item) => (item.label || t('none')).toLowerCase().includes(search.toLowerCase().trim()))
     .map((option: StageItemInputChoice, i: number) => (
       <Combobox.Option key={i} value={option.value}>
         <Group gap="xs" justify="space-between">
-          {option.label || <i>None</i>}
+          {option.label || <i>{t('none')}</i>}
           {option.value === selectedInput?.value && <CheckIcon size={12} />}
         </Group>
       </Combobox.Option>

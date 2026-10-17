@@ -18,13 +18,14 @@ import { DropzoneButton } from '@components/utils/file_upload';
 import { FullTeamWithPlayers, Player, TeamsWithPlayersResponse } from '@openapi';
 import { getBaseApiUrl, getPlayers, removeTeamLogo, requestSucceeded } from '@services/adapter';
 import { updateTeam } from '@services/team';
+import i18n from '../../../i18n';
 
 function TeamLogo({ team }: { team: FullTeamWithPlayers | null }) {
   if (team == null || team.logo_path == null) return null;
   return (
     <Image
       radius="md"
-      alt="Logo of the team"
+      alt={i18n.t('team_logo_alt')}
       src={`${getBaseApiUrl()}/static/team-logos/${team.logo_path}`}
     />
   );

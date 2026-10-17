@@ -16,6 +16,7 @@ import { getBaseURL } from '@components/utils/util';
 import { Tournament } from '@openapi';
 import { getBaseApiUrl } from '@services/adapter';
 import classes from './layout.module.css';
+import i18n from '../../../i18n';
 
 export function TournamentQRCode({ tournamentDataFull }: { tournamentDataFull: Tournament }) {
   if (tournamentDataFull == null) {
@@ -54,7 +55,7 @@ export function TournamentLogo({ tournamentDataFull }: { tournamentDataFull: Tou
       <Image
         radius="lg"
         mt="1rem"
-        alt="Logo of the tournament"
+        alt={i18n.t('tournament_logo_alt')}
         src={`${getBaseApiUrl()}/static/tournament-logos/${tournamentDataFull.logo_path}`}
         style={{ maxWidth: '400px' }}
       />
@@ -80,8 +81,11 @@ export function DoubleHeader({ tournamentData }: { tournamentData: Tournament })
   const pathName = navigate.pathname.replace('[id]', endpoint).replace(/\/+$/, '');
 
   const mainLinks = [
-    { link: `/tournaments/${endpoint}/dashboard`, label: 'Matches' },
-    { link: `/tournaments/${endpoint}/dashboard/standings`, label: 'Standings' },
+    { link: `/tournaments/${endpoint}/dashboard`, label: i18n.t('dashboard_matches_title') },
+    {
+      link: `/tournaments/${endpoint}/dashboard/standings`,
+      label: i18n.t('dashboard_standings_title'),
+    },
   ];
 
   const mainItems = mainLinks.map((item) => (
