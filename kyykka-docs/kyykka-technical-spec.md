@@ -14,7 +14,7 @@ Tämä dokumentti täydentää Pre-Development Blueprintin. Se kokoaa yhteen kes
 ### 1.1 Admin
 - Yksi rooli. Admin voi luoda ja muokata turnauksia, hallita joukkueita, asettaa kenttiä, ratkaista kiistat, ratkaista tasatilanteet ja seurata turnauksen etenemistä.
 - Suositus: jokaisella ylläpitäjällä on oma tunnus (oikeudet samat), jotta audit-lokiin tulee henkilö eikä pelkkä "admin".
-- Vahva tunnistautuminen (salasana + tarvittaessa 2FA). Kaikki mutaatiot tarkistetaan palvelimella.
+- Tunnistautuminen salasanalla. **Ei 2FA:ta** (päätetty 2026-10-17), jotta kuka tahansa järjestäjistä voi tarvittaessa kirjautua admin-sivuille. Kirjautumisyrityksiä rajoitetaan (rate limiting). Kaikki mutaatiot tarkistetaan palvelimella.
 
 ### 1.2 Joukkue
 1. Käyttäjä avaa kyykka.app ja näkee listan **käynnissä olevista turnauksista**.
@@ -67,7 +67,7 @@ Esimerkkejä (esiasetuksia):
 ## 3. Ottelu ja pisteytys
 
 ### 3.1 Pelin kulku
-- Pelin alussa on 160 pistettä per joukkue, ja tavoite on saada se mahdollisimman pieneksi.
+- Jokainen erä alkaa 80 pisteestä per joukkue, joten kahden erän pelissä on yhteensä 160 pistettä. Tavoite on saada pisteet mahdollisimman pieniksi.
 - Peli koostuu **kahdesta erästä**. Kummankin joukkueen pisteet syötetään erittäin erikseen.
 - Pelitulos = erä 1 + erä 2. **Pienempi summa voittaa.**
 - Pisteet voivat olla negatiivisia. Esimerkki: joukkue 1: -2, joukkue 2: 10, joukkue 1 voittaa.
@@ -78,7 +78,7 @@ Per ottelu tallennetaan neljä lukua: `home_r1`, `home_r2`, `away_r1`, `away_r2`
 
 ### 3.3 Validointi
 - Kokonaisluvut, negatiiviset sallittu.
-- Varoitus (ei esto), jos yhden erän arvo on yli 160 tai epätavallisen pieni. Varmistuskysely käyttäjälle ennen lähetystä.
+- Varoitus (ei esto), jos yhden erän arvo on yli 80 (erän lähtöpisteet) tai epätavallisen pieni. Varmistuskysely käyttäjälle ennen lähetystä.
 - Kaikki neljä lukua vaaditaan.
 
 **[AVOIN]** Tarkka alaraja negatiivisille arvoille (onko teoreettinen minimi?).
@@ -355,7 +355,7 @@ Sääntöihin liittyvät testit:
 4. Kahden joukkueen jäännöstasatilanne OKA:n jälkeen: admin-päätös (ehdotus) vai keskinäinen peli?
 5. Lohkojen välinen vertailu eri kokoisten lohkojen välillä (sarjapisteet eivät ole vertailukelpoisia).
 6. Seedauksen tarkat säännöt ja etenevien jako epätasaisille lohkoille. (Byet: päätetty, ei tueta ensimmäisessä versiossa, ks. kohta 7.)
-7. Admin-tunnusten määrä ja tunnistautumistapa (2FA).
+7. Admin-tunnusten määrä: oma tunnus jokaiselle järjestäjälle vai yhteinen tunnus? (2FA: päätetty, ei käytetä.)
 8. CSV-skeeman lopullinen muoto (puhelinnumero tulossa).
 9. ~~Bracket-julkaisun tarkka versio tai commit sekä upstream-analyysin tulokset.~~ Ratkaistu: commit `d3885edc`, analyysi tiedostossa `upstream-analysis.md`.
 10. Azure-konttialusta ja AGPL-3.0-käytäntö.

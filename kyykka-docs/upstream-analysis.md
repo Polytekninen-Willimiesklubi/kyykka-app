@@ -160,7 +160,7 @@ Lähteet: [routes/auth.py](../backend/bracket/routes/auth.py), [config.py](../ba
 - **Joukkuesessio (PIN):** uusi tokentyyppi, joka on rajattu yhteen turnaukseen ja joukkueeseen, esim. JWT-claimit `{kind: "team", tournament_id, team_id}`. Bracketin nykyiset admin-tarkistukset hylkäävät tällaisen tokenin automaattisesti, koska `users`-taulusta ei löydy vastaavaa käyttäjää. Joukkue ei siis pääse admin-reitteihin. **[VARMISTA testillä]**
 - **Tuotannossa:** `ALLOW_USER_REGISTRATION=false` ja demotilit pois. Adminit luodaan käsin.
 - Rate limiting PIN- ja admin-kirjautumiseen sekä tulosten lähetykseen.
-- 2FA tai Entra ID adminille (avoin päätös 7). Entra ID vaatii oman toteutuksen. Riippuvuuksissa on `fastapi_sso`-maininta, mutta koodi on pois käytöstä.
+- 2FA:ta ei tarvita (päätetty 2026-10-17). Entra ID -kirjautuminen olisi mahdollinen lisä, mutta vaatii oman toteutuksen. Riippuvuuksissa on `fastapi_sso`-maininta, mutta koodi on pois käytöstä.
 - Tokenin säilytyspaikka selaimessa **[VARMISTA]**: luultavasti localStorage.
 
 ---
@@ -189,7 +189,7 @@ Lähteet: [routes/auth.py](../backend/bracket/routes/auth.py), [config.py](../ba
 - Avoin rekisteröityminen oletuksena (kohta 6) → pois tuotannosta.
 - Ei rate limitingiä (kohta 6).
 - Vaiheen deaktivointi nollaa tulokset ilman lokia (kohta 4).
-- JWT voimassa viikon, eikä kirjautumisen mitätöintiä ole. Hyväksyttävä adminille 2FA:n kanssa, mutta joukkuesessiolle kannattaa käyttää lyhyempää voimassaoloa.
+- JWT voimassa viikon, eikä kirjautumisen mitätöintiä ole. Koska 2FA:ta ei käytetä, adminin tokenille kannattaa harkita lyhyempää voimassaoloa. Joukkuesessiolle se on joka tapauksessa tarpeen.
 
 ---
 
