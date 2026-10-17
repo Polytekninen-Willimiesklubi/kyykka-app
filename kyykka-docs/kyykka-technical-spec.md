@@ -34,13 +34,14 @@ Pelaajilla **ei ole käyttäjätilejä**. Pelaajista ei tallenneta käyttäjäti
 ### 1.2 Joukkue
 1. Käyttäjä avaa kyykka.app ja näkee listan **käynnissä olevista turnauksista**.
 2. Valitsee turnauksen. Jos käynnissä on vain yksi, valinnan voi ohittaa **[AVOIN: ohitetaanko]**.
-3. Valitsee joukkueensa ja syöttää adminin erikseen lähettämän **PIN-koodin**.
+3. Syöttää adminin erikseen lähettämän **PIN-koodin**. Joukkuetta ei valita erikseen, koska PIN kertoo joukkueen (päätetty 2026-10-17).
 4. Saa joukkuekohtaisen session, joka on rajattu siihen turnaukseen ja siihen joukkueeseen.
 
 PIN-säännöt:
-- PIN on joukkue- ja turnauskohtainen.
+- PIN on joukkue- ja turnauskohtainen ja **uniikki turnauksen sisällä**.
+- **6 numeroa**, generoidaan satunnaisesti (kryptografisesti turvallinen satunnaisluku). Ei johdeta joukkueen numerosta, nimestä tai järjestyksestä.
 - Tallennetaan hajautettuna (hash). Admin näkee sen vain luontihetkellä tai generoi uuden.
-- Vähintään 6 merkkiä tai lukitus muutaman väärän yrityksen jälkeen (rate limiting).
+- Väärät yritykset rajoitetaan **IP-osoitteen mukaan** (rate limiting). Joukkuekohtaista lukitusta ei käytetä, koska PIN-kirjautuminen ei kohdistu tiettyyn joukkueeseen, eikä toisen joukkueen kiusaaminen lukituksella saa olla mahdollista.
 - Adminille "PIN-lista" -vienti (joukkue, kapteeni, puhelinnumero, PIN).
 - Audit-lokiin kirjataan joukkue, ei yksittäistä pelaajaa.
 
@@ -134,8 +135,9 @@ kyykka_team_profile
 
 kyykka_team_access
   id PK, tournament_id, team_id,
-  pin_hash, failed_attempts, locked_until,
+  pin_hash,                -- HMAC-SHA256(palvelimen salainen avain, tournament_id + PIN)
   created_at, rotated_at
+  UNIQUE (tournament_id, pin_hash), UNIQUE (team_id)
 
 kyykka_match
   match_id (FK -> bracket match)  PK
@@ -169,6 +171,7 @@ kyykka_standing_override
 ```
 
 Huomioita:
+- **PIN-hash (päätetty 2026-10-17):** koska joukkue haetaan pelkän PIN-koodin perusteella, PIN tallennetaan avainnetulla hashilla (HMAC). Se on deterministinen, joten haku on yksi indeksoitu kysely, ja uniikkius varmistetaan tietokannan rajoitteella. Salainen avain tulee ympäristömuuttujasta tai Key Vaultista eikä ole tietokannassa, joten vuotanut tietokanta ei yksin paljasta PIN-koodeja. Hitaasta salasanahashista (bcrypt) ei olisi hyötyä: 6 numeron avaruus on niin pieni, että sen voi käydä läpi joka tapauksessa, ja jokaisen hashin vertaaminen tekisi kirjautumisesta hitaan.
 - **Tulosmalli (päätetty 2026-10-17):** `kyykka_match` ja `kyykka_match_extra_round` ovat tuloksen ainoa totuus. Kun ottelu on `Final`, palvelin kirjoittaa johdetut arvot Bracketin score-kenttiin. Bracketin `get_winner()` ja sijoituslaskenta muutetaan kutsumaan Kyykkä-logiikkaa (pienempi summa voittaa, pikauusinta ja lisäerät huomioidaan). Muutokset kirjataan tiedostoon `upstream-changes.md`.
 - **Kenttä, järjestys ja aika (päätetty 2026-10-17):** käytetään Bracketin `matches`-taulun kenttiä `court_id` (tyhjä = "TBA"), `position_in_schedule` (= kentän ottelujärjestys) ja `start_time` (UTC). Niitä ei toisteta `kyykka_match`-taulussa.
 - **Turnauksen tila (päätetty 2026-10-17):** `draft / running / finished` on `kyykka_tournament_config.status`-kentässä. Bracketin `OPEN / ARCHIVED` jää ennalleen.
