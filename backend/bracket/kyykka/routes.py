@@ -1,0 +1,94 @@
+from fastapi import APIRouter, Depends, HTTPException
+from heliclockter import datetime_utc
+from pydantic import BaseModel
+from starlette import status
+
+from bracket.config import config
+from bracket.database import database
+from bracket.kyykka.schema import kyykka_tournament_config
+from bracket.kyykka.structure import create_kyykka_tournament
+from bracket.kyykka.tournament_config import (
+    PRESETS,
+    KyykkaPreset,
+    KyykkaTournamentEstimate,
+    KyykkaTournamentSettings,
+    KyykkaTournamentStatus,
+    PlayoffSeedingMode,
+    estimate_schedule,
+)
+from bracket.models.db.user import UserPublic
+from bracket.routes.auth import user_authenticated, user_authenticated_for_tournament
+from bracket.routes.models import DataResponse
+from bracket.utils.id_types import TournamentId
+
+router = APIRouter(prefix=config.api_prefix)
+
+
+class KyykkaTournamentConfig(BaseModel):
+    tournament_id: TournamentId
+    status: KyykkaTournamentStatus
+    team_count: int
+    group_count: int
+    playoff_qualifiers: int
+    playoff_seeding_mode: PlayoffSeedingMode
+    field_count: int
+    match_duration_min: int
+    first_match_start: datetime_utc
+    group_to_playoff_break_min: int
+    playoff_round_break_min: int
+    timezone: str
+
+
+class KyykkaTournamentCreated(BaseModel):
+    tournament_id: TournamentId
+    estimate: KyykkaTournamentEstimate
+
+
+@router.get("/kyykka/presets", response_model=DataResponse[list[KyykkaPreset]])
+async def get_presets(
+    _: UserPublic = Depends(user_authenticated),
+) -> DataResponse[list[KyykkaPreset]]:
+    return DataResponse(data=PRESETS)
+
+
+@router.post("/kyykka/tournaments/preview", response_model=DataResponse[KyykkaTournamentEstimate])
+async def preview_tournament(
+    settings: KyykkaTournamentSettings,
+    _: UserPublic = Depends(user_authenticated),
+) -> DataResponse[KyykkaTournamentEstimate]:
+    """Match count and estimated end time, shown before the tournament is created."""
+    return DataResponse(data=estimate_schedule(settings))
+
+
+@router.post("/kyykka/tournaments", response_model=DataResponse[KyykkaTournamentCreated])
+async def create_tournament(
+    settings: KyykkaTournamentSettings,
+    user: UserPublic = Depends(user_authenticated),
+) -> DataResponse[KyykkaTournamentCreated]:
+    tournament_id = await create_kyykka_tournament(settings, user)
+    return DataResponse(
+        data=KyykkaTournamentCreated(
+            tournament_id=tournament_id, estimate=estimate_schedule(settings)
+        )
+    )
+
+
+@router.get(
+    "/tournaments/{tournament_id}/kyykka/config",
+    response_model=DataResponse[KyykkaTournamentConfig],
+)
+async def get_tournament_config(
+    tournament_id: TournamentId,
+    _: UserPublic = Depends(user_authenticated_for_tournament),
+) -> DataResponse[KyykkaTournamentConfig]:
+    row = await database.fetch_one(
+        kyykka_tournament_config.select().where(
+            kyykka_tournament_config.c.tournament_id == tournament_id
+        )
+    )
+    if row is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Tournament {tournament_id} has no Kyykkä configuration",
+        )
+    return DataResponse(data=KyykkaTournamentConfig.model_validate(dict(row._mapping)))

@@ -249,6 +249,58 @@
         "title": "CourtsResponse",
         "type": "object"
       },
+      "DataResponse_KyykkaTournamentConfig_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/KyykkaTournamentConfig"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[KyykkaTournamentConfig]",
+        "type": "object"
+      },
+      "DataResponse_KyykkaTournamentCreated_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/KyykkaTournamentCreated"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[KyykkaTournamentCreated]",
+        "type": "object"
+      },
+      "DataResponse_KyykkaTournamentEstimate_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/KyykkaTournamentEstimate"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[KyykkaTournamentEstimate]",
+        "type": "object"
+      },
+      "DataResponse_list_KyykkaPreset__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/KyykkaPreset"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[list[KyykkaPreset]]",
+        "type": "object"
+      },
       "DemoUserToRegister": {
         "properties": {
           "captcha_token": {
@@ -359,6 +411,262 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "KyykkaPreset": {
+        "properties": {
+          "group_count": {
+            "title": "Group Count",
+            "type": "integer"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "playoff_qualifiers": {
+            "title": "Playoff Qualifiers",
+            "type": "integer"
+          },
+          "team_count": {
+            "title": "Team Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "team_count",
+          "group_count",
+          "playoff_qualifiers"
+        ],
+        "title": "KyykkaPreset",
+        "type": "object"
+      },
+      "KyykkaTournamentConfig": {
+        "properties": {
+          "field_count": {
+            "title": "Field Count",
+            "type": "integer"
+          },
+          "first_match_start": {
+            "format": "date-time",
+            "title": "First Match Start",
+            "type": "string"
+          },
+          "group_count": {
+            "title": "Group Count",
+            "type": "integer"
+          },
+          "group_to_playoff_break_min": {
+            "title": "Group To Playoff Break Min",
+            "type": "integer"
+          },
+          "match_duration_min": {
+            "title": "Match Duration Min",
+            "type": "integer"
+          },
+          "playoff_qualifiers": {
+            "title": "Playoff Qualifiers",
+            "type": "integer"
+          },
+          "playoff_round_break_min": {
+            "title": "Playoff Round Break Min",
+            "type": "integer"
+          },
+          "playoff_seeding_mode": {
+            "const": "manual",
+            "title": "Playoff Seeding Mode",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "running",
+              "finished"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "team_count": {
+            "title": "Team Count",
+            "type": "integer"
+          },
+          "timezone": {
+            "title": "Timezone",
+            "type": "string"
+          },
+          "tournament_id": {
+            "title": "Tournament Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tournament_id",
+          "status",
+          "team_count",
+          "group_count",
+          "playoff_qualifiers",
+          "playoff_seeding_mode",
+          "field_count",
+          "match_duration_min",
+          "first_match_start",
+          "group_to_playoff_break_min",
+          "playoff_round_break_min",
+          "timezone"
+        ],
+        "title": "KyykkaTournamentConfig",
+        "type": "object"
+      },
+      "KyykkaTournamentCreated": {
+        "properties": {
+          "estimate": {
+            "$ref": "#/components/schemas/KyykkaTournamentEstimate"
+          },
+          "tournament_id": {
+            "title": "Tournament Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tournament_id",
+          "estimate"
+        ],
+        "title": "KyykkaTournamentCreated",
+        "type": "object"
+      },
+      "KyykkaTournamentEstimate": {
+        "properties": {
+          "estimated_end": {
+            "format": "date-time",
+            "title": "Estimated End",
+            "type": "string"
+          },
+          "group_match_count": {
+            "title": "Group Match Count",
+            "type": "integer"
+          },
+          "group_sizes": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Group Sizes",
+            "type": "array"
+          },
+          "group_stage_end": {
+            "format": "date-time",
+            "title": "Group Stage End",
+            "type": "string"
+          },
+          "playoff_match_count": {
+            "title": "Playoff Match Count",
+            "type": "integer"
+          },
+          "playoff_start": {
+            "format": "date-time",
+            "title": "Playoff Start",
+            "type": "string"
+          },
+          "total_match_count": {
+            "title": "Total Match Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "group_sizes",
+          "group_match_count",
+          "playoff_match_count",
+          "total_match_count",
+          "group_stage_end",
+          "playoff_start",
+          "estimated_end"
+        ],
+        "title": "KyykkaTournamentEstimate",
+        "type": "object"
+      },
+      "KyykkaTournamentSettings": {
+        "properties": {
+          "field_count": {
+            "maximum": 32.0,
+            "minimum": 1.0,
+            "title": "Field Count",
+            "type": "integer"
+          },
+          "first_match_start": {
+            "format": "date-time",
+            "title": "First Match Start",
+            "type": "string"
+          },
+          "group_count": {
+            "maximum": 26.0,
+            "minimum": 1.0,
+            "title": "Group Count",
+            "type": "integer"
+          },
+          "group_to_playoff_break_min": {
+            "maximum": 1440.0,
+            "minimum": 0.0,
+            "title": "Group To Playoff Break Min",
+            "type": "integer"
+          },
+          "match_duration_min": {
+            "maximum": 240.0,
+            "minimum": 1.0,
+            "title": "Match Duration Min",
+            "type": "integer"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "playoff_qualifiers": {
+            "enum": [
+              2,
+              4,
+              8,
+              16,
+              32
+            ],
+            "title": "Playoff Qualifiers",
+            "type": "integer"
+          },
+          "playoff_round_break_min": {
+            "maximum": 1440.0,
+            "minimum": 0.0,
+            "title": "Playoff Round Break Min",
+            "type": "integer"
+          },
+          "playoff_seeding_mode": {
+            "const": "manual",
+            "default": "manual",
+            "title": "Playoff Seeding Mode",
+            "type": "string"
+          },
+          "team_count": {
+            "maximum": 128.0,
+            "minimum": 2.0,
+            "title": "Team Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "team_count",
+          "group_count",
+          "playoff_qualifiers",
+          "playoff_seeding_mode",
+          "field_count",
+          "match_duration_min",
+          "first_match_start",
+          "group_to_playoff_break_min",
+          "playoff_round_break_min"
+        ],
+        "title": "KyykkaTournamentSettings",
         "type": "object"
       },
       "Match": {
@@ -2984,7 +3292,7 @@
     }
   },
   "info": {
-    "description": "\n### Description\nThis API allows you to do everything the frontend of [Bracket](https://github.com/evroon/bracket)\nallows you to do (the frontend uses this API as well).\n\nFore more information, see the [documentation](https://docs.bracketapp.nl).\n\n### Table of Contents\n*(links only work for [ReDoc](https://api.bracketapp.nl/redoc), not for Swagger UI)*\n\n- [Auth](#tag/Auth)\n\n- [Clubs](#tag/Clubs)\n\n- [Courts](#tag/Courts)\n\n- [Internals](#tag/Internals)\n\n- [Matches](#tag/Matches)\n\n- [Players](#tag/Players)\n\n- [Rankings](#tag/Rankings)\n\n- [Rounds](#tag/Rounds)\n\n- [Stage Items](#tag/Stage-Items)\n\n- [Stage Item Inputs](#tag/Stage-Item-Inputs)\n\n- [Stages](#tag/Stages)\n\n- [Teams](#tag/Teams)\n\n- [Tournaments](#tag/Tournaments)\n\n- [Users](#tag/Users)\n\n### Links\nGitHub: <https://github.com/evroon/bracket>\n\nDocs: <https://docs.bracketapp.nl>\n\nDemo: <https://www.bracketapp.nl/demo>\n\nAPI docs (Redoc): <https://api.bracketapp.nl/redoc>\n\nAPI docs (Swagger UI): <https://api.bracketapp.nl/docs>\n",
+    "description": "\n### Description\nThis API allows you to do everything the frontend of [Bracket](https://github.com/evroon/bracket)\nallows you to do (the frontend uses this API as well).\n\nFore more information, see the [documentation](https://docs.bracketapp.nl).\n\n### Table of Contents\n*(links only work for [ReDoc](https://api.bracketapp.nl/redoc), not for Swagger UI)*\n\n- [Auth](#tag/Auth)\n\n- [Clubs](#tag/Clubs)\n\n- [Courts](#tag/Courts)\n\n- [Internals](#tag/Internals)\n\n- [Matches](#tag/Matches)\n\n- [Players](#tag/Players)\n\n- [Rankings](#tag/Rankings)\n\n- [Rounds](#tag/Rounds)\n\n- [Stage Items](#tag/Stage-Items)\n\n- [Stage Item Inputs](#tag/Stage-Item-Inputs)\n\n- [Stages](#tag/Stages)\n\n- [Teams](#tag/Teams)\n\n- [Tournaments](#tag/Tournaments)\n\n- [Users](#tag/Users)\n\n- [Kyykk\u00e4](#tag/Kyykk\u00e4)\n\n### Links\nGitHub: <https://github.com/evroon/bracket>\n\nDocs: <https://docs.bracketapp.nl>\n\nDemo: <https://www.bracketapp.nl/demo>\n\nAPI docs (Redoc): <https://api.bracketapp.nl/redoc>\n\nAPI docs (Swagger UI): <https://api.bracketapp.nl/docs>\n",
     "license": {
       "name": "AGPL-3.0",
       "url": "https://www.gnu.org/licenses/agpl-3.0.en.html"
@@ -3164,6 +3472,125 @@
         "summary": "Update Club",
         "tags": [
           "Clubs"
+        ]
+      }
+    },
+    "/kyykka/presets": {
+      "get": {
+        "operationId": "get_presets_kyykka_presets_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_list_KyykkaPreset__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Presets",
+        "tags": [
+          "Kyykk\u00e4"
+        ]
+      }
+    },
+    "/kyykka/tournaments": {
+      "post": {
+        "operationId": "create_tournament_kyykka_tournaments_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KyykkaTournamentSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_KyykkaTournamentCreated_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Create Tournament",
+        "tags": [
+          "Kyykk\u00e4"
+        ]
+      }
+    },
+    "/kyykka/tournaments/preview": {
+      "post": {
+        "description": "Match count and estimated end time, shown before the tournament is created.",
+        "operationId": "preview_tournament_kyykka_tournaments_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KyykkaTournamentSettings"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_KyykkaTournamentEstimate_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Preview Tournament",
+        "tags": [
+          "Kyykk\u00e4"
         ]
       }
     },
@@ -3825,6 +4252,53 @@
         "summary": "Update Court By Id",
         "tags": [
           "Courts"
+        ]
+      }
+    },
+    "/tournaments/{tournament_id}/kyykka/config": {
+      "get": {
+        "operationId": "get_tournament_config_tournaments__tournament_id__kyykka_config_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_KyykkaTournamentConfig_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Tournament Config",
+        "tags": [
+          "Kyykk\u00e4"
         ]
       }
     },

@@ -26,6 +26,7 @@ Pelaajilla **ei ole käyttäjätilejä**. Pelaajista ei tallenneta käyttäjäti
 - Yksi rooli. Admin voi luoda ja muokata turnauksia, hallita joukkueita, asettaa kenttiä, ratkaista kiistat, ratkaista tasatilanteet ja seurata turnauksen etenemistä.
 - **Yksi yhteinen admin-tunnus kaikille järjestäjille** (päätetty 2026-10-17). Audit-lokiin kirjataan toimijaksi "admin". Yksittäistä järjestäjää ei eritellä.
 - Admin-sivut ovat osoitteessa `kyykka.app/admin`.
+- **Yksi kerho "PoWi"** (päätetty 2026-10-17). Bracket vaatii, että jokainen turnaus kuuluu kerhoon (club), ja kerho määrää käyttöoikeudet. Sovellus luo kerhon automaattisesti ja liittää yhteisen admin-tunnuksen siihen. Kerhon valinta ja kerhosivut piilotetaan adminilta, ja kaikki turnaukset luodaan tämän kerhon alle.
 - Tunnistautuminen käyttäjätunnuksella ja salasanalla. **Ei 2FA:ta** (päätetty 2026-10-17), jotta kuka tahansa järjestäjistä voi tarvittaessa kirjautua admin-sivuille.
 - Tunnus ja salasana tulevat ympäristömuuttujista tai Key Vaultista, **ei koskaan repoon**. Koska tunnus on yhteinen eikä 2FA:ta ole, tuotannon salasanan pitää olla pitkä ja satunnainen, ja se vaihdetaan, kun järjestäjäporukka vaihtuu.
 - Kirjautumisyrityksiä rajoitetaan (rate limiting) **IP-osoitteen mukaan**, ei tunnuksen lukituksena. Yhteisen tunnuksen lukitus estäisi kaikkien järjestäjien pääsyn kesken turnauksen.
@@ -72,6 +73,9 @@ Huomioita:
 - Lohkot eivät välttämättä ole tasakokoisia (esim. 13 joukkuetta / 2 lohkoa = 7 + 6). Jako tehdään siten, että koot eroavat korkeintaan yhdellä, ja admin voi muuttaa jakoa.
 - Turnauksen luontinäkymässä näytetään **arvioitu päättymisaika** ja otteluiden kokonaismäärä, jotta ylimitoitus huomataan heti.
 - Turnaukset ovat toisistaan eristettyjä (kaikki data sidotaan `tournament_id`:hen).
+- **Ensimmäisen version rajaukset (päätetty 2026-10-17):** pudotuspeleihin etenevien määrän pitää jakautua tasan lohkoille (kaikki esiasetukset täyttävät tämän). Seedaustapa on `manual`: pudotuspelipaikat asetetaan käsin, kunnes kohdan 7 säännöt on päätetty. Joukkueet lisätään lohkoihin myöhemmin (CSV-tuonti).
+- **Arvioitu päättymisaika** on optimistinen: se olettaa, että kentät ovat käytössä rinnakkain ilman tyhjää aikaa ja ettei joukkue pelaa kahta peliä yhtä aikaa. Todellinen aikataulu voi venyä.
+- Toteutus: `backend/bracket/kyykka/tournament_config.py` (säännöt ja arvio) ja `structure.py` (luonti Bracketin rakenteeksi). API: `GET /kyykka/presets`, `POST /kyykka/tournaments/preview`, `POST /kyykka/tournaments` ja `GET /tournaments/{id}/kyykka/config`.
 
 Esimerkkejä (esiasetuksia):
 - Pro: 14 joukkuetta, 2 lohkoa, 8 pudotuspeleihin
