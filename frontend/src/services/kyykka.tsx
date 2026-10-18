@@ -2,6 +2,7 @@ import { Dayjs } from 'dayjs';
 import useSWR, { SWRResponse } from 'swr';
 
 import { createAxios, fetcher, handleRequestError } from './adapter';
+import { KyykkaResult, MatchKind, ResultState } from './kyykka_team';
 
 export const PLAYOFF_SIZES = [2, 4, 8, 16, 32];
 
@@ -123,5 +124,38 @@ export function getKyykkaConfig(
 export async function updateKyykkaStatus(tournament_id: number, status: KyykkaTournamentStatus) {
   return createAxios()
     .put(`tournaments/${tournament_id}/kyykka/status`, { status })
+    .catch((response: any) => handleRequestError(response));
+}
+
+export interface AdminMatch {
+  match_id: number;
+  stage_name: string;
+  stage_item_name: string;
+  round_name: string;
+  kind: MatchKind;
+  home_team_name: string | null;
+  away_team_name: string | null;
+  court_name: string | null;
+  start_time: string | null;
+  result_state: ResultState;
+  result_version: number;
+  result: KyykkaResult | null;
+  dispute_comment: string | null;
+}
+
+export function getKyykkaAdminMatches(tournament_id: number): SWRResponse<{ data: AdminMatch[] }> {
+  return useSWR(`tournaments/${tournament_id}/kyykka/matches`, fetcher, {
+    refreshInterval: 15_000,
+  });
+}
+
+/** The admin sets the final result, e.g. to resolve a dispute (spec section 5). */
+export async function adminSetResult(
+  tournament_id: number,
+  match_id: number,
+  result: KyykkaResult,
+) {
+  return createAxios()
+    .put(`tournaments/${tournament_id}/kyykka/matches/${match_id}/result`, { result })
     .catch((response: any) => handleRequestError(response));
 }

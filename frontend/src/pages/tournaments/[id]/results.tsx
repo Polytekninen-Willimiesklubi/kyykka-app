@@ -26,6 +26,8 @@ import { MatchWithDetails } from '@openapi';
 import TournamentLayout from '@pages/tournaments/_tournament_layout';
 import { getCourts, getStages } from '@services/adapter';
 import { getMatchLookup, getStageItemLookup, stringToColour } from '@services/lookups';
+import KyykkaAdminResults from '@components/kyykka/admin_results';
+import { getKyykkaConfig } from '@services/kyykka';
 
 function ScheduleRow({
   data,
@@ -224,7 +226,7 @@ function Schedule({
   );
 }
 
-export default function ResultsPage() {
+function BracketResultsPage() {
   const [modalOpened, modalSetOpened] = useState(false);
   const [match, setMatch] = useState<MatchWithDetails | null>(null);
 
@@ -275,4 +277,19 @@ export default function ResultsPage() {
       </Center>
     </TournamentLayout>
   );
+}
+
+/** Kyykkä tournaments show the Kyykkä result view; other tournaments Bracket's own page. */
+export default function ResultsPage() {
+  const { tournamentData } = getTournamentIdFromRouter();
+  const swrConfig = getKyykkaConfig(tournamentData.id);
+  if (swrConfig.isLoading) return null;
+  if (swrConfig.data != null) {
+    return (
+      <TournamentLayout tournament_id={tournamentData.id}>
+        <KyykkaAdminResults tournamentId={tournamentData.id} />
+      </TournamentLayout>
+    );
+  }
+  return <BracketResultsPage />;
 }
