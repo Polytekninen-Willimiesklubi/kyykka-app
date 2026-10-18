@@ -18,7 +18,7 @@ from bracket.kyykka.tournament_config import (
 )
 from bracket.models.db.user import UserPublic
 from bracket.routes.auth import user_authenticated, user_authenticated_for_tournament
-from bracket.routes.models import DataResponse
+from bracket.routes.models import DataResponse, SuccessResponse
 from bracket.utils.id_types import TournamentId
 
 router = APIRouter(prefix=config.api_prefix)
@@ -92,3 +92,30 @@ async def get_tournament_config(
             detail=f"Tournament {tournament_id} has no Kyykkä configuration",
         )
     return DataResponse(data=KyykkaTournamentConfig.model_validate(dict(row._mapping)))
+
+
+class KyykkaTournamentStatusBody(BaseModel):
+    status: KyykkaTournamentStatus
+
+
+@router.put("/tournaments/{tournament_id}/kyykka/status", response_model=SuccessResponse)
+async def update_tournament_status(
+    tournament_id: TournamentId,
+    body: KyykkaTournamentStatusBody,
+    _: UserPublic = Depends(user_authenticated_for_tournament),
+) -> SuccessResponse:
+    """Draft, running or finished. Players only see running tournaments (spec section 1.2)."""
+    updated = await database.fetch_val(
+        """
+        UPDATE kyykka_tournament_config SET status = :status
+        WHERE tournament_id = :tournament_id
+        RETURNING tournament_id
+        """,
+        values={"status": body.status, "tournament_id": tournament_id},
+    )
+    if updated is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Tournament {tournament_id} has no Kyykkä configuration",
+        )
+    return SuccessResponse()

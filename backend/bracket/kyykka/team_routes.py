@@ -1,0 +1,147 @@
+"""Team access routes: public series list, PIN login, the team's own view and PIN admin."""
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel, Field
+from starlette import status
+
+from bracket.config import config
+from bracket.database import database
+from bracket.kyykka.rate_limit import (
+    TEAM_LOGIN_LIMIT,
+    check_rate_limit,
+    get_client_ip,
+    record_failure,
+)
+from bracket.kyykka.team_access import (
+    TeamLogin,
+    TeamMatch,
+    TeamPin,
+    TeamSession,
+    generate_missing_pins,
+    get_team_matches,
+    get_team_pins,
+    login_with_pin,
+    regenerate_pin,
+    team_authenticated,
+)
+from bracket.models.db.team import Team
+from bracket.models.db.user import UserPublic
+from bracket.routes.auth import user_authenticated_for_tournament
+from bracket.routes.models import DataResponse
+from bracket.routes.util import team_dependency
+from bracket.utils.errors import UniqueIndex, check_unique_constraint_violation
+from bracket.utils.id_types import TeamId, TournamentId
+
+router = APIRouter(prefix=config.api_prefix)
+
+# Two admins generating PINs at the same moment can collide; report it instead of a 500.
+PIN_CONSTRAINTS = {
+    UniqueIndex.kyykka_team_access_team_id_key,
+    UniqueIndex.uq_kyykka_team_access_tournament_pin,
+}
+
+
+class PublicTournament(BaseModel):
+    id: TournamentId
+    name: str
+
+
+class TeamLoginBody(BaseModel):
+    tournament_id: TournamentId
+    pin: str = Field(pattern=r"^\d{6}$")
+
+
+class TeamView(BaseModel):
+    tournament_id: TournamentId
+    tournament_name: str
+    team_id: TeamId
+    team_name: str
+    matches: list[TeamMatch]
+
+
+@router.get("/kyykka/public/tournaments", response_model=DataResponse[list[PublicTournament]])
+async def get_running_tournaments() -> DataResponse[list[PublicTournament]]:
+    """Series a player can pick on the front page: only running tournaments (spec 1.2)."""
+    rows = await database.fetch_all(
+        """
+        SELECT tournaments.id, tournaments.name
+        FROM tournaments
+        JOIN kyykka_tournament_config config ON config.tournament_id = tournaments.id
+        WHERE config.status = 'running'
+        ORDER BY tournaments.name, tournaments.id
+        """
+    )
+    return DataResponse(data=[PublicTournament.model_validate(dict(r._mapping)) for r in rows])
+
+
+@router.post("/kyykka/team/login", response_model=DataResponse[TeamLogin])
+async def team_login(body: TeamLoginBody, request: Request) -> DataResponse[TeamLogin]:
+    client_ip = get_client_ip(request)
+    await check_rate_limit(TEAM_LOGIN_LIMIT, client_ip)
+
+    login = await login_with_pin(body.tournament_id, body.pin)
+    if login is None:
+        await record_failure(TEAM_LOGIN_LIMIT, client_ip)
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid PIN")
+    return DataResponse(data=login)
+
+
+@router.get("/kyykka/team/me", response_model=DataResponse[TeamView])
+async def get_team_view(
+    session: TeamSession = Depends(team_authenticated),
+) -> DataResponse[TeamView]:
+    row = await database.fetch_one(
+        """
+        SELECT teams.name AS team_name, tournaments.name AS tournament_name
+        FROM teams JOIN tournaments ON tournaments.id = teams.tournament_id
+        WHERE teams.id = :team_id AND teams.tournament_id = :tournament_id
+        """,
+        values={"team_id": session.team_id, "tournament_id": session.tournament_id},
+    )
+    if row is None:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Team not found")
+    return DataResponse(
+        data=TeamView(
+            tournament_id=session.tournament_id,
+            tournament_name=row["tournament_name"],
+            team_id=session.team_id,
+            team_name=row["team_name"],
+            matches=await get_team_matches(session.tournament_id, session.team_id),
+        )
+    )
+
+
+@router.get(
+    "/tournaments/{tournament_id}/kyykka/team_pins", response_model=DataResponse[list[TeamPin]]
+)
+async def get_pins(
+    tournament_id: TournamentId,
+    _: UserPublic = Depends(user_authenticated_for_tournament),
+) -> DataResponse[list[TeamPin]]:
+    return DataResponse(data=await get_team_pins(tournament_id))
+
+
+@router.post(
+    "/tournaments/{tournament_id}/kyykka/team_pins/generate",
+    response_model=DataResponse[list[TeamPin]],
+)
+async def generate_pins(
+    tournament_id: TournamentId,
+    _: UserPublic = Depends(user_authenticated_for_tournament),
+) -> DataResponse[list[TeamPin]]:
+    with check_unique_constraint_violation(PIN_CONSTRAINTS):
+        return DataResponse(data=await generate_missing_pins(tournament_id))
+
+
+@router.post(
+    "/tournaments/{tournament_id}/kyykka/teams/{team_id}/pin",
+    response_model=DataResponse[TeamPin],
+)
+async def regenerate_team_pin(
+    tournament_id: TournamentId,
+    _: UserPublic = Depends(user_authenticated_for_tournament),
+    team: Team = Depends(team_dependency),
+) -> DataResponse[TeamPin]:
+    with check_unique_constraint_violation(PIN_CONSTRAINTS):
+        pin = await regenerate_pin(tournament_id, team.id)
+    return DataResponse(data=TeamPin(team_id=team.id, team_name=team.name, pin=pin))

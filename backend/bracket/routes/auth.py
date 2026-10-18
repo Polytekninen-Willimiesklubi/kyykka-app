@@ -78,6 +78,9 @@ def create_access_token(data: dict[str, Any], expires_delta: timedelta) -> str:
 async def check_jwt_and_get_user(token: str) -> UserPublic | None:
     try:
         payload = jwt.decode(token, config.jwt_secret, algorithms=[ALGORITHM])
+        # Kyykkä team sessions are signed with the same secret but never grant admin access.
+        if payload.get("kind") == "team":
+            return None
         email: str = str(payload.get("user"))
         if email is None:
             return None

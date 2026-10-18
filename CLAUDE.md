@@ -75,9 +75,10 @@ Täytetään upstream-analyysin jälkeen. Kirjaa tähän, kun ne on varmistettu 
   docker run -d --name kyykka-dev-app --network kyykka-dev -p 8400:8400 -e ENVIRONMENT=DEVELOPMENT -e SERVE_FRONTEND=true -e API_PREFIX=/api -e CORS_ORIGINS=http://localhost:8400 -e PG_DSN=postgresql://bracket_dev:bracket_dev@kyykka-dev-pg:5432/bracket_dev kyykka-app:dev
   ```
   Sovellus: http://localhost:8400. Kehityksen admin-tunnus on `DevelopmentConfig`:ssa (`backend/bracket/config.py`).
+- Koneen uudelleenkäynnistyksen jälkeen: käynnistä Docker Desktop, sitten `docker start bracket-ci-pg kyykka-dev-pg kyykka-dev-app`.
 - Testitietokanta: `docker run -d --name bracket-ci-pg -e POSTGRES_USER=bracket_ci -e POSTGRES_PASSWORD=bracket_ci -e POSTGRES_DB=bracket_ci -p 5532:5432 postgres:18`
 - Backend-yksikkötestit (ei vaadi tietokantaa): `cd backend && ENVIRONMENT=CI uv run pytest tests/unit_tests`
-- Backend-kaikki testit (varmistettu, 150 läpi 2026-10-17): `cd backend && ENVIRONMENT=CI uv run pytest .`. Vaatii testitietokannan yllä.
+- Backend-kaikki testit (varmistettu, 161 läpi 2026-10-18): `cd backend && ENVIRONMENT=CI uv run pytest .`. Vaatii testitietokannan yllä.
 - Backend-lint: `cd backend && uv run ruff format --check . && uv run ruff check . && uv run mypy . && uv run pylint bracket tests cli.py`
 - Frontend (tsc + oxfmt, ei yksikkötestejä): `cd frontend && pnpm i && pnpm test`
 - Käyttöliittymän kieli: suomi on oletus. Jokainen uusi teksti käännösavaimen taakse, ja avain lisätään sekä `frontend/public/locales/fi/common.json`- että `en/common.json`-tiedostoon. Älä kokoa lauseita paloista (suomen taivutus ei toimi), vaan käytä kokonaisia lauseita tai i18next-interpolointia.

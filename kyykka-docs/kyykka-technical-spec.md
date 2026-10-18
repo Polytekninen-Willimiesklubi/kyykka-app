@@ -53,6 +53,10 @@ PIN-säännöt:
 ### 1.3 Julkinen käyttäjä
 Vain luku: turnauslista, aikataulu, sarjataulukot, pudotuspelipuu, julkaistut tulokset. Ei kiistoja, ei admin-tietoja, ei PIN-koodeja.
 
+Huom (2026-10-18): Bracket julkaisee julkisen turnauksen joukkuelistan, vaiheet, kentät ja pisteytyksen ilman kirjautumista. Kapteenien nimiä ja puhelinnumeroita (vaihe 17) **ei saa lisätä** näihin julkisiin vastauksiin, vaan ne pidetään `kyykka_team_profile`-taulussa ja näytetään vain adminille.
+
+Toteutus (vaihe 13): `backend/bracket/kyykka/team_access.py` ja `team_routes.py`. API: `GET /kyykka/public/tournaments`, `POST /kyykka/team/login`, `GET /kyykka/team/me`, `GET /tournaments/{id}/kyykka/team_pins`, `POST /tournaments/{id}/kyykka/team_pins/generate`, `POST /tournaments/{id}/kyykka/teams/{team_id}/pin` ja `PUT /tournaments/{id}/kyykka/status`.
+
 ---
 
 ## 2. Turnauksen konfiguraatio

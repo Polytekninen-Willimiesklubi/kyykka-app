@@ -25,6 +25,7 @@ class RateLimit:
 
 
 ADMIN_LOGIN_LIMIT = RateLimit(bucket="admin_login", max_failures=20, window=timedelta(minutes=10))
+TEAM_LOGIN_LIMIT = RateLimit(bucket="team_login", max_failures=20, window=timedelta(minutes=10))
 
 
 def get_client_ip(request: Request) -> str:
