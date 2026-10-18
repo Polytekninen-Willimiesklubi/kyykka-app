@@ -8,3 +8,7 @@ export function seriesLoginPath(tournamentId: number) {
 }
 
 export const TEAM_PAGE = '/joukkue';
+
+export function teamMatchPath(matchId: number) {
+  return `/joukkue/ottelu/${matchId}`;
+}

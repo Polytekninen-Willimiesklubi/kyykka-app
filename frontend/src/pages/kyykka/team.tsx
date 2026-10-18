@@ -1,5 +1,5 @@
 import { Alert, Badge, Button, Card, Group, Loader, Stack, Text, Title } from '@mantine/core';
-import { IconClock, IconLogout, IconMapPin } from '@tabler/icons-react';
+import { IconChevronRight, IconClock, IconLogout, IconMapPin } from '@tabler/icons-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
@@ -11,8 +11,67 @@ import {
   getTeamSession,
   getTeamView,
 } from '@services/kyykka_team';
-import { PLAYER_HOME } from '@services/routes';
+import { PLAYER_HOME, teamMatchPath } from '@services/routes';
 import PlayerLayout from './player_layout';
+import { outcome, totals } from '@services/kyykka_results';
+
+/** What the team should do next with the result, with a big button when it is their turn. */
+function MatchResultStatus({ match }: { match: TeamMatch }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const open = () => navigate(teamMatchPath(match.match_id));
+  const state = match.result_state;
+
+  if (match.result != null && (state === 'final' || state === 'disputed')) {
+    // The team's own points first, so the card reads the same for home and away.
+    const sum = totals(match.result);
+    const own = match.is_home ? sum.home : sum.away;
+    const theirs = match.is_home ? sum.away : sum.home;
+    const winner = outcome(match.result, match.kind);
+    const won = winner === (match.is_home ? 'home' : 'away');
+    const badge =
+      state === 'disputed'
+        ? { color: 'orange', label: t('result_badge_disputed') }
+        : winner === 'draw'
+          ? { color: 'gray', label: t('result_badge_draw') }
+          : won
+            ? { color: 'green', label: t('result_badge_win') }
+            : { color: 'red', label: t('result_badge_loss') };
+    return (
+      <Group justify="space-between" mt="sm" onClick={open} style={{ cursor: 'pointer' }}>
+        <Text fw={700} fz="lg">
+          {own} – {theirs}
+        </Text>
+        <Badge color={badge.color} variant="filled" size="lg">
+          {badge.label}
+        </Badge>
+      </Group>
+    );
+  }
+  if (match.opponent_name == null) return null;
+  if (match.is_home && state === 'scheduled') {
+    return (
+      <Button mt="sm" size="lg" fullWidth onClick={open}>
+        {t('result_enter_button')}
+      </Button>
+    );
+  }
+  if (!match.is_home && state === 'awaiting_confirmation') {
+    return (
+      <Button mt="sm" size="lg" fullWidth color="orange" onClick={open}>
+        {t('result_check_and_confirm_button')}
+      </Button>
+    );
+  }
+  return (
+    <Group justify="space-between" mt="sm" onClick={open} style={{ cursor: 'pointer' }}>
+      <Text c="dimmed" size="sm">
+        {state === 'awaiting_confirmation' ? t('result_waiting_away') : t('result_waiting_home')}
+      </Text>
+      <IconChevronRight size={18} />
+    </Group>
+  );
+}
 
 function MatchCard({ match }: { match: TeamMatch }) {
   const { t } = useTranslation();
@@ -48,6 +107,7 @@ function MatchCard({ match }: { match: TeamMatch }) {
       <Text size="sm" c="dimmed" mt="xs">
         {match.stage_item_name}
       </Text>
+      <MatchResultStatus match={match} />
     </Card>
   );
 }

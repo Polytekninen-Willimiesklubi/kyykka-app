@@ -362,6 +362,7 @@ Joukkue:
 - Sarjan valinta → PIN
 - Joukkueen näkymä: nykyinen ja tulevat ottelut (kenttä ja aika), otteluhistoria, tuloksen syöttö (neljä lukua + tarvittaessa pikauusinta/lisäerä), vahvistus, kiistan avaus, sarjataulukko ja puu
 - Mobiili ensin: iso kosketusalue, vähän vaiheita, toimii hitaalla yhteydellä, uudelleenyritys tulosten lähetykseen
+- Toteutus (vaihe 14, 2026-10-18): ottelusivu `/joukkue/ottelu/:id`. Kotijoukkue kirjaa tuloksen taulukkoon (rivi per erä, joukkueet sarakkeina), summa ja voittaja näkyvät heti, pudotuspelin tasatilanteessa näkyy pikauusinnan valinta ja finaalissa lisäerärivit. Vierasjoukkue vahvistaa tai kiistää (syy pakollinen). Pelikortissa näkyy oman joukkueen pisteet ensin ja merkintä Voitto, Tappio, Tasapeli tai Kiistetty.
 
 Admin:
 - Dashboard ja turnauksen seuranta

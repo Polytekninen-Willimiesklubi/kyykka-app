@@ -26,6 +26,24 @@ export interface TeamSession {
   team_name: string;
 }
 
+export type MatchKind = 'group' | 'playoff' | 'final';
+export type ResultState = 'scheduled' | 'awaiting_confirmation' | 'disputed' | 'final';
+
+export interface ExtraRound {
+  home_points: number;
+  away_points: number;
+}
+
+export interface KyykkaResult {
+  home_r1: number;
+  home_r2: number;
+  away_r1: number;
+  away_r2: number;
+  tiebreak_home?: 0 | 1 | null;
+  tiebreak_away?: 0 | 1 | null;
+  extra_rounds?: ExtraRound[];
+}
+
 export interface TeamMatch {
   match_id: number;
   stage_name: string;
@@ -35,6 +53,11 @@ export interface TeamMatch {
   opponent_name: string | null;
   court_name: string | null;
   start_time: string | null;
+  kind: MatchKind;
+  result_state: ResultState;
+  result_version: number;
+  result: KyykkaResult | null;
+  dispute_comment: string | null;
 }
 
 export interface TeamView {
@@ -109,4 +132,53 @@ export async function loginWithPin(tournamentId: number, pin: string): Promise<T
     if (status === 429) return 'too_many_attempts';
     return 'error';
   }
+}
+
+export type ResultActionOutcome =
+  | { ok: true; match: TeamMatch }
+  | {
+      ok: false;
+      reason: 'network' | 'changed' | 'locked' | 'invalid' | 'rate_limited' | 'error';
+      detail?: string;
+    };
+
+async function resultAction(path: string, body: object): Promise<ResultActionOutcome> {
+  try {
+    const response = await teamAxios().post(path, body);
+    return { ok: true, match: response.data.data };
+  } catch (error) {
+    const response = (error as AxiosError<{ detail?: unknown }>).response;
+    if (response == null) return { ok: false, reason: 'network' };
+    const detail = typeof response.data?.detail === 'string' ? response.data.detail : undefined;
+    if (response.status === 409) {
+      return { ok: false, reason: detail?.includes('changed') ? 'changed' : 'locked', detail };
+    }
+    if (response.status === 400 || response.status === 422)
+      return { ok: false, reason: 'invalid', detail };
+    if (response.status === 429) return { ok: false, reason: 'rate_limited' };
+    return { ok: false, reason: 'error', detail };
+  }
+}
+
+/** The idempotency key is kept for retries of the same numbers, so a retry is stored once. */
+export function submitResult(matchId: number, result: KyykkaResult, idempotencyKey: string) {
+  return resultAction(`kyykka/team/matches/${matchId}/result`, {
+    result,
+    idempotency_key: idempotencyKey,
+  });
+}
+
+export function confirmResult(matchId: number, version: number) {
+  return resultAction(`kyykka/team/matches/${matchId}/confirm`, { version });
+}
+
+export function disputeResult(matchId: number, version: number, comment: string) {
+  return resultAction(`kyykka/team/matches/${matchId}/dispute`, { version, comment });
+}
+
+export function newIdempotencyKey() {
+  // crypto.randomUUID needs a secure context; getRandomValues also works over plain http
+  // (e.g. testing on a phone in the local network).
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
