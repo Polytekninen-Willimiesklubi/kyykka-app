@@ -1,7 +1,7 @@
 # kyykka.app – Azure-hostauksen tiedot
 
 **Kenelle:** kerhon Azure-ympäristön ylläpitäjälle
-**Täyttäjä:** _______________ **Päivämäärä:** _______________
+**Täyttäjä:** Jesse Mäkelä **Päivämäärä:** 18.10.2026 (osittain täytetty)
 
 ## Mistä on kyse
 
@@ -23,12 +23,12 @@ Tarvitsemme alla olevat tiedot, jotta voimme suunnitella asennuksen ja mitoittaa
 
 | Kysymys | Vastaus |
 |---|---|
-| Onko Azure-tilaus jo aktivoitu? (kyllä / ei) | |
+| Onko Azure-tilaus jo aktivoitu? (kyllä / ei) | Nonprofit-krediitti uusittu 18.10.2026. Tilauksen tila tarkistetaan vielä portaalista. |
 | Tilauksen nimi ja tyyppi (esim. "Microsoft Azure Sponsorship") | |
-| Paljonko krediittiä on vuodessa? | |
+| Paljonko krediittiä on vuodessa? | 2 000 USD |
 | Paljonko siitä on jo käytetty muihin palveluihin? | |
-| Milloin krediitti vanhenee tai uusitaan? | |
-| Kuka vastaa uusimisesta? | |
+| Milloin krediitti vanhenee tai uusitaan? | Voimassa 18.10.2026–18.10.2027. Uusittava ennen 18.10.2027. |
+| Kuka vastaa uusimisesta? | Jesse Mäkelä (uusi krediitin 18.10.2026) |
 | Mitä tilaukselle tapahtuu, kun krediitti loppuu? (pysähtyykö, siirtyykö maksulliseksi?) | |
 
 **Miksi kysymme:** jos krediitti loppuu tai unohtuu uusia, sovellus voi pysähtyä kesken turnauskauden.
@@ -49,7 +49,7 @@ Tarvitsemme alla olevat tiedot, jotta voimme suunnitella asennuksen ja mitoittaa
 | Kysymys | Vastaus |
 |---|---|
 | Onko kerholla Microsoft 365 nonprofit -tilaus? | |
-| Mikä on Entra ID -tenantin nimi tai domain? (esim. `kerho.onmicrosoft.com`) | |
+| Mikä on Entra ID -tenantin nimi tai domain? (esim. `kerho.onmicrosoft.com`) | `powiry.onmicrosoft.com` |
 | Saako sovelluksen admin-kirjautumisen tehdä kerhon Microsoft-tunnuksilla? (kyllä / ei / ei tiedä) | |
 | Onko käytössä kaksivaiheinen tunnistautuminen? | |
 | Saako Entra ID:hen luoda sovellusrekisteröinnin (App registration) GitHubista tehtävää automaattista julkaisua varten? | |
