@@ -5,6 +5,7 @@ creates them too. Schema changes also need an Alembic migration.
 """
 
 from sqlalchemy import (
+    DDL,
     CheckConstraint,
     Column,
     ForeignKey,
@@ -12,9 +13,12 @@ from sqlalchemy import (
     Integer,
     String,
     Table,
+    Text,
     UniqueConstraint,
+    event,
     func,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.sql.sqltypes import BigInteger
 
 from bracket.schema import DateTimeTZ, metadata
@@ -81,3 +85,92 @@ kyykka_team_access = Table(
     Column("rotated", DateTimeTZ, nullable=True),
     UniqueConstraint("tournament_id", "pin", name="uq_kyykka_team_access_tournament_pin"),
 )
+
+kyykka_match = Table(
+    "kyykka_match",
+    metadata,
+    Column("match_id", BigInteger, ForeignKey("matches.id", ondelete="CASCADE"), primary_key=True),
+    Column(
+        "tournament_id",
+        BigInteger,
+        ForeignKey("tournaments.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    ),
+    Column("result_state", String, nullable=False, server_default="scheduled"),
+    Column("home_r1", Integer, nullable=True),
+    Column("home_r2", Integer, nullable=True),
+    Column("away_r1", Integer, nullable=True),
+    Column("away_r2", Integer, nullable=True),
+    Column("tiebreak_home", Integer, nullable=True),
+    Column("tiebreak_away", Integer, nullable=True),
+    # Optimistic locking: the away team confirms the version it saw (spec section 5).
+    Column("version", Integer, nullable=False, server_default="0"),
+    Column("dispute_comment", Text, nullable=True),
+    Column("updated", DateTimeTZ, nullable=False, server_default=func.now()),
+    CheckConstraint(
+        "result_state IN ('scheduled', 'awaiting_confirmation', 'disputed', 'final')",
+        name="ck_kyykka_match_result_state",
+    ),
+)
+
+kyykka_match_extra_round = Table(
+    "kyykka_match_extra_round",
+    metadata,
+    Column("id", BigInteger, primary_key=True, autoincrement=True),
+    Column(
+        "match_id",
+        BigInteger,
+        ForeignKey("kyykka_match.match_id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    ),
+    Column("round_no", Integer, nullable=False),
+    Column("home_points", Integer, nullable=False),
+    Column("away_points", Integer, nullable=False),
+    UniqueConstraint("match_id", "round_no", name="uq_kyykka_match_extra_round_match_round"),
+)
+
+kyykka_result_submission = Table(
+    "kyykka_result_submission",
+    metadata,
+    Column("id", BigInteger, primary_key=True, autoincrement=True),
+    Column("match_id", BigInteger, ForeignKey("matches.id", ondelete="CASCADE"), nullable=False),
+    Column("actor_type", String, nullable=False),
+    Column("team_id", BigInteger, nullable=True),
+    Column("kind", String, nullable=False),
+    # Sent by the phone and reused on retries, so a repeated submission is not stored twice.
+    Column("idempotency_key", String, nullable=True),
+    Column("payload", JSONB, nullable=False),
+    Column("created", DateTimeTZ, nullable=False, server_default=func.now()),
+    UniqueConstraint("match_id", "idempotency_key", name="uq_kyykka_result_submission_idempotency"),
+)
+
+# Append-only (spec section 4). No foreign keys, so the history outlives deleted tournaments.
+kyykka_audit_log = Table(
+    "kyykka_audit_log",
+    metadata,
+    Column("id", BigInteger, primary_key=True, autoincrement=True),
+    Column("tournament_id", BigInteger, nullable=False, index=True),
+    Column("match_id", BigInteger, nullable=True, index=True),
+    Column("actor_type", String, nullable=False),
+    Column("actor_id", BigInteger, nullable=True),
+    Column("action", String, nullable=False),
+    Column("before", JSONB, nullable=True),
+    Column("after", JSONB, nullable=True),
+    Column("created", DateTimeTZ, nullable=False, server_default=func.now()),
+)
+
+AUDIT_LOG_APPEND_ONLY_SQL = """
+CREATE OR REPLACE FUNCTION kyykka_audit_log_append_only() RETURNS trigger AS $$
+BEGIN
+    RAISE EXCEPTION 'kyykka_audit_log is append-only';
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER kyykka_audit_log_append_only
+BEFORE UPDATE OR DELETE ON kyykka_audit_log
+FOR EACH ROW EXECUTE FUNCTION kyykka_audit_log_append_only();
+"""
+
+event.listen(kyykka_audit_log, "after_create", DDL(AUDIT_LOG_APPEND_ONLY_SQL))

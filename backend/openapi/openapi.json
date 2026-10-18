@@ -1,6 +1,131 @@
 {
   "components": {
     "schemas": {
+      "AdminMatch": {
+        "properties": {
+          "away_team_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Away Team Name"
+          },
+          "court_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court Name"
+          },
+          "dispute_comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispute Comment"
+          },
+          "home_team_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Team Name"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MatchKind"
+          },
+          "match_id": {
+            "title": "Match Id",
+            "type": "integer"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KyykkaResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result_state": {
+            "$ref": "#/components/schemas/ResultState"
+          },
+          "result_version": {
+            "title": "Result Version",
+            "type": "integer"
+          },
+          "round_name": {
+            "title": "Round Name",
+            "type": "string"
+          },
+          "stage_item_name": {
+            "title": "Stage Item Name",
+            "type": "string"
+          },
+          "stage_name": {
+            "title": "Stage Name",
+            "type": "string"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time"
+          }
+        },
+        "required": [
+          "match_id",
+          "stage_name",
+          "stage_item_name",
+          "round_name",
+          "kind",
+          "home_team_name",
+          "away_team_name",
+          "court_name",
+          "start_time",
+          "result_state",
+          "result_version",
+          "result",
+          "dispute_comment"
+        ],
+        "title": "AdminMatch",
+        "type": "object"
+      },
+      "AdminResultBody": {
+        "properties": {
+          "result": {
+            "$ref": "#/components/schemas/KyykkaResult"
+          }
+        },
+        "required": [
+          "result"
+        ],
+        "title": "AdminResultBody",
+        "type": "object"
+      },
       "Body_login_for_access_token_token_post": {
         "properties": {
           "client_id": {
@@ -191,6 +316,19 @@
         "title": "ClubsResponse",
         "type": "object"
       },
+      "ConfirmResultBody": {
+        "properties": {
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "ConfirmResultBody",
+        "type": "object"
+      },
       "Court": {
         "properties": {
           "created": {
@@ -285,6 +423,18 @@
         "title": "DataResponse[KyykkaTournamentEstimate]",
         "type": "object"
       },
+      "DataResponse_MatchResultStatus_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MatchResultStatus"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[MatchResultStatus]",
+        "type": "object"
+      },
       "DataResponse_TeamLogin_": {
         "properties": {
           "data": {
@@ -295,6 +445,18 @@
           "data"
         ],
         "title": "DataResponse[TeamLogin]",
+        "type": "object"
+      },
+      "DataResponse_TeamMatch_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TeamMatch"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[TeamMatch]",
         "type": "object"
       },
       "DataResponse_TeamPin_": {
@@ -319,6 +481,22 @@
           "data"
         ],
         "title": "DataResponse[TeamView]",
+        "type": "object"
+      },
+      "DataResponse_list_AdminMatch__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/AdminMatch"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[list[AdminMatch]]",
         "type": "object"
       },
       "DataResponse_list_KyykkaPreset__": {
@@ -380,6 +558,48 @@
           "captcha_token"
         ],
         "title": "DemoUserToRegister",
+        "type": "object"
+      },
+      "DisputeResultBody": {
+        "properties": {
+          "comment": {
+            "default": "",
+            "maxLength": 500,
+            "title": "Comment",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "comment"
+        ],
+        "title": "DisputeResultBody",
+        "type": "object"
+      },
+      "ExtraRound": {
+        "properties": {
+          "away_points": {
+            "maximum": 999.0,
+            "minimum": -999.0,
+            "title": "Away Points",
+            "type": "integer"
+          },
+          "home_points": {
+            "maximum": 999.0,
+            "minimum": -999.0,
+            "title": "Home Points",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "home_points",
+          "away_points"
+        ],
+        "title": "ExtraRound",
         "type": "object"
       },
       "FullTeamWithPlayers": {
@@ -512,6 +732,83 @@
           "playoff_qualifiers"
         ],
         "title": "KyykkaPreset",
+        "type": "object"
+      },
+      "KyykkaResult": {
+        "properties": {
+          "away_r1": {
+            "maximum": 999.0,
+            "minimum": -999.0,
+            "title": "Away R1",
+            "type": "integer"
+          },
+          "away_r2": {
+            "maximum": 999.0,
+            "minimum": -999.0,
+            "title": "Away R2",
+            "type": "integer"
+          },
+          "extra_rounds": {
+            "items": {
+              "$ref": "#/components/schemas/ExtraRound"
+            },
+            "maxItems": 20,
+            "title": "Extra Rounds",
+            "type": "array"
+          },
+          "home_r1": {
+            "maximum": 999.0,
+            "minimum": -999.0,
+            "title": "Home R1",
+            "type": "integer"
+          },
+          "home_r2": {
+            "maximum": 999.0,
+            "minimum": -999.0,
+            "title": "Home R2",
+            "type": "integer"
+          },
+          "tiebreak_away": {
+            "anyOf": [
+              {
+                "enum": [
+                  0,
+                  1
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tiebreak Away"
+          },
+          "tiebreak_home": {
+            "anyOf": [
+              {
+                "enum": [
+                  0,
+                  1
+                ],
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tiebreak Home"
+          }
+        },
+        "required": [
+          "home_r1",
+          "home_r2",
+          "away_r1",
+          "away_r2",
+          "tiebreak_home",
+          "tiebreak_away",
+          "extra_rounds"
+        ],
+        "title": "KyykkaResult",
         "type": "object"
       },
       "KyykkaTournamentConfig": {
@@ -1088,6 +1385,15 @@
         "title": "MatchCreateBodyFrontend",
         "type": "object"
       },
+      "MatchKind": {
+        "enum": [
+          "group",
+          "playoff",
+          "final"
+        ],
+        "title": "MatchKind",
+        "type": "string"
+      },
       "MatchRescheduleBody": {
         "properties": {
           "new_court_id": {
@@ -1114,6 +1420,46 @@
           "new_position"
         ],
         "title": "MatchRescheduleBody",
+        "type": "object"
+      },
+      "MatchResultStatus": {
+        "properties": {
+          "dispute_comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispute Comment"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KyykkaResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/ResultState"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "state",
+          "version",
+          "result",
+          "dispute_comment"
+        ],
+        "title": "MatchResultStatus",
         "type": "object"
       },
       "MatchWithDetails": {
@@ -1888,6 +2234,16 @@
         ],
         "title": "RankingsResponse",
         "type": "object"
+      },
+      "ResultState": {
+        "enum": [
+          "scheduled",
+          "awaiting_confirmation",
+          "disputed",
+          "final"
+        ],
+        "title": "ResultState",
+        "type": "string"
       },
       "RoundCreateBody": {
         "properties": {
@@ -2704,6 +3060,25 @@
         "title": "StagesWithStageItemsResponse",
         "type": "object"
       },
+      "SubmitResultBody": {
+        "properties": {
+          "idempotency_key": {
+            "maxLength": 64,
+            "minLength": 8,
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "result": {
+            "$ref": "#/components/schemas/KyykkaResult"
+          }
+        },
+        "required": [
+          "result",
+          "idempotency_key"
+        ],
+        "title": "SubmitResultBody",
+        "type": "object"
+      },
       "SuccessResponse": {
         "properties": {
           "success": {
@@ -2955,9 +3330,23 @@
             ],
             "title": "Court Name"
           },
+          "dispute_comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dispute Comment"
+          },
           "is_home": {
             "title": "Is Home",
             "type": "boolean"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MatchKind"
           },
           "match_id": {
             "title": "Match Id",
@@ -2973,6 +3362,23 @@
               }
             ],
             "title": "Opponent Name"
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/KyykkaResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "result_state": {
+            "$ref": "#/components/schemas/ResultState"
+          },
+          "result_version": {
+            "title": "Result Version",
+            "type": "integer"
           },
           "round_name": {
             "title": "Round Name",
@@ -3007,7 +3413,12 @@
           "is_home",
           "opponent_name",
           "court_name",
-          "start_time"
+          "start_time",
+          "kind",
+          "result_state",
+          "result_version",
+          "result",
+          "dispute_comment"
         ],
         "title": "TeamMatch",
         "type": "object"
@@ -3584,7 +3995,7 @@
     }
   },
   "info": {
-    "description": "\n### Description\nThis API allows you to do everything the frontend of [Bracket](https://github.com/evroon/bracket)\nallows you to do (the frontend uses this API as well).\n\nFore more information, see the [documentation](https://docs.bracketapp.nl).\n\n### Table of Contents\n*(links only work for [ReDoc](https://api.bracketapp.nl/redoc), not for Swagger UI)*\n\n- [Auth](#tag/Auth)\n\n- [Clubs](#tag/Clubs)\n\n- [Courts](#tag/Courts)\n\n- [Internals](#tag/Internals)\n\n- [Matches](#tag/Matches)\n\n- [Players](#tag/Players)\n\n- [Rankings](#tag/Rankings)\n\n- [Rounds](#tag/Rounds)\n\n- [Stage Items](#tag/Stage-Items)\n\n- [Stage Item Inputs](#tag/Stage-Item-Inputs)\n\n- [Stages](#tag/Stages)\n\n- [Teams](#tag/Teams)\n\n- [Tournaments](#tag/Tournaments)\n\n- [Users](#tag/Users)\n\n- [Kyykk\u00e4](#tag/Kyykk\u00e4)\n\n- [Kyykk\u00e4 teams](#tag/Kyykk\u00e4-teams)\n\n### Links\nGitHub: <https://github.com/evroon/bracket>\n\nDocs: <https://docs.bracketapp.nl>\n\nDemo: <https://www.bracketapp.nl/demo>\n\nAPI docs (Redoc): <https://api.bracketapp.nl/redoc>\n\nAPI docs (Swagger UI): <https://api.bracketapp.nl/docs>\n",
+    "description": "\n### Description\nThis API allows you to do everything the frontend of [Bracket](https://github.com/evroon/bracket)\nallows you to do (the frontend uses this API as well).\n\nFore more information, see the [documentation](https://docs.bracketapp.nl).\n\n### Table of Contents\n*(links only work for [ReDoc](https://api.bracketapp.nl/redoc), not for Swagger UI)*\n\n- [Auth](#tag/Auth)\n\n- [Clubs](#tag/Clubs)\n\n- [Courts](#tag/Courts)\n\n- [Internals](#tag/Internals)\n\n- [Matches](#tag/Matches)\n\n- [Players](#tag/Players)\n\n- [Rankings](#tag/Rankings)\n\n- [Rounds](#tag/Rounds)\n\n- [Stage Items](#tag/Stage-Items)\n\n- [Stage Item Inputs](#tag/Stage-Item-Inputs)\n\n- [Stages](#tag/Stages)\n\n- [Teams](#tag/Teams)\n\n- [Tournaments](#tag/Tournaments)\n\n- [Users](#tag/Users)\n\n- [Kyykk\u00e4](#tag/Kyykk\u00e4)\n\n- [Kyykk\u00e4 teams](#tag/Kyykk\u00e4-teams)\n\n- [Kyykk\u00e4 results](#tag/Kyykk\u00e4-results)\n\n### Links\nGitHub: <https://github.com/evroon/bracket>\n\nDocs: <https://docs.bracketapp.nl>\n\nDemo: <https://www.bracketapp.nl/demo>\n\nAPI docs (Redoc): <https://api.bracketapp.nl/redoc>\n\nAPI docs (Swagger UI): <https://api.bracketapp.nl/docs>\n",
     "license": {
       "name": "AGPL-3.0",
       "url": "https://www.gnu.org/licenses/agpl-3.0.en.html"
@@ -3853,6 +4264,177 @@
         "summary": "Team Login",
         "tags": [
           "Kyykk\u00e4 teams"
+        ]
+      }
+    },
+    "/kyykka/team/matches/{match_id}/confirm": {
+      "post": {
+        "operationId": "team_confirm_result_kyykka_team_matches__match_id__confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "match_id",
+            "required": true,
+            "schema": {
+              "title": "Match Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmResultBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_TeamMatch_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Team Confirm Result",
+        "tags": [
+          "Kyykk\u00e4 results"
+        ]
+      }
+    },
+    "/kyykka/team/matches/{match_id}/dispute": {
+      "post": {
+        "operationId": "team_dispute_result_kyykka_team_matches__match_id__dispute_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "match_id",
+            "required": true,
+            "schema": {
+              "title": "Match Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisputeResultBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_TeamMatch_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Team Dispute Result",
+        "tags": [
+          "Kyykk\u00e4 results"
+        ]
+      }
+    },
+    "/kyykka/team/matches/{match_id}/result": {
+      "post": {
+        "operationId": "team_submit_result_kyykka_team_matches__match_id__result_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "match_id",
+            "required": true,
+            "schema": {
+              "title": "Match Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitResultBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_TeamMatch_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Team Submit Result",
+        "tags": [
+          "Kyykk\u00e4 results"
         ]
       }
     },
@@ -4680,6 +5262,119 @@
         "summary": "Get Tournament Config",
         "tags": [
           "Kyykk\u00e4"
+        ]
+      }
+    },
+    "/tournaments/{tournament_id}/kyykka/matches": {
+      "get": {
+        "operationId": "get_admin_matches_tournaments__tournament_id__kyykka_matches_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_list_AdminMatch__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Admin Matches",
+        "tags": [
+          "Kyykk\u00e4 results"
+        ]
+      }
+    },
+    "/tournaments/{tournament_id}/kyykka/matches/{match_id}/result": {
+      "put": {
+        "operationId": "admin_put_result_tournaments__tournament_id__kyykka_matches__match_id__result_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "match_id",
+            "required": true,
+            "schema": {
+              "title": "Match Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminResultBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_MatchResultStatus_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Admin Put Result",
+        "tags": [
+          "Kyykk\u00e4 results"
         ]
       }
     },

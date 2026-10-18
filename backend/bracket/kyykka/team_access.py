@@ -18,6 +18,8 @@ from starlette import status
 
 from bracket.config import config
 from bracket.database import database
+from bracket.kyykka.result_service import get_result_statuses, match_kind
+from bracket.kyykka.results import KyykkaResult, MatchKind, ResultState
 from bracket.kyykka.schema import kyykka_team_access
 from bracket.models.db.stage_item_inputs import StageItemInputFinal
 from bracket.sql.stages import get_full_tournament_details
@@ -59,6 +61,11 @@ class TeamMatch(BaseModel):
     opponent_name: str | None
     court_name: str | None
     start_time: datetime_utc | None
+    kind: MatchKind
+    result_state: ResultState
+    result_version: int
+    result: KyykkaResult | None
+    dispute_comment: str | None
 
 
 def generate_pin(taken: set[str]) -> str:
@@ -199,8 +206,10 @@ async def team_authenticated(token: str = Depends(team_oauth2_scheme)) -> TeamSe
 async def get_team_matches(tournament_id: TournamentId, team_id: TeamId) -> list[TeamMatch]:
     """The team's own matches. A match without a court or start time is shown as TBA."""
     team_matches: list[TeamMatch] = []
+    statuses = await get_result_statuses(tournament_id)
     for stage in await get_full_tournament_details(tournament_id, no_draft_rounds=True):
         for stage_item in stage.stage_items:
+            last_round_id = max((r.id for r in stage_item.rounds), default=0)
             for round_ in stage_item.rounds:
                 for match in round_.matches:
                     inputs = [match.stage_item_input1, match.stage_item_input2]
@@ -211,6 +220,7 @@ async def get_team_matches(tournament_id: TournamentId, team_id: TeamId) -> list
                         continue
                     is_home = team_ids[0] == team_id
                     opponent = inputs[1] if is_home else inputs[0]
+                    result_status = statuses.get(match.id)
                     team_matches.append(
                         TeamMatch(
                             match_id=match.id,
@@ -225,6 +235,15 @@ async def get_team_matches(tournament_id: TournamentId, team_id: TeamId) -> list
                             ),
                             court_name=match.court.name if match.court is not None else None,
                             start_time=match.start_time if match.court is not None else None,
+                            kind=match_kind(stage_item.type.value, round_.id, last_round_id),
+                            result_state=(
+                                result_status.state if result_status else ResultState.SCHEDULED
+                            ),
+                            result_version=result_status.version if result_status else 0,
+                            result=result_status.result if result_status else None,
+                            dispute_comment=(
+                                result_status.dispute_comment if result_status else None
+                            ),
                         )
                     )
     # Scheduled matches first in time order, TBA matches last.

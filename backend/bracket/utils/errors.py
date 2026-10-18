@@ -17,6 +17,8 @@ class UniqueIndex(EnumAutoStr):
     # Kyykkä
     kyykka_team_access_team_id_key = auto()
     uq_kyykka_team_access_tournament_pin = auto()
+    uq_kyykka_match_extra_round_match_round = auto()
+    uq_kyykka_result_submission_idempotency = auto()
 
 
 class ForeignKey(EnumAutoStr):
@@ -46,6 +48,8 @@ unique_index_violation_error_lookup = {
     UniqueIndex.uq_kyykka_team_access_tournament_pin: (
         "PINs were changed at the same time, please try again"
     ),
+    UniqueIndex.uq_kyykka_match_extra_round_match_round: "Duplicate extra round",
+    UniqueIndex.uq_kyykka_result_submission_idempotency: "This result was already submitted",
 }
 
 
