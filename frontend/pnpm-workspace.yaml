@@ -2,3 +2,7 @@ ignoredOptionalDependencies:
   - esbuild
 allowBuilds:
   esbuild: false
+overrides:
+  # Security: js-yaml < 4.3.2 has known vulnerabilities (pulled in by @hey-api/openapi-ts,
+  # a dev tool). Same major version, so compatible.
+  js-yaml@>=4.0.0 <4.3.2: ^4.3.2
