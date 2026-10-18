@@ -28,7 +28,7 @@ Jos lähteet ovat ristiriidassa, kysy minulta. Älä ratkaise ristiriitaa itse.
 ### Oikeudet ja tietoturva
 - Kaikki mutaatiot tarkistetaan **palvelimella**. Käyttöliittymän piilotus ei ole oikeudenhallintaa.
 - Oikeudet ovat turnauskohtaisia. Joukkue näkee ja muuttaa vain oman turnauksensa ja oman joukkueensa asioita.
-- PIN-koodit tallennetaan hajautettuina (hash), ei selkotekstinä. PIN-kirjautumiselle on rate limiting.
+- PIN-koodit tallennetaan selkotekstinä, ja admin näkee ne admin-sivuilla (päätetty 2026-10-18: tiedot eivät ole arkaluonteisia, ja unohtuneen koodin voi kysyä adminilta). PIN-koodeja ei koskaan näytetä julkisilla sivuilla eikä toiselle joukkueelle. PIN-kirjautumiselle on rate limiting IP-osoitteen mukaan.
 - Ei salaisuuksia versionhallintaan (avaimet, salasanat, yhteysmerkkijonot). Käytä ympäristömuuttujia ja `.env.example`-tiedostoa.
 - Syötteet validoidaan (tulokset, CSV-tuonti). Henkilötietoja tallennetaan vain tarvittava.
 
