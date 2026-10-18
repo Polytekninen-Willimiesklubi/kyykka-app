@@ -1,3 +1,4 @@
+from itertools import combinations
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -10,6 +11,7 @@ from bracket.kyykka.tournament_config import (
     KyykkaTournamentSettings,
     estimate_schedule,
     group_name,
+    home_slot,
     split_into_groups,
 )
 
@@ -150,3 +152,20 @@ def test_estimate_normal() -> None:
     assert estimate.playoff_match_count == 31
     # 160 matches / 8 fields = 20 slots = 10 hours.
     assert estimate.group_stage_end == utc(2026, 11, 8, 1, 0, 0)
+
+
+@pytest.mark.parametrize(
+    ("a", "b", "home"), [(1, 2, 1), (2, 1, 1), (1, 3, 3), (2, 5, 2), (4, 6, 6)]
+)
+def test_home_slot(a: int, b: int, home: int) -> None:
+    assert home_slot(a, b) == home
+
+
+@pytest.mark.parametrize("size", range(2, 11))
+def test_home_slot_balances_every_group_size(size: int) -> None:
+    home_counts = dict.fromkeys(range(1, size + 1), 0)
+    for a, b in combinations(range(1, size + 1), 2):
+        home_counts[home_slot(a, b)] += 1
+    matches_per_team = size - 1
+    expected = {matches_per_team // 2, (matches_per_team + 1) // 2}
+    assert set(home_counts.values()) <= expected

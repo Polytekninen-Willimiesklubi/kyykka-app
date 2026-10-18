@@ -4,7 +4,7 @@ import pytest
 
 from bracket.database import database
 from bracket.kyykka.club import CLUB_NAME
-from bracket.kyykka.tournament_config import PRESETS
+from bracket.kyykka.tournament_config import PRESETS, home_slot
 from bracket.models.db.stage_item import StageType
 from bracket.schema import clubs, courts, rankings
 from bracket.sql.clubs import get_clubs_for_user_id
@@ -160,3 +160,44 @@ async def test_endpoints_require_login(startup_and_shutdown_uvicorn_server: None
     ):
         response = await send_request(method, endpoint, json=body)
         assert response == {"detail": "Not authenticated"}
+
+
+@pytest.mark.asyncio(loop_scope="session")
+async def test_home_and_away_are_balanced(
+    startup_and_shutdown_uvicorn_server: None, auth_context: AuthContext
+) -> None:
+    async with created_tournament(auth_context, team_count=13, playoff_qualifiers=4) as (
+        tournament_id,
+        _,
+    ):
+        rows = await database.fetch_all(
+            """
+            SELECT stage_items.name AS item, stage_items.type, home.slot AS home_slot,
+                   away.slot AS away_slot
+            FROM matches
+            JOIN rounds ON rounds.id = matches.round_id
+            JOIN stage_items ON stage_items.id = rounds.stage_item_id
+            JOIN stages ON stages.id = stage_items.stage_id
+            JOIN stage_item_inputs home ON home.id = matches.stage_item_input1_id
+            JOIN stage_item_inputs away ON away.id = matches.stage_item_input2_id
+            WHERE stages.tournament_id = :tournament_id
+            """,
+            values={"tournament_id": tournament_id},
+        )
+    group_rows = [row for row in rows if row["type"] == "ROUND_ROBIN"]
+    assert len(group_rows) == 21 + 15
+    for row in group_rows:
+        assert row["home_slot"] == home_slot(row["home_slot"], row["away_slot"])
+
+    home_counts: dict[tuple[str, int], int] = {}
+    for row in group_rows:
+        key = (row["item"], row["home_slot"])
+        home_counts[key] = home_counts.get(key, 0) + 1
+    seven = {count for (item, _), count in home_counts.items() if item == "Lohko A"}
+    six = {count for (item, _), count in home_counts.items() if item == "Lohko B"}
+    assert seven == {3}  # 7 teams: 6 matches each, exactly 3 at home
+    assert six <= {2, 3}  # 6 teams: 5 matches each
+
+    # Playoffs: the upper slot of each first round pairing is home (slots 1-2, 3-4).
+    playoff_rows = [row for row in rows if row["type"] == "SINGLE_ELIMINATION"]
+    assert sorted((r["home_slot"], r["away_slot"]) for r in playoff_rows) == [(1, 2), (3, 4)]
