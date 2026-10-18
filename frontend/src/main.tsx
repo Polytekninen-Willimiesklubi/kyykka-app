@@ -41,6 +41,7 @@ import SwissTournamentPage from './pages/tournaments/[id]/stages/swiss/[stage_it
 import TeamsPage from './pages/tournaments/[id]/teams';
 import UserPage from './pages/user';
 import TeamMatchPage from './pages/kyykka/team_match';
+import AuditPage from './pages/tournaments/[id]/audit';
 
 // Dates in Finnish by default, like the rest of the UI.
 dayjs.locale(i18n.language === 'en' ? 'en' : 'fi');
@@ -108,6 +109,7 @@ createRoot(document.getElementById('root')!).render(
                     <Route path="rankings" element={<RankingsPage />} />
                     <Route path="settings" element={<SettingsPage />} />
                     <Route path="results" element={<ResultsPage />} />
+                    <Route path="loki" element={<AuditPage />} />
                     <Route path="stages">
                       <Route index element={<StagesPage />} />
                       <Route path="swiss/:stage_item_id" element={<SwissTournamentPage />} />

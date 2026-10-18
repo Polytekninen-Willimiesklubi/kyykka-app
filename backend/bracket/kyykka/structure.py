@@ -10,6 +10,7 @@ from decimal import Decimal
 from heliclockter import datetime_utc
 
 from bracket.database import database
+from bracket.kyykka.audit import ADMIN, write_audit
 from bracket.kyykka.club import get_or_create_powi_club
 from bracket.kyykka.schema import kyykka_tournament_config
 from bracket.kyykka.tournament_config import (
@@ -166,5 +167,15 @@ async def create_kyykka_tournament(
             ),
         )
         await build_matches_for_stage_item(playoff, tournament_id)
+
+        await write_audit(
+            tournament_id,
+            None,
+            ADMIN,
+            None,
+            "tournament_created",
+            None,
+            settings.model_dump(mode="json"),
+        )
 
     return tournament_id

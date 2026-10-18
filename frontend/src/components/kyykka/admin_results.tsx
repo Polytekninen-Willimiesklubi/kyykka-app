@@ -2,6 +2,7 @@ import {
   Alert,
   Badge,
   Button,
+  Divider,
   Group,
   Modal,
   SegmentedControl,
@@ -15,9 +16,15 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ResultEditor, useResultEditor } from '@components/kyykka/result_editor';
-import { AdminMatch, adminSetResult, getKyykkaAdminMatches } from '@services/kyykka';
+import {
+  AdminMatch,
+  adminSetResult,
+  getKyykkaAdminMatches,
+  getKyykkaAudit,
+} from '@services/kyykka';
 import { ROUND_START_POINTS, totals } from '@services/kyykka_results';
 import { ResultState, formatMatchTime } from '@services/kyykka_team';
+import { MatchHistory } from '@components/kyykka/audit_log';
 
 type Filter = 'all' | ResultState;
 
@@ -49,6 +56,7 @@ function SetResultModal({
   const { t } = useTranslation();
   const names = { home: match.home_team_name ?? '?', away: match.away_team_name ?? '?' };
   const editor = useResultEditor(match.result, match.kind);
+  const swrHistory = getKyykkaAudit(tournamentId, match.match_id);
   const [showErrors, setShowErrors] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -89,6 +97,8 @@ function SetResultModal({
         <Text size="sm" c="dimmed">
           {t('admin_results_final_note')}
         </Text>
+        <Divider label={t('audit_match_history')} labelPosition="left" />
+        <MatchHistory entries={swrHistory.data?.data ?? []} />
         <Group justify="flex-end">
           <Button variant="default" onClick={() => onClose(false)}>
             {t('cancel_button')}

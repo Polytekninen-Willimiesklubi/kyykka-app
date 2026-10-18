@@ -6,6 +6,7 @@ from starlette import status
 
 from bracket.config import config
 from bracket.database import database
+from bracket.kyykka.audit import ADMIN, write_audit
 from bracket.kyykka.rate_limit import (
     TEAM_LOGIN_LIMIT,
     check_rate_limit,
@@ -129,8 +130,17 @@ async def generate_pins(
     tournament_id: TournamentId,
     _: UserPublic = Depends(user_authenticated_for_tournament),
 ) -> DataResponse[list[TeamPin]]:
+    before = await get_team_pins(tournament_id)
     with check_unique_constraint_violation(PIN_CONSTRAINTS):
-        return DataResponse(data=await generate_missing_pins(tournament_id))
+        after = await generate_missing_pins(tournament_id)
+    # The log records which teams got a PIN, not the PINs themselves.
+    had_pin = {team.team_id for team in before if team.pin is not None}
+    new_teams = [team.team_name for team in after if team.pin and team.team_id not in had_pin]
+    if new_teams:
+        await write_audit(
+            tournament_id, None, ADMIN, None, "pins_generated", None, {"team_names": new_teams}
+        )
+    return DataResponse(data=after)
 
 
 @router.post(
@@ -144,4 +154,13 @@ async def regenerate_team_pin(
 ) -> DataResponse[TeamPin]:
     with check_unique_constraint_violation(PIN_CONSTRAINTS):
         pin = await regenerate_pin(tournament_id, team.id)
+    await write_audit(
+        tournament_id,
+        None,
+        ADMIN,
+        None,
+        "pin_regenerated",
+        None,
+        {"team_id": team.id, "team_name": team.name},
+    )
     return DataResponse(data=TeamPin(team_id=team.id, team_name=team.name, pin=pin))

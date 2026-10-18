@@ -35,7 +35,7 @@ def ensure_results_discard_confirmed(stage: StageWithStageItems, confirmed: bool
             ),
         )
 
-    # TODO: write to kyykka_audit_log once it exists.
+    # The discarded results are logged per match in the audit log (discard_results_of_stage_items).
     logger.warning(
         f"Stage {stage.id} of tournament {stage.tournament_id} deactivated, "
         f"discarding {recorded} recorded match results"

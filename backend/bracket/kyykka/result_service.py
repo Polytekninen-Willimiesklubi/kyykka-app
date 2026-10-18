@@ -10,7 +10,6 @@ final, the outcome is written to Bracket's match, which updates the standings an
 winner forward in the playoff tree.
 """
 
-import json
 from typing import Any
 
 from fastapi import HTTPException
@@ -18,6 +17,7 @@ from pydantic import BaseModel
 from starlette import status
 
 from bracket.database import database
+from bracket.kyykka.audit import ADMIN, TEAM, write_audit
 from bracket.kyykka.results import (
     ExtraRound,
     InvalidResult,
@@ -33,9 +33,6 @@ from bracket.logic.ranking.elimination import update_inputs_in_subsequent_elimin
 from bracket.models.db.stage_item import StageType
 from bracket.sql.stage_items import get_stage_item
 from bracket.utils.id_types import MatchId, RoundId, StageItemId, TeamId, TournamentId
-
-ADMIN = "admin"
-TEAM = "team"
 
 
 class MatchContext(BaseModel):
@@ -195,41 +192,6 @@ async def _set_state(
         WHERE match_id = :match_id
         """,
         values={"match_id": match_id, "state": state.value, "dispute_comment": dispute_comment},
-    )
-
-
-async def write_audit(
-    tournament_id: TournamentId,
-    match_id: MatchId | None,
-    actor_type: str,
-    actor_id: int | None,
-    action: str,
-    before: Any,
-    after: Any,
-) -> None:
-    def to_json(value: Any) -> str | None:
-        if value is None:
-            return None
-        if isinstance(value, BaseModel):
-            value = value.model_dump(mode="json")
-        return json.dumps(value)
-
-    await database.execute(
-        """
-        INSERT INTO kyykka_audit_log
-            (tournament_id, match_id, actor_type, actor_id, action, before, after)
-        VALUES (:tournament_id, :match_id, :actor_type, :actor_id, :action,
-                CAST(:before AS JSONB), CAST(:after AS JSONB))
-        """,
-        values={
-            "tournament_id": tournament_id,
-            "match_id": match_id,
-            "actor_type": actor_type,
-            "actor_id": actor_id,
-            "action": action,
-            "before": to_json(before),
-            "after": to_json(after),
-        },
     )
 
 

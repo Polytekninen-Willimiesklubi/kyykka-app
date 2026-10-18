@@ -5,6 +5,7 @@ from starlette import status
 
 from bracket.config import config
 from bracket.database import database
+from bracket.kyykka.audit import ADMIN, write_audit
 from bracket.kyykka.schema import kyykka_tournament_config
 from bracket.kyykka.structure import create_kyykka_tournament
 from bracket.kyykka.tournament_config import (
@@ -105,17 +106,34 @@ async def update_tournament_status(
     _: UserPublic = Depends(user_authenticated_for_tournament),
 ) -> SuccessResponse:
     """Draft, running or finished. Players only see running tournaments (spec section 1.2)."""
-    updated = await database.fetch_val(
-        """
-        UPDATE kyykka_tournament_config SET status = :status
-        WHERE tournament_id = :tournament_id
-        RETURNING tournament_id
-        """,
-        values={"status": body.status, "tournament_id": tournament_id},
-    )
-    if updated is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Tournament {tournament_id} has no Kyykkä configuration",
+    async with database.transaction():
+        previous = await database.fetch_val(
+            """
+            SELECT status FROM kyykka_tournament_config
+            WHERE tournament_id = :tournament_id FOR UPDATE
+            """,
+            values={"tournament_id": tournament_id},
         )
+        if previous is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Tournament {tournament_id} has no Kyykkä configuration",
+            )
+        await database.execute(
+            """
+            UPDATE kyykka_tournament_config SET status = :status
+            WHERE tournament_id = :tournament_id
+            """,
+            values={"status": body.status, "tournament_id": tournament_id},
+        )
+        if previous != body.status:
+            await write_audit(
+                tournament_id,
+                None,
+                ADMIN,
+                None,
+                "status_changed",
+                {"status": previous},
+                {"status": body.status},
+            )
     return SuccessResponse()
