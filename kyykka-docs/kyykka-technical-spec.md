@@ -230,7 +230,8 @@ Lukittuminen (päätetty 2026-10-18):
 - Tulos lukittuu joukkueilta heti, kun vierasjoukkue vahvistaa sen (tila `Final`) tai kiistää sen (admin ratkaisee).
 - Jokainen korjaus vaatii uuden vahvistuksen. Vahvistus sisältää version, jonka vierasjoukkue näki, joten vierasjoukkue vahvistaa aina juuri ne luvut, jotka se näki.
 - Lopullista tulosta voi muuttaa vain admin, ja muutos kirjataan lokiin.
-- Vaiheessa 14 kiista lukitsee ottelun, kiistäjän on pakko kirjoittaa syy (päätetty 2026-10-18), ja admin asettaa lopullisen tuloksen. Kiistakeskus (ehdotettu korjaus, historia, ratkaisunäkymä) tulee vaiheessa 15.
+- Kiista lukitsee ottelun, kiistäjän on pakko kirjoittaa syy, ja admin asettaa lopullisen tuloksen (päätetty 2026-10-18).
+- Kiistakeskuksen rajaus (päätetty 2026-10-18): kiistävä joukkue ei syötä omaa ehdotustaan tuloksesta, kotijoukkue ei vastaa kiistaan, eikä adminilla ole "palauta joukkueille" -vaihtoehtoa. Järjestäjät voivat kysyä lisätietoja paikan päällä. Admin näkee ottelun koko historian (alkuperäinen lähetys, korjaukset, kiistan syy ja ratkaisu) audit-lokista.
 - "Needs Tiebreak" ei ole oma tila: pudotuspelin tasatilanteen lisäkentät täytetään samassa lomakkeessa, ja palvelin hylkää tuloksen, josta voittaja ei selviä yksiselitteisesti.
 - Bracketin oma tulossyöttö on estetty Kyykkä-turnauksissa. Admin kirjaa ja muuttaa tulokset Kyykkä-tuloslomakkeella (päätetty 2026-10-18).
 - Audit-loki tehdään vaiheessa 14, koska jokainen tulostoiminto kirjataan siihen (päätetty 2026-10-18).
