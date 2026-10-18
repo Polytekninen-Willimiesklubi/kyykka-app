@@ -116,7 +116,7 @@ Per ottelu tallennetaan neljä lukua: `home_r1`, `home_r2`, `away_r1`, `away_r2`
 - Varoitus (ei esto), jos yhden erän arvo on yli 80 (erän lähtöpisteet) tai epätavallisen pieni. Varmistuskysely käyttäjälle ennen lähetystä.
 - Kaikki neljä lukua vaaditaan.
 
-**[AVOIN]** Tarkka alaraja negatiivisille arvoille (onko teoreettinen minimi?).
+**Päätetty 2026-10-18:** erän pisteeksi hyväksytään kokonaisluku välillä −999…999. Raja ei ole kyykän sääntö, vaan suojaa ilmeisiltä näppäilyvirheiltä. (Todellinen alaraja on edelleen auki, mutta sitä ei tarvita toteutukseen.)
 
 ### 3.4 Lohkopelin tulos
 - Voitto: 2 sarjapistettä, tasapeli: 1 kummallekin, tappio: 0.
@@ -221,6 +221,16 @@ Oikeudet:
 | Vahvistaa tai kiistää | Vierasjoukkue |
 | Tarkistaa, muokkaa, ratkaisee | Admin |
 | Muuttaa lopullista tulosta | Vain admin (korotettu oikeus, kirjataan lokiin) |
+
+Lukittuminen (päätetty 2026-10-18):
+- Kotijoukkue voi korjata tulosta niin kauan kuin vierasjoukkue ei ole vielä vastannut.
+- Tulos lukittuu joukkueilta heti, kun vierasjoukkue vahvistaa sen (tila `Final`) tai kiistää sen (admin ratkaisee).
+- Jokainen korjaus vaatii uuden vahvistuksen. Vahvistus sisältää version, jonka vierasjoukkue näki, joten vierasjoukkue vahvistaa aina juuri ne luvut, jotka se näki.
+- Lopullista tulosta voi muuttaa vain admin, ja muutos kirjataan lokiin.
+- Vaiheessa 14 kiista lukitsee ottelun, kiistäjä voi kirjoittaa lyhyen kommentin, ja admin asettaa lopullisen tuloksen. Kiistakeskus (ehdotettu korjaus, historia, ratkaisunäkymä) tulee vaiheessa 15.
+- "Needs Tiebreak" ei ole oma tila: pudotuspelin tasatilanteen lisäkentät täytetään samassa lomakkeessa, ja palvelin hylkää tuloksen, josta voittaja ei selviä yksiselitteisesti.
+- Bracketin oma tulossyöttö on estetty Kyykkä-turnauksissa. Admin kirjaa ja muuttaa tulokset Kyykkä-tuloslomakkeella (päätetty 2026-10-18).
+- Audit-loki tehdään vaiheessa 14, koska jokainen tulostoiminto kirjataan siihen (päätetty 2026-10-18).
 
 Säännöt:
 - Kiista lukitsee ottelun joukkueilta.
