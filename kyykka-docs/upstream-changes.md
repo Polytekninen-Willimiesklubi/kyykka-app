@@ -47,3 +47,6 @@ Pohja: evroon/bracket commit `d3885edc`. Tähän kirjataan merkittävät muutoks
 | 2026-10-18 | `.github/workflows/automerge.yml`, `crowdin-pretranslate.yml` (poistettu) | Toimivat vain Bracketin omassa repossa (`github.repository == 'evroon/bracket'`). | Poistettu tarpeettomina. |
 | 2026-10-18 | `frontend/src/pages/tournaments/[id]/results.tsx` | Kyykkä-tulokset kirjataan tilakoneen kautta (vaihe 14). | Kyykkä-turnauksissa Tulokset-sivu näyttää Kyykkä-tulosnäkymän (`components/kyykka/admin_results.tsx`): suodatus tilan mukaan, kiistan syy, tuloksen asetus ja muutos. Muut turnaukset näyttävät Bracketin oman sivun. |
 | 2026-10-18 | `frontend/src/components/modals/match_modal.tsx` | Palvelin hylkää pisteiden muutoksen Kyykkä-turnauksissa. | Pistekentät piilotettu Kyykkä-turnauksissa, tilalla ohje Tulokset-sivulle. Kentän ja keston muokkaus toimii. |
+| 2026-10-18 | `backend/bracket/routes/stages.py` | Admin-toiminnot audit-lokiin (vaihe 15). | Paluu edelliseen vaiheeseen kirjataan lokiin (`stage_reverted`). |
+| 2026-10-18 | `backend/bracket/app.py`, `backend/openapi/openapi.json` | Audit-lokin luku (vaihe 15). | Reititin `bracket.kyykka.audit_routes` rekisteröity, skeema generoitu. |
+| 2026-10-18 | `frontend/src/main.tsx`, `frontend/src/components/navbar/_main_links.tsx` | Audit-loki adminille. | Uusi sivu `/tournaments/:id/loki` ja valikkokohta "Loki". |

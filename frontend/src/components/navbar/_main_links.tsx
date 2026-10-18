@@ -7,6 +7,7 @@ import {
   IconBrowser,
   IconCalendar,
   IconDots,
+  IconHistory,
   IconHome,
   IconScoreboard,
   IconSettings,
@@ -148,6 +149,11 @@ export function TournamentLinks({ tournament_id }: any) {
       icon: IconScoreboard,
       label: capitalize(t('rankings_title')),
       link: `${tm_prefix}/rankings`,
+    },
+    {
+      icon: IconHistory,
+      label: t('audit_title'),
+      link: `${tm_prefix}/loki`,
     },
     {
       icon: IconSettings,

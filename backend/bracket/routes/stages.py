@@ -3,6 +3,7 @@ from starlette import status
 
 from bracket.config import config
 from bracket.database import database
+from bracket.kyykka.audit import ADMIN, write_audit
 from bracket.kyykka.result_service import discard_results_of_stage_items
 from bracket.kyykka.stage_guard import ensure_results_discard_confirmed
 from bracket.logic.scheduling.builder import determine_available_inputs
@@ -141,6 +142,15 @@ async def activate_next_stage(
             ensure_results_discard_confirmed(deactivated_stage, stage_body.confirm_discard_results)
             await discard_results_of_stage_items(
                 tournament_id, [item.id for item in deactivated_stage.stage_items]
+            )
+            await write_audit(
+                tournament_id,
+                None,
+                ADMIN,
+                None,
+                "stage_reverted",
+                {"stage_id": deactivated_stage.id, "stage_name": deactivated_stage.name},
+                None,
             )
             await update_matches_in_deactivated_stage(tournament_id, deactivated_stage)
 

@@ -159,3 +159,24 @@ export async function adminSetResult(
     .put(`tournaments/${tournament_id}/kyykka/matches/${match_id}/result`, { result })
     .catch((response: any) => handleRequestError(response));
 }
+
+export interface AuditEntry {
+  id: number;
+  created: string;
+  actor_type: 'admin' | 'team';
+  actor_name: string | null;
+  action: string;
+  match_id: number | null;
+  match_label: string | null;
+  before: any;
+  after: any;
+}
+
+/** The audit log, newest first; with a match id only that match's history (spec section 4). */
+export function getKyykkaAudit(
+  tournament_id: number,
+  match_id: number | null = null,
+): SWRResponse<{ data: AuditEntry[] }> {
+  const query = match_id != null ? `?match_id=${match_id}` : '';
+  return useSWR(`tournaments/${tournament_id}/kyykka/audit${query}`, fetcher);
+}
