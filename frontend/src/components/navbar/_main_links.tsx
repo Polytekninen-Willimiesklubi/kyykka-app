@@ -21,6 +21,7 @@ import PreloadLink from '@components/utils/link';
 import { capitalize } from '@components/utils/util';
 import { getBaseApiUrl } from '@services/adapter';
 import classes from './_main_links.module.css';
+import { ADMIN_HOME } from '@services/routes';
 
 interface MainLinkProps {
   icon: Icon;
@@ -73,7 +74,7 @@ export function getBaseLinksDict() {
   const { t } = useTranslation();
 
   return [
-    { link: '/', label: capitalize(t('tournaments_title')), links: [], icon: IconHome },
+    { link: ADMIN_HOME, label: capitalize(t('tournaments_title')), links: [], icon: IconHome },
     {
       link: '/user',
       label: t('user_title'),

@@ -2,11 +2,12 @@ import { Center, Group, Image, Text, Title, UnstyledButton } from '@mantine/core
 
 import PreloadLink from '@components/utils/link';
 import i18n from '../../../i18n';
+import { ADMIN_HOME } from '@services/routes';
 
 export function Brand() {
   return (
     <Center mr="1rem" miw="12rem">
-      <UnstyledButton component={PreloadLink} href="/">
+      <UnstyledButton component={PreloadLink} href={ADMIN_HOME}>
         <Group>
           <Image
             style={{ width: '38px', marginRight: '0px' }}

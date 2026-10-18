@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 
 import classes from '@pages/404.module.css';
 import { tokenPresent } from '@services/local_storage';
+import { ADMIN_HOME, PLAYER_HOME } from '@services/routes';
 
 export default function NotFoundPage() {
   const navigate = useNavigate();
@@ -20,7 +21,7 @@ export default function NotFoundPage() {
         <Button
           variant="subtle"
           size="md"
-          onClick={() => (tokenPresent() ? navigate('/') : navigate('/login'))}
+          onClick={() => (tokenPresent() ? navigate(ADMIN_HOME) : navigate(PLAYER_HOME))}
         >
           {t('back_home_nav')}
         </Button>

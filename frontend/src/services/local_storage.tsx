@@ -3,6 +3,7 @@ import { IconCheck } from '@tabler/icons-react';
 import { NavigateFunction } from 'react-router';
 
 import { Translator } from '@components/utils/types';
+import { ADMIN_LOGIN } from './routes';
 
 export function performLogout() {
   localStorage.removeItem('login');
@@ -18,7 +19,7 @@ export function performLogoutAndRedirect(t: Translator, navigate: NavigateFuncti
     message: '',
     autoClose: 10000,
   });
-  navigate('/login', { replace: true });
+  navigate(ADMIN_LOGIN, { replace: true });
 }
 
 export function getLogin() {

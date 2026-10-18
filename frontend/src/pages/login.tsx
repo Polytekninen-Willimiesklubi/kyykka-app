@@ -8,13 +8,14 @@ import { useNavigate } from 'react-router';
 
 import { tokenPresent } from '@services/local_storage';
 import { performLogin } from '@services/user';
+import { ADMIN_HOME } from '@services/routes';
 
 export default function LoginPage() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   useEffect(() => {
     if (tokenPresent()) {
-      navigate('/');
+      navigate(ADMIN_HOME);
     }
   }, []);
 
@@ -28,7 +29,7 @@ export default function LoginPage() {
         message: '',
       });
 
-      await navigate('/');
+      await navigate(ADMIN_HOME);
     }
   }
 

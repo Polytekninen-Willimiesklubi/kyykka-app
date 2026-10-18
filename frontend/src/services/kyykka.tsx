@@ -89,3 +89,39 @@ export async function createKyykkaTournament(
       return null;
     });
 }
+
+export type KyykkaTournamentStatus = 'draft' | 'running' | 'finished';
+
+export interface TeamPin {
+  team_id: number;
+  team_name: string;
+  pin: string | null;
+}
+
+export function getTeamPins(tournament_id: number): SWRResponse<{ data: TeamPin[] }> {
+  return useSWR(`tournaments/${tournament_id}/kyykka/team_pins`, fetcher);
+}
+
+export async function generateMissingPins(tournament_id: number) {
+  return createAxios()
+    .post(`tournaments/${tournament_id}/kyykka/team_pins/generate`)
+    .catch((response: any) => handleRequestError(response));
+}
+
+export async function regenerateTeamPin(tournament_id: number, team_id: number) {
+  return createAxios()
+    .post(`tournaments/${tournament_id}/kyykka/teams/${team_id}/pin`)
+    .catch((response: any) => handleRequestError(response));
+}
+
+export function getKyykkaConfig(
+  tournament_id: number,
+): SWRResponse<{ data: { status: KyykkaTournamentStatus } }> {
+  return useSWR(`tournaments/${tournament_id}/kyykka/config`, fetcher);
+}
+
+export async function updateKyykkaStatus(tournament_id: number, status: KyykkaTournamentStatus) {
+  return createAxios()
+    .put(`tournaments/${tournament_id}/kyykka/status`, { status })
+    .catch((response: any) => handleRequestError(response));
+}

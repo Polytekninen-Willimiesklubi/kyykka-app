@@ -10,6 +10,7 @@ import { HCaptchaInput } from '@components/utils/util';
 import { tokenPresent } from '@services/local_storage';
 import { registerDemoUser } from '@services/user';
 import classes from './create_account.module.css';
+import { ADMIN_HOME } from '@services/routes';
 
 export default function CreateDemoAccountPage() {
   const navigate = useNavigate();
@@ -17,7 +18,7 @@ export default function CreateDemoAccountPage() {
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   useEffect(() => {
     if (tokenPresent()) {
-      navigate('/');
+      navigate(ADMIN_HOME);
     }
   }, []);
 
@@ -26,7 +27,7 @@ export default function CreateDemoAccountPage() {
 
     if (response != null && response.data != null && response.data.data != null) {
       localStorage.setItem('login', JSON.stringify(response.data.data));
-      await navigate('/');
+      await navigate(ADMIN_HOME);
     }
   }
 

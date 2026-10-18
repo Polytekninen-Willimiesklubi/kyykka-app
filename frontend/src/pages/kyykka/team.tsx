@@ -1,0 +1,116 @@
+import { Alert, Badge, Button, Card, Group, Loader, Stack, Text, Title } from '@mantine/core';
+import { IconClock, IconLogout, IconMapPin } from '@tabler/icons-react';
+import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+
+import {
+  TeamMatch,
+  clearTeamSession,
+  formatMatchTime,
+  getTeamSession,
+  getTeamView,
+} from '@services/kyykka_team';
+import { PLAYER_HOME } from '@services/routes';
+import PlayerLayout from './player_layout';
+
+function MatchCard({ match }: { match: TeamMatch }) {
+  const { t } = useTranslation();
+  const scheduled = match.start_time != null && match.court_name != null;
+  return (
+    <Card withBorder radius="md" padding="md">
+      <Group justify="space-between" align="flex-start" wrap="nowrap">
+        <Text fw={700} size="lg" style={{ flex: 1 }}>
+          {match.opponent_name != null
+            ? t('player_match_vs', { opponent: match.opponent_name })
+            : t('player_opponent_unknown')}
+        </Text>
+        <Badge variant="light" color={match.is_home ? 'blue' : 'gray'} style={{ flexShrink: 0 }}>
+          {match.is_home ? t('player_home_team') : t('player_away_team')}
+        </Badge>
+      </Group>
+      {scheduled ? (
+        <Stack gap={2} mt="xs">
+          <Group gap={6}>
+            <IconClock size={16} />
+            <Text>{formatMatchTime(match.start_time!)}</Text>
+          </Group>
+          <Group gap={6}>
+            <IconMapPin size={16} />
+            <Text>{match.court_name}</Text>
+          </Group>
+        </Stack>
+      ) : (
+        <Text mt="xs" c="dimmed">
+          {t('player_tba')}
+        </Text>
+      )}
+      <Text size="sm" c="dimmed" mt="xs">
+        {match.stage_item_name}
+      </Text>
+    </Card>
+  );
+}
+
+/** The team's own view: its matches with time and field or TBA (spec section 10). */
+export default function TeamPage() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const session = getTeamSession();
+  const { data, error, isLoading } = getTeamView();
+  const sessionEnded = session == null || error?.response?.status === 401;
+
+  useEffect(() => {
+    if (sessionEnded) clearTeamSession();
+  }, [sessionEnded]);
+
+  function logout() {
+    clearTeamSession();
+    navigate(PLAYER_HOME);
+  }
+
+  if (sessionEnded) {
+    return (
+      <PlayerLayout>
+        <Alert color="orange">{t('player_session_ended')}</Alert>
+        <Button size="lg" onClick={() => navigate(PLAYER_HOME)}>
+          {t('player_back_to_series')}
+        </Button>
+      </PlayerLayout>
+    );
+  }
+
+  const view = data?.data;
+  return (
+    <PlayerLayout>
+      <Group justify="space-between" align="flex-start" wrap="nowrap">
+        <Stack gap={0}>
+          <Title order={3}>{view?.team_name ?? session.team_name}</Title>
+          <Text c="dimmed">{view?.tournament_name ?? session.tournament_name}</Text>
+        </Stack>
+        <Button
+          variant="subtle"
+          color="gray"
+          leftSection={<IconLogout size={18} />}
+          onClick={logout}
+        >
+          {t('player_logout')}
+        </Button>
+      </Group>
+
+      <Title order={4}>{t('player_my_matches')}</Title>
+      {isLoading && <Loader mx="auto" />}
+      {error != null && error.response?.status !== 401 && (
+        <Alert color="red">{t('internal_server_error')}</Alert>
+      )}
+      {view != null && view.matches.length === 0 && (
+        <Text c="dimmed">{t('player_no_matches')}</Text>
+      )}
+      <Stack gap="sm">
+        {view?.matches.map((match) => (
+          <MatchCard key={match.match_id} match={match} />
+        ))}
+      </Stack>
+    </PlayerLayout>
+  );
+}

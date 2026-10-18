@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
 import { getTournamentIdFromRouter } from '@components/utils/util';
+import { ADMIN_HOME } from '@services/routes';
 
 export function BracketSpotlight() {
   const { t } = useTranslation();
@@ -27,7 +28,7 @@ export function BracketSpotlight() {
       id: 'home',
       title: t('home_title'),
       description: t('home_spotlight_description'),
-      onClick: () => navigate('/'),
+      onClick: () => navigate(ADMIN_HOME),
       leftSection: <IconHome size="1.2rem" />,
     },
     {

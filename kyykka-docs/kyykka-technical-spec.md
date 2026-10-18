@@ -18,6 +18,13 @@ Peruskäyttötapaukset:
 - **Pelaaja:** avaa `kyykka.app` → valitsee sarjan → syöttää PIN-koodin → näkee joukkueensa pelit ja kirjaa tulokset.
 - **Admin:** avaa `kyykka.app/admin` → kirjautuu järjestäjien yhteisillä tunnuksilla → luo, muokkaa ja seuraa turnauksia.
 
+**Pelaajan puoli toimii kokonaan puhelimella** (päätetty 2026-10-18). Pelaajat ovat ulkona kentän laidalla, ja heillä on käytössään vain puhelin, kun he kirjaavat tuloksia. Tästä seuraa:
+- Jokainen pelaajan toiminto (sarjan valinta, kirjautuminen, omat pelit, tulosten kirjaus, vahvistus ja kiista) suunnitellaan ja testataan ensin puhelimen kokoisella näytöllä. Tietokone on toissijainen.
+- Isot kosketusalueet ja isot numerot. Ei pientä tekstiä tärkeissä kohdissa. Hyvä kontrasti, koska näyttöä luetaan auringonvalossa.
+- Numeroiden syöttöön puhelimen numeronäppäimistö. Huom: monen puhelimen numeronäppäimistössä ei ole miinusmerkkiä, mutta erän pisteet voivat olla negatiivisia (kohta 3.1), joten negatiivisen luvun syöttö tehdään omalla painikkeella.
+- Toimii heikolla ja katkeilevalla mobiiliyhteydellä: lähetyksestä näkyy selvä tila (lähetetään, tallennettu, epäonnistui), epäonnistuneen voi lähettää uudelleen, eikä uudelleenlähetys luo kaksoistulosta (idempotenssi, kohta 5).
+- Admin-puoli saa olla tietokonekäyttöön tehty.
+
 Pelaajilla **ei ole käyttäjätilejä**. Pelaajista ei tallenneta käyttäjätietoja. Joukkueen PIN on joukkueen tunniste: koska PIN annetaan vain joukkueelle, sen kautta tehdyt muutokset ovat joukkueen tekemiä.
 
 ## 1. Roolit ja pääsy
@@ -220,6 +227,8 @@ Säännöt:
 - Toistettu lähetys ei luo duplikaattia (idempotency key).
 - Pudotuspelissä ottelu ei ole valmis ennen kuin voittaja on yksiselitteinen. Kun erät 1 ja 2 ovat tasan, käyttöliittymä näyttää automaattisesti pikauusinnan tai finaalissa kolmannen erän kentän. Vahvistusprosessi koskee myös näitä kenttiä.
 - Sarjataulukko ja pudotuspelipuu päivittyvät vasta, kun ottelu on `Final`.
+
+**[AVOIN]** Miten koti- ja vierasjoukkue määräytyvät? Bracketin round robin tekee lohkon ensimmäisestä joukkueesta aina ottelun ensimmäisen joukkueen, joten nykyisellään sama joukkue olisi kotijoukkue kaikissa otteluissaan ja kirjaisi kaikki tuloksensa itse. (Havaittu 2026-10-18.)
 
 **[AVOIN]** Aikaraja vahvistukselle (esim. automaattinen vahvistus tai muistutus, jos vierasjoukkue ei reagoi).
 
