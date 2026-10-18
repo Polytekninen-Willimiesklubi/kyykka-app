@@ -7,6 +7,7 @@ from starlette.requests import Request
 
 from bracket.config import Config
 from bracket.kyykka.rate_limit import get_client_ip
+from bracket.kyykka.team_access import generate_pin
 
 
 def make_request(peer: str, forwarded_for: str | None = None) -> Request:
@@ -54,3 +55,11 @@ def test_kyykka_tables_registered_by_bracket_schema() -> None:
         [sys.executable, "-c", code], capture_output=True, text=True, check=False
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_generate_pin_format_and_avoids_taken() -> None:
+    with patch("bracket.kyykka.team_access.secrets.randbelow", side_effect=[42, 42, 7]):
+        assert generate_pin({"000042"}) == "000007"
+    pin = generate_pin(set())
+    assert len(pin) == 6
+    assert pin.isdigit()

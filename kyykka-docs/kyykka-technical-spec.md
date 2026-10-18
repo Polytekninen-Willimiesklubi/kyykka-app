@@ -38,16 +38,24 @@ Pelaajilla **ei ole käyttäjätilejä**. Pelaajista ei tallenneta käyttäjäti
 3. Syöttää adminin erikseen lähettämän **PIN-koodin**. Joukkuetta ei valita erikseen, koska PIN kertoo joukkueen (päätetty 2026-10-17).
 4. Saa joukkuekohtaisen session, joka on rajattu siihen turnaukseen ja siihen joukkueeseen.
 
+Session voimassaolo (päätetty 2026-10-18): sessio on voimassa niin kauan kuin turnaus on olemassa, eikä sitä tarvitse uusia kesken turnauksen. Sessio lakkaa, kun turnaus poistetaan tai kun admin luo joukkueelle uuden PIN-koodin. Uusi PIN mitätöi joukkueen vanhat sessiot, joten vuotanut PIN saadaan suljettua.
+
+Pelaajille listataan vain turnaukset, joiden tila on "käynnissä" (päätetty 2026-10-18). Admin vaihtaa tilan.
+
 PIN-säännöt:
 - PIN on joukkue- ja turnauskohtainen ja **uniikki turnauksen sisällä**.
 - **6 numeroa**, generoidaan satunnaisesti (kryptografisesti turvallinen satunnaisluku). Ei johdeta joukkueen numerosta, nimestä tai järjestyksestä.
-- Tallennetaan hajautettuna (hash). Admin näkee sen vain luontihetkellä tai generoi uuden.
+- **Tallennetaan selkotekstinä, ja admin näkee jokaisen joukkueen PIN-koodin admin-sivuilla milloin tahansa** (päätetty 2026-10-18). Perustelu: jos joukkue unohtaa koodin, sen voi kysyä adminilta. Sovellus ei käsittele arkaluonteisia tietoja. Admin voi luoda joukkueelle uuden koodin, jolloin vanha lakkaa toimimasta ja joukkueen vanhat sessiot mitätöityvät.
 - Väärät yritykset rajoitetaan **IP-osoitteen mukaan** (rate limiting). Joukkuekohtaista lukitusta ei käytetä, koska PIN-kirjautuminen ei kohdistu tiettyyn joukkueeseen, eikä toisen joukkueen kiusaaminen lukituksella saa olla mahdollista.
 - Adminille "PIN-lista" -vienti (joukkue, kapteeni, puhelinnumero, PIN).
 - Audit-lokiin kirjataan joukkue, ei yksittäistä pelaajaa.
 
 ### 1.3 Julkinen käyttäjä
 Vain luku: turnauslista, aikataulu, sarjataulukot, pudotuspelipuu, julkaistut tulokset. Ei kiistoja, ei admin-tietoja, ei PIN-koodeja.
+
+Huom (2026-10-18): Bracket julkaisee julkisen turnauksen joukkuelistan, vaiheet, kentät ja pisteytyksen ilman kirjautumista. Kapteenien nimiä ja puhelinnumeroita (vaihe 17) **ei saa lisätä** näihin julkisiin vastauksiin, vaan ne pidetään `kyykka_team_profile`-taulussa ja näytetään vain adminille.
+
+Toteutus (vaihe 13): `backend/bracket/kyykka/team_access.py` ja `team_routes.py`. API: `GET /kyykka/public/tournaments`, `POST /kyykka/team/login`, `GET /kyykka/team/me`, `GET /tournaments/{id}/kyykka/team_pins`, `POST /tournaments/{id}/kyykka/team_pins/generate`, `POST /tournaments/{id}/kyykka/teams/{team_id}/pin` ja `PUT /tournaments/{id}/kyykka/status`.
 
 ---
 
@@ -139,9 +147,10 @@ kyykka_team_profile
 
 kyykka_team_access
   id PK, tournament_id, team_id,
-  pin_hash,                -- HMAC-SHA256(palvelimen salainen avain, tournament_id + PIN)
+  pin,                     -- 6 numeroa, selkotekstinä (päätetty 2026-10-18)
+  pin_version int,         -- kasvaa, kun PIN luodaan uudelleen; mitätöi vanhat sessiot
   created_at, rotated_at
-  UNIQUE (tournament_id, pin_hash), UNIQUE (team_id)
+  UNIQUE (tournament_id, pin), UNIQUE (team_id)
 
 kyykka_match
   match_id (FK -> bracket match)  PK
@@ -175,7 +184,7 @@ kyykka_standing_override
 ```
 
 Huomioita:
-- **PIN-hash (päätetty 2026-10-17):** koska joukkue haetaan pelkän PIN-koodin perusteella, PIN tallennetaan avainnetulla hashilla (HMAC). Se on deterministinen, joten haku on yksi indeksoitu kysely, ja uniikkius varmistetaan tietokannan rajoitteella. Salainen avain tulee ympäristömuuttujasta tai Key Vaultista eikä ole tietokannassa, joten vuotanut tietokanta ei yksin paljasta PIN-koodeja. Hitaasta salasanahashista (bcrypt) ei olisi hyötyä: 6 numeron avaruus on niin pieni, että sen voi käydä läpi joka tapauksessa, ja jokaisen hashin vertaaminen tekisi kirjautumisesta hitaan.
+- **PIN selkotekstinä (päätetty 2026-10-18, korvaa 2026-10-17 päätöksen HMAC-hashista):** joukkue haetaan suoraan parilla (turnaus, PIN), ja uniikkius varmistetaan tietokannan rajoitteella. Sessio sisältää `pin_version`-arvon, joten uuden PIN-koodin luonti mitätöi vanhat sessiot.
 - **Tulosmalli (päätetty 2026-10-17):** `kyykka_match` ja `kyykka_match_extra_round` ovat tuloksen ainoa totuus. Kun ottelu on `Final`, palvelin kirjoittaa johdetut arvot Bracketin score-kenttiin. Bracketin `get_winner()` ja sijoituslaskenta muutetaan kutsumaan Kyykkä-logiikkaa (pienempi summa voittaa, pikauusinta ja lisäerät huomioidaan). Muutokset kirjataan tiedostoon `upstream-changes.md`.
 - **Kenttä, järjestys ja aika (päätetty 2026-10-17):** käytetään Bracketin `matches`-taulun kenttiä `court_id` (tyhjä = "TBA"), `position_in_schedule` (= kentän ottelujärjestys) ja `start_time` (UTC). Niitä ei toisteta `kyykka_match`-taulussa.
 - **Turnauksen tila (päätetty 2026-10-17):** `draft / running / finished` on `kyykka_tournament_config.status`-kentässä. Bracketin `OPEN / ARCHIVED` jää ennalleen.
@@ -252,7 +261,10 @@ Seedausvaihtoehto valitaan turnausta luotaessa (`playoff_seeding_mode`). Ehdotet
 
 **Päätetty 2026-10-17:** `playoff_qualifiers` on yksi arvoista 2, 4, 8, 16 tai 32. Byejä ei tueta ensimmäisessä versiossa, koska Bracketin pudotuspelipuu tukee vain näitä kokoja.
 
+**Periaate (päätetty 2026-10-18, järjestäjien kommentti):** "Kiinteät kaaviot, esim. A1 vs B2. Saman lohkon joukkueet eri puolille kaaviota. Seedaus on sit helppo tehdä itse." Eli `cross_group`-tyyppinen kiinteä kaavio: lohkon voittaja kohtaa toisen lohkon kakkosen, ja saman lohkon joukkueet sijoitetaan pudotuspelipuun eri puoliskoille. Tarkat kaaviot (mikä paikka kohtaa minkä) kirjataan jokaiselle esiasetukselle erikseen ja hyväksytään esimerkkien kautta ennen toteutusta.
+
 **[AVOIN]** Seuraavat asiat on päätettävä ennen toteutusta:
+- Tarkat kiinteät kaaviot esiasetuksille (Pro: 2 lohkoa × 4 etenevää, Normal: 16 × 2, Business: 8 × 2). Kun lohkosta etenee yli kaksi joukkuetta (Pro), kaikkia saman lohkon joukkueita ei voi sijoittaa eri puoliskoille, joten säännön tarkka muoto on sovittava.
 - Tarkka sääntö `ranked_overall`-tilan yhteiselle järjestykselle eri kokoisissa lohkoissa (ks. kohta 6, sarjapisteet eivät sovi suoraan vertailuun).
 - Miten etenevien määrä jaetaan lohkoille, jos lohkot ovat eri kokoisia (sama määrä jokaisesta lohkosta vai suhteessa kokoon)?
 - Tulevatko samasta lohkosta tulleiden välttämissäännöt voimaan vain ensimmäisellä kierroksella?
@@ -324,7 +336,7 @@ Julkiset:
 - Turnauksen kotisivu, aikataulu (kenttä + aloitusaika tai "TBA"), sarjataulukot, pudotuspelipuu, julkaistut tulokset
 
 Joukkue:
-- Turnauksen valinta → joukkue + PIN
+- Sarjan valinta → PIN
 - Joukkueen näkymä: nykyinen ja tulevat ottelut (kenttä ja aika), otteluhistoria, tuloksen syöttö (neljä lukua + tarvittaessa pikauusinta/lisäerä), vahvistus, kiistan avaus, sarjataulukko ja puu
 - Mobiili ensin: iso kosketusalue, vähän vaiheita, toimii hitaalla yhteydellä, uudelleenyritys tulosten lähetykseen
 

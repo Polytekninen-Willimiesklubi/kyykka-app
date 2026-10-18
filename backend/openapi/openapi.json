@@ -285,6 +285,42 @@
         "title": "DataResponse[KyykkaTournamentEstimate]",
         "type": "object"
       },
+      "DataResponse_TeamLogin_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TeamLogin"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[TeamLogin]",
+        "type": "object"
+      },
+      "DataResponse_TeamPin_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TeamPin"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[TeamPin]",
+        "type": "object"
+      },
+      "DataResponse_TeamView_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TeamView"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[TeamView]",
+        "type": "object"
+      },
       "DataResponse_list_KyykkaPreset__": {
         "properties": {
           "data": {
@@ -299,6 +335,38 @@
           "data"
         ],
         "title": "DataResponse[list[KyykkaPreset]]",
+        "type": "object"
+      },
+      "DataResponse_list_PublicTournament__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/PublicTournament"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[list[PublicTournament]]",
+        "type": "object"
+      },
+      "DataResponse_list_TeamPin__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/TeamPin"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[list[TeamPin]]",
         "type": "object"
       },
       "DemoUserToRegister": {
@@ -667,6 +735,24 @@
           "playoff_round_break_min"
         ],
         "title": "KyykkaTournamentSettings",
+        "type": "object"
+      },
+      "KyykkaTournamentStatusBody": {
+        "properties": {
+          "status": {
+            "enum": [
+              "draft",
+              "running",
+              "finished"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "KyykkaTournamentStatusBody",
         "type": "object"
       },
       "Match": {
@@ -1602,6 +1688,24 @@
           "data"
         ],
         "title": "PlayersResponse",
+        "type": "object"
+      },
+      "PublicTournament": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "PublicTournament",
         "type": "object"
       },
       "Ranking": {
@@ -2786,6 +2890,128 @@
         "title": "TeamBody",
         "type": "object"
       },
+      "TeamLogin": {
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "team_id": {
+            "title": "Team Id",
+            "type": "integer"
+          },
+          "team_name": {
+            "title": "Team Name",
+            "type": "string"
+          },
+          "tournament_id": {
+            "title": "Tournament Id",
+            "type": "integer"
+          },
+          "tournament_name": {
+            "title": "Tournament Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token",
+          "tournament_id",
+          "tournament_name",
+          "team_id",
+          "team_name"
+        ],
+        "title": "TeamLogin",
+        "type": "object"
+      },
+      "TeamLoginBody": {
+        "properties": {
+          "pin": {
+            "pattern": "^\\d{6}$",
+            "title": "Pin",
+            "type": "string"
+          },
+          "tournament_id": {
+            "title": "Tournament Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tournament_id",
+          "pin"
+        ],
+        "title": "TeamLoginBody",
+        "type": "object"
+      },
+      "TeamMatch": {
+        "properties": {
+          "court_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court Name"
+          },
+          "is_home": {
+            "title": "Is Home",
+            "type": "boolean"
+          },
+          "match_id": {
+            "title": "Match Id",
+            "type": "integer"
+          },
+          "opponent_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opponent Name"
+          },
+          "round_name": {
+            "title": "Round Name",
+            "type": "string"
+          },
+          "stage_item_name": {
+            "title": "Stage Item Name",
+            "type": "string"
+          },
+          "stage_name": {
+            "title": "Stage Name",
+            "type": "string"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time"
+          }
+        },
+        "required": [
+          "match_id",
+          "stage_name",
+          "stage_item_name",
+          "round_name",
+          "is_home",
+          "opponent_name",
+          "court_name",
+          "start_time"
+        ],
+        "title": "TeamMatch",
+        "type": "object"
+      },
       "TeamMultiBody": {
         "properties": {
           "active": {
@@ -2803,6 +3029,72 @@
           "active"
         ],
         "title": "TeamMultiBody",
+        "type": "object"
+      },
+      "TeamPin": {
+        "properties": {
+          "pin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pin"
+          },
+          "team_id": {
+            "title": "Team Id",
+            "type": "integer"
+          },
+          "team_name": {
+            "title": "Team Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "team_id",
+          "team_name",
+          "pin"
+        ],
+        "title": "TeamPin",
+        "type": "object"
+      },
+      "TeamView": {
+        "properties": {
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/TeamMatch"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "team_id": {
+            "title": "Team Id",
+            "type": "integer"
+          },
+          "team_name": {
+            "title": "Team Name",
+            "type": "string"
+          },
+          "tournament_id": {
+            "title": "Tournament Id",
+            "type": "integer"
+          },
+          "tournament_name": {
+            "title": "Tournament Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tournament_id",
+          "tournament_name",
+          "team_id",
+          "team_name",
+          "matches"
+        ],
+        "title": "TeamView",
         "type": "object"
       },
       "TeamsWithPlayersResponse": {
@@ -3292,7 +3584,7 @@
     }
   },
   "info": {
-    "description": "\n### Description\nThis API allows you to do everything the frontend of [Bracket](https://github.com/evroon/bracket)\nallows you to do (the frontend uses this API as well).\n\nFore more information, see the [documentation](https://docs.bracketapp.nl).\n\n### Table of Contents\n*(links only work for [ReDoc](https://api.bracketapp.nl/redoc), not for Swagger UI)*\n\n- [Auth](#tag/Auth)\n\n- [Clubs](#tag/Clubs)\n\n- [Courts](#tag/Courts)\n\n- [Internals](#tag/Internals)\n\n- [Matches](#tag/Matches)\n\n- [Players](#tag/Players)\n\n- [Rankings](#tag/Rankings)\n\n- [Rounds](#tag/Rounds)\n\n- [Stage Items](#tag/Stage-Items)\n\n- [Stage Item Inputs](#tag/Stage-Item-Inputs)\n\n- [Stages](#tag/Stages)\n\n- [Teams](#tag/Teams)\n\n- [Tournaments](#tag/Tournaments)\n\n- [Users](#tag/Users)\n\n- [Kyykk\u00e4](#tag/Kyykk\u00e4)\n\n### Links\nGitHub: <https://github.com/evroon/bracket>\n\nDocs: <https://docs.bracketapp.nl>\n\nDemo: <https://www.bracketapp.nl/demo>\n\nAPI docs (Redoc): <https://api.bracketapp.nl/redoc>\n\nAPI docs (Swagger UI): <https://api.bracketapp.nl/docs>\n",
+    "description": "\n### Description\nThis API allows you to do everything the frontend of [Bracket](https://github.com/evroon/bracket)\nallows you to do (the frontend uses this API as well).\n\nFore more information, see the [documentation](https://docs.bracketapp.nl).\n\n### Table of Contents\n*(links only work for [ReDoc](https://api.bracketapp.nl/redoc), not for Swagger UI)*\n\n- [Auth](#tag/Auth)\n\n- [Clubs](#tag/Clubs)\n\n- [Courts](#tag/Courts)\n\n- [Internals](#tag/Internals)\n\n- [Matches](#tag/Matches)\n\n- [Players](#tag/Players)\n\n- [Rankings](#tag/Rankings)\n\n- [Rounds](#tag/Rounds)\n\n- [Stage Items](#tag/Stage-Items)\n\n- [Stage Item Inputs](#tag/Stage-Item-Inputs)\n\n- [Stages](#tag/Stages)\n\n- [Teams](#tag/Teams)\n\n- [Tournaments](#tag/Tournaments)\n\n- [Users](#tag/Users)\n\n- [Kyykk\u00e4](#tag/Kyykk\u00e4)\n\n- [Kyykk\u00e4 teams](#tag/Kyykk\u00e4-teams)\n\n### Links\nGitHub: <https://github.com/evroon/bracket>\n\nDocs: <https://docs.bracketapp.nl>\n\nDemo: <https://www.bracketapp.nl/demo>\n\nAPI docs (Redoc): <https://api.bracketapp.nl/redoc>\n\nAPI docs (Swagger UI): <https://api.bracketapp.nl/docs>\n",
     "license": {
       "name": "AGPL-3.0",
       "url": "https://www.gnu.org/licenses/agpl-3.0.en.html"
@@ -3498,6 +3790,95 @@
         "summary": "Get Presets",
         "tags": [
           "Kyykk\u00e4"
+        ]
+      }
+    },
+    "/kyykka/public/tournaments": {
+      "get": {
+        "description": "Series a player can pick on the front page: only running tournaments (spec 1.2).",
+        "operationId": "get_running_tournaments_kyykka_public_tournaments_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_list_PublicTournament__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Running Tournaments",
+        "tags": [
+          "Kyykk\u00e4 teams"
+        ]
+      }
+    },
+    "/kyykka/team/login": {
+      "post": {
+        "operationId": "team_login_kyykka_team_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamLoginBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_TeamLogin_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Team Login",
+        "tags": [
+          "Kyykk\u00e4 teams"
+        ]
+      }
+    },
+    "/kyykka/team/me": {
+      "get": {
+        "operationId": "get_team_view_kyykka_team_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_TeamView_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Team View",
+        "tags": [
+          "Kyykk\u00e4 teams"
         ]
       }
     },
@@ -4299,6 +4680,214 @@
         "summary": "Get Tournament Config",
         "tags": [
           "Kyykk\u00e4"
+        ]
+      }
+    },
+    "/tournaments/{tournament_id}/kyykka/status": {
+      "put": {
+        "description": "Draft, running or finished. Players only see running tournaments (spec section 1.2).",
+        "operationId": "update_tournament_status_tournaments__tournament_id__kyykka_status_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KyykkaTournamentStatusBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Update Tournament Status",
+        "tags": [
+          "Kyykk\u00e4"
+        ]
+      }
+    },
+    "/tournaments/{tournament_id}/kyykka/team_pins": {
+      "get": {
+        "operationId": "get_pins_tournaments__tournament_id__kyykka_team_pins_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_list_TeamPin__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Pins",
+        "tags": [
+          "Kyykk\u00e4 teams"
+        ]
+      }
+    },
+    "/tournaments/{tournament_id}/kyykka/team_pins/generate": {
+      "post": {
+        "operationId": "generate_pins_tournaments__tournament_id__kyykka_team_pins_generate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_list_TeamPin__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Generate Pins",
+        "tags": [
+          "Kyykk\u00e4 teams"
+        ]
+      }
+    },
+    "/tournaments/{tournament_id}/kyykka/teams/{team_id}/pin": {
+      "post": {
+        "operationId": "regenerate_team_pin_tournaments__tournament_id__kyykka_teams__team_id__pin_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "team_id",
+            "required": true,
+            "schema": {
+              "title": "Team Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_TeamPin_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Regenerate Team Pin",
+        "tags": [
+          "Kyykk\u00e4 teams"
         ]
       }
     },

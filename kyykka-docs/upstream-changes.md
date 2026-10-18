@@ -28,3 +28,6 @@ Pohja: evroon/bracket commit `d3885edc`. Tähän kirjataan merkittävät muutoks
 | 2026-10-17 | `frontend/src/pages/tournaments/[id]/settings.tsx` | Yksi kerho. | Kerhon valinta piilotettu. Lomake lähettää kerhon edelleen ennallaan. |
 | 2026-10-17 | `frontend/src/pages/index.tsx` | Turnaus luodaan Kyykkä-asetuksilla (rakenne, esiasetukset ja arvio). | Bracketin "Create tournament" -ikkuna korvattu Kyykkä-lomakkeella (`kyykka_tournament_modal.tsx`). |
 | 2026-10-17 | `frontend/src/services/adapter.tsx` | Kyykkä-palvelut käyttävät samaa hakufunktiota. | `fetcher` viety ulos (`export`). |
+| 2026-10-18 | `backend/bracket/routes/auth.py` (`check_jwt_and_get_user`) | Joukkueen sessio allekirjoitetaan samalla avaimella kuin admin-token. | Token, jossa `kind == "team"`, hylätään kaikilla admin-reiteillä. |
+| 2026-10-18 | `backend/bracket/utils/errors.py` | Bracketin testi vaatii, että jokainen uniikkirajoite on hakutaulussa. | Lisätty `kyykka_team_access_team_id_key` ja `uq_kyykka_team_access_tournament_pin`. Samanaikainen PIN-koodien luonti antaa selkeän virheen eikä palvelinvirhettä. |
+| 2026-10-18 | `backend/bracket/app.py`, `backend/openapi/openapi.json` | Joukkueiden PIN-pääsy (vaihe 13). | Reititin `bracket.kyykka.team_routes` rekisteröity. Skeema generoitu uudelleen. |
