@@ -21,6 +21,7 @@ import { ClientOnly } from '@components/utils/react';
 import { HCaptchaInput } from '@components/utils/util';
 import { registerUser } from '@services/user';
 import classes from './create_account.module.css';
+import { ADMIN_HOME, ADMIN_LOGIN } from '@services/routes';
 
 export default function CreateAccountPage() {
   const navigate = useNavigate();
@@ -32,7 +33,7 @@ export default function CreateAccountPage() {
 
     if (response != null && response.data != null && response.data.data != null) {
       localStorage.setItem('login', JSON.stringify(response.data.data));
-      await navigate('/');
+      await navigate(ADMIN_HOME);
     }
   }
 
@@ -96,7 +97,7 @@ export default function CreateAccountPage() {
             <Anchor c="dimmed" size="sm" className={classes.control}>
               <Center inline>
                 <IconArrowLeft size={12} stroke={1.5} />
-                <Box ml={5} onClick={() => navigate('/login')}>
+                <Box ml={5} onClick={() => navigate(ADMIN_LOGIN)}>
                   {' '}
                   {t('back_to_login_nav')}
                 </Box>

@@ -10,12 +10,16 @@ import { NuqsAdapter } from 'nuqs/adapters/react-router/v7';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { I18nextProvider } from 'react-i18next';
-import { BrowserRouter, Route, Routes } from 'react-router';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import dayjs from 'dayjs';
 import 'dayjs/locale/fi';
 
 import i18n from '../i18n';
 import { BracketSpotlight } from './components/modals/spotlight';
 import HomePage from './pages';
+import PlayerHomePage from './pages/kyykka/player_home';
+import SeriesLoginPage from './pages/kyykka/series_login';
+import TeamPage from './pages/kyykka/team';
 import NotFoundPage from './pages/404';
 import ClubsPage from './pages/clubs';
 import CreateAccountPage from './pages/create_account';
@@ -36,6 +40,9 @@ import StagesPage from './pages/tournaments/[id]/stages';
 import SwissTournamentPage from './pages/tournaments/[id]/stages/swiss/[stage_item_id]';
 import TeamsPage from './pages/tournaments/[id]/teams';
 import UserPage from './pages/user';
+
+// Dates in Finnish by default, like the rest of the UI.
+dayjs.locale(i18n.language === 'en' ? 'en' : 'fi');
 
 const theme = createTheme({
   colors: {
@@ -79,8 +86,12 @@ createRoot(document.getElementById('root')!).render(
               <BracketSpotlight />
               <Notifications />
               <Routes>
-                <Route index element={<HomePage />} />
-                <Route path="/login" element={<LoginPage />} />
+                <Route index element={<PlayerHomePage />} />
+                <Route path="/sarja/:tournament_id" element={<SeriesLoginPage />} />
+                <Route path="/joukkue" element={<TeamPage />} />
+                <Route path="/admin" element={<HomePage />} />
+                <Route path="/admin/login" element={<LoginPage />} />
+                <Route path="/login" element={<Navigate to="/admin/login" replace />} />
                 <Route path="/clubs" element={<ClubsPage />} />
                 <Route path="/demo" element={<CreateDemoAccountPage />} />
                 <Route path="/user" element={<UserPage />} />

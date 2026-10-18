@@ -221,6 +221,8 @@ Säännöt:
 - Pudotuspelissä ottelu ei ole valmis ennen kuin voittaja on yksiselitteinen. Kun erät 1 ja 2 ovat tasan, käyttöliittymä näyttää automaattisesti pikauusinnan tai finaalissa kolmannen erän kentän. Vahvistusprosessi koskee myös näitä kenttiä.
 - Sarjataulukko ja pudotuspelipuu päivittyvät vasta, kun ottelu on `Final`.
 
+**[AVOIN]** Miten koti- ja vierasjoukkue määräytyvät? Bracketin round robin tekee lohkon ensimmäisestä joukkueesta aina ottelun ensimmäisen joukkueen, joten nykyisellään sama joukkue olisi kotijoukkue kaikissa otteluissaan ja kirjaisi kaikki tuloksensa itse. (Havaittu 2026-10-18.)
+
 **[AVOIN]** Aikaraja vahvistukselle (esim. automaattinen vahvistus tai muistutus, jos vierasjoukkue ei reagoi).
 
 ---

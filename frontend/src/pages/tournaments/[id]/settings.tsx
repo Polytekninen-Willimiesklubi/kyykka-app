@@ -46,6 +46,8 @@ import {
 } from '@services/tournament';
 import dayjs from 'dayjs';
 import i18n from '../../../../i18n';
+import { ADMIN_HOME } from '@services/routes';
+import TournamentStatusCard from '@components/kyykka/tournament_status';
 
 export function TournamentLogo({ tournament }: { tournament: Tournament | null }) {
   if (tournament == null || tournament.logo_path == null) return null;
@@ -310,7 +312,7 @@ function GeneralTournamentForm({
           onClick={async () => {
             await deleteTournament(tournament.id)
               .then(async () => {
-                await navigate('/');
+                await navigate(ADMIN_HOME);
               })
               .catch((response: any) => handleRequestError(response));
           }}
@@ -363,7 +365,10 @@ export default function SettingsPage() {
 
   return (
     <TournamentLayout tournament_id={tournamentData.id}>
-      <Container>{content}</Container>
+      <Container>
+        <TournamentStatusCard tournamentId={tournamentData.id} />
+        {content}
+      </Container>
     </TournamentLayout>
   );
 }

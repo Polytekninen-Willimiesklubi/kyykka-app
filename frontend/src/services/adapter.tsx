@@ -24,6 +24,7 @@ import {
 import dayjs from 'dayjs';
 import { getLogin, performLogout, tokenPresent } from './local_storage';
 import i18n from '../../i18n';
+import { ADMIN_LOGIN } from './routes';
 
 export function handleRequestError(response: AxiosError) {
   if (response.code === 'ERR_NETWORK') {
@@ -267,7 +268,7 @@ export async function removeTeamLogo(tournament_id: number, team_id: number) {
 export function checkForAuthError(response: any) {
   if (typeof window !== 'undefined' && !tokenPresent()) {
     const navigate = useNavigate();
-    navigate('/login');
+    navigate(ADMIN_LOGIN);
   }
 
   // We send a simple GET `/clubs` request to test whether we really should log out. // Next

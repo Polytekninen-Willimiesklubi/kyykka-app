@@ -10,6 +10,7 @@ import { FullTeamWithPlayers, StageItemWithRounds } from '@openapi';
 import TournamentLayout from '@pages/tournaments/_tournament_layout';
 import { getStages, getTeamsPaginated } from '@services/adapter';
 import { getStageItemList, getStageItemTeamIdsLookup } from '@services/lookups';
+import TeamPinsCard from '@components/kyykka/team_pins';
 
 function StageItemSelect({
   groupStageItems,
@@ -84,6 +85,7 @@ export default function TeamsPage() {
           </Grid>
         </Grid.Col>
       </Grid>
+      <TeamPinsCard tournamentId={tournamentData.id} />
       <TeamsTable
         swrTeamsResponse={swrTeamsResponse}
         tournamentData={tournamentData}
