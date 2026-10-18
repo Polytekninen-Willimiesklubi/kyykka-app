@@ -1,45 +1,41 @@
 # Please see the documentation for all configuration options:
 # https://docs.github.com/github/administering-a-repository/configuration-options-for-dependency-updates
+#
+# kyykka.app: version updates once a month, one grouped pull request per ecosystem.
+# Security updates are separate (repository Settings → Code security) and arrive right away.
+# The /docs folder is Bracket's documentation site, which kyykka.app does not use.
 
 version: 2
 updates:
   - package-ecosystem: "uv"
     directory: "/backend"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     cooldown:
       default-days: 30
-    reviewers:
-      - "evroon"
-    ignore:
-      - dependency-name: "*"    
-        update-types: ["version-update:semver-patch"]
+    groups:
+      backend:
+        patterns: ["*"]
 
   - package-ecosystem: "npm"
-    directories:
-      - "/frontend"
-      - "/docs"
+    directory: "/frontend"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     cooldown:
       default-days: 30
-    reviewers:
-      - "evroon"
-    ignore:
-      - dependency-name: "*"
-        update-types: ["version-update:semver-patch"]
+    groups:
+      frontend:
+        patterns: ["*"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     cooldown:
       default-days: 30
-    reviewers:
-      - "evroon"
-    ignore:
-        - dependency-name: "*"
-          update-types: ["version-update:semver-patch"]
+    groups:
+      github-actions:
+        patterns: ["*"]
 
   - package-ecosystem: "docker"
     directories:
@@ -47,23 +43,19 @@ updates:
       - "/backend"
       - "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     cooldown:
       default-days: 30
-    reviewers:
-      - "evroon"
-    ignore:
-        - dependency-name: "*"
-          update-types: ["version-update:semver-patch"]
+    groups:
+      docker:
+        patterns: ["*"]
 
   - package-ecosystem: "docker-compose"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     cooldown:
       default-days: 30
-    reviewers:
-      - "evroon"
-    ignore:
-        - dependency-name: "*"
-          update-types: ["version-update:semver-patch"]
+    groups:
+      docker-compose:
+        patterns: ["*"]
