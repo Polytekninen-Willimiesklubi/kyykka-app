@@ -17,7 +17,7 @@ Jos lähteet ovat ristiriidassa, kysy minulta. Älä ratkaise ristiriitaa itse.
 ## Tärkeimmät säännöt
 
 - **Pelaajan helppokäyttöisyys ensin** (määrittelyn kohta 0). Pelaaja: `kyykka.app` → sarja → PIN → omat pelit ja tulosten kirjaus. Pelaajilla ei ole käyttäjätilejä. Admin: `kyykka.app/admin` ja järjestäjien yhteinen tunnus. Kun vaihtoehdoista pitää valita, valitse pelaajalle yksinkertaisin, kunhan tietoturva ja säännöt eivät kärsi.
-- **Pelaajan puoli toimii kokonaan puhelimella, ulkona** (määrittelyn kohta 0). Suunnittele ja testaa pelaajan näkymät ensin puhelimen kokoisella näytöllä (esim. 390×844), isot kosketusalueet ja numerot, numeronäppäimistö (huom. negatiiviset pisteet, miinusmerkki puuttuu monesta numeronäppäimistöstä), heikon yhteyden kesto ja uudelleenlähetys ilman kaksoistuloksia. Admin-puoli saa olla tietokonekäyttöön.
+- **Pelaajan puoli toimii kokonaan puhelimella, ulkona** (määrittelyn kohta 0). Suunnittele ja testaa pelaajan näkymät ensin puhelimen kokoisella näytöllä (esim. 390×844), isot kosketusalueet ja numerot, näppäimistö, jossa on numerot ja miinusmerkki (negatiiviset pisteet; ei erillistä miinuspainiketta, päätetty 2026-10-18, tarkistetaan oikeilla puhelimilla), heikon yhteyden kesto ja uudelleenlähetys ilman kaksoistuloksia. Admin-puoli saa olla tietokonekäyttöön.
 - **Älä arvaa avoimia kohtia.** Määrittelyssä `[AVOIN]`-merkityt asiat ovat päättämättä. Kun työ koskee sellaista, pysähdy ja kysy. Älä keksi kyykän sääntöjä.
 - **Älä rakenna toista turnausmoottoria.** Käytä Bracketin Tournament-, Team-, Stage-, Group- ja Match-käsitteitä. Kyykkä-lisäykset tehdään omiin tauluihin ja moduuleihin, jotka viittaavat Bracketin tauluihin.
 - **Tämä on hard fork.** Pohjana on yksi kiinnitetty Bracketin versio, eikä upstream-päivityksiä oteta jatkossa. Bracketin koodia saa muokata, kun se on perusteltua. Kirjaa merkittävät muutokset upstream-koodiin tiedostoon `kyykka-docs/upstream-changes.md` (tiedosto, syy, muutos), jotta tiedetään mikä on alkuperäistä ja mikä omaa.
@@ -79,7 +79,7 @@ Täytetään upstream-analyysin jälkeen. Kirjaa tähän, kun ne on varmistettu 
 - Koneen uudelleenkäynnistyksen jälkeen: käynnistä Docker Desktop, sitten `docker start bracket-ci-pg kyykka-dev-pg kyykka-dev-app`.
 - Testitietokanta: `docker run -d --name bracket-ci-pg -e POSTGRES_USER=bracket_ci -e POSTGRES_PASSWORD=bracket_ci -e POSTGRES_DB=bracket_ci -p 5532:5432 postgres:18`
 - Backend-yksikkötestit (ei vaadi tietokantaa): `cd backend && ENVIRONMENT=CI uv run pytest tests/unit_tests`
-- Backend-kaikki testit (varmistettu, 176 läpi 2026-10-18): `cd backend && ENVIRONMENT=CI uv run pytest .`. Vaatii testitietokannan yllä.
+- Backend-kaikki testit (varmistettu, 202 läpi 2026-10-18): `cd backend && ENVIRONMENT=CI uv run pytest .`. Vaatii testitietokannan yllä.
 - Järjestysriippuvuudet: PostgreSQL ei takaa rivien järjestystä ilman `ORDER BY`:ta (myös `array_agg`:n sisällä). Tällainen virhe on kahdesti näkynyt vain CI:ssä. Kun muutat kyselyjä tai testejä, aja sarja myös pakotetulla kyselysuunnitelmalla: `docker exec bracket-ci-pg psql -U bracket_ci -d postgres -c "ALTER DATABASE bracket_ci SET enable_nestloop = off" -c "ALTER DATABASE bracket_ci SET enable_mergejoin = off"`, aja testit ja palauta lopuksi: `... -c "ALTER DATABASE bracket_ci RESET ALL"`.
 - Backend-lint: `cd backend && uv run ruff format --check . && uv run ruff check . && uv run mypy . && uv run pylint bracket tests cli.py`
 - Frontend (tsc + oxfmt, ei yksikkötestejä): `cd frontend && pnpm i && pnpm test`

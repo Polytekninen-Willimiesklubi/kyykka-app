@@ -21,7 +21,7 @@ Peruskäyttötapaukset:
 **Pelaajan puoli toimii kokonaan puhelimella** (päätetty 2026-10-18). Pelaajat ovat ulkona kentän laidalla, ja heillä on käytössään vain puhelin, kun he kirjaavat tuloksia. Tästä seuraa:
 - Jokainen pelaajan toiminto (sarjan valinta, kirjautuminen, omat pelit, tulosten kirjaus, vahvistus ja kiista) suunnitellaan ja testataan ensin puhelimen kokoisella näytöllä. Tietokone on toissijainen.
 - Isot kosketusalueet ja isot numerot. Ei pientä tekstiä tärkeissä kohdissa. Hyvä kontrasti, koska näyttöä luetaan auringonvalossa.
-- Numeroiden syöttöön puhelimen numeronäppäimistö. Huom: monen puhelimen numeronäppäimistössä ei ole miinusmerkkiä, mutta erän pisteet voivat olla negatiivisia (kohta 3.1), joten negatiivisen luvun syöttö tehdään omalla painikkeella.
+- Numeroiden syöttöön näppäimistö, jossa on numerot ja miinusmerkki, koska erän pisteet voivat olla negatiivisia (kohta 3.1). Erillistä miinuspainiketta ei tehdä (päätetty 2026-10-18). Tarkistettava oikeilla puhelimilla (Android ja iPhone), että miinusmerkki on saatavilla. Jos ei ole, asiaan palataan.
 - Toimii heikolla ja katkeilevalla mobiiliyhteydellä: lähetyksestä näkyy selvä tila (lähetetään, tallennettu, epäonnistui), epäonnistuneen voi lähettää uudelleen, eikä uudelleenlähetys luo kaksoistulosta (idempotenssi, kohta 5).
 - Admin-puoli saa olla tietokonekäyttöön tehty.
 
@@ -116,7 +116,7 @@ Per ottelu tallennetaan neljä lukua: `home_r1`, `home_r2`, `away_r1`, `away_r2`
 - Varoitus (ei esto), jos yhden erän arvo on yli 80 (erän lähtöpisteet) tai epätavallisen pieni. Varmistuskysely käyttäjälle ennen lähetystä.
 - Kaikki neljä lukua vaaditaan.
 
-**[AVOIN]** Tarkka alaraja negatiivisille arvoille (onko teoreettinen minimi?).
+**Päätetty 2026-10-18:** erän pisteeksi hyväksytään kokonaisluku välillä −999…999. Raja ei ole kyykän sääntö, vaan suojaa ilmeisiltä näppäilyvirheiltä. (Todellinen alaraja on edelleen auki, mutta sitä ei tarvita toteutukseen.)
 
 ### 3.4 Lohkopelin tulos
 - Voitto: 2 sarjapistettä, tasapeli: 1 kummallekin, tappio: 0.
@@ -193,6 +193,7 @@ kyykka_standing_override
 Huomioita:
 - **PIN selkotekstinä (päätetty 2026-10-18, korvaa 2026-10-17 päätöksen HMAC-hashista):** joukkue haetaan suoraan parilla (turnaus, PIN), ja uniikkius varmistetaan tietokannan rajoitteella. Sessio sisältää `pin_version`-arvon, joten uuden PIN-koodin luonti mitätöi vanhat sessiot.
 - **Tulosmalli (päätetty 2026-10-17):** `kyykka_match` ja `kyykka_match_extra_round` ovat tuloksen ainoa totuus. Kun ottelu on `Final`, palvelin kirjoittaa johdetut arvot Bracketin score-kenttiin. Bracketin `get_winner()` ja sijoituslaskenta muutetaan kutsumaan Kyykkä-logiikkaa (pienempi summa voittaa, pikauusinta ja lisäerät huomioidaan). Muutokset kirjataan tiedostoon `upstream-changes.md`.
+- **Toteutus (vaihe 14, 2026-10-18):** Bracketin voittajalogiikkaa ei muutettu. Kun tulos on `Final`, Bracketin score-kenttiin kirjoitetaan lopputulos muodossa 1–0 (koti voitti), 0–1 (vieras voitti) tai 1–1 (tasapeli), ja 0–0 tarkoittaa pelaamatonta. Bracketin sarjataulukkolaskentaan lisättiin vain pelaamattomien (0–0) ohitus. Oikeat erätulokset ovat Kyykkä-tauluissa. Huom: Bracketin omilla sivuilla (myös julkisella sivulla) näkyy tämä 1–0-muoto, kunnes julkiset sivut näyttävät Kyykkä-tulokset.
 - **Kenttä, järjestys ja aika (päätetty 2026-10-17):** käytetään Bracketin `matches`-taulun kenttiä `court_id` (tyhjä = "TBA"), `position_in_schedule` (= kentän ottelujärjestys) ja `start_time` (UTC). Niitä ei toisteta `kyykka_match`-taulussa.
 - **Turnauksen tila (päätetty 2026-10-17):** `draft / running / finished` on `kyykka_tournament_config.status`-kentässä. Bracketin `OPEN / ARCHIVED` jää ennalleen.
 - `kyykka_audit_log`: ei UPDATE- eikä DELETE-oikeutta sovelluskäyttäjälle (käytä tietokannan oikeuksia tai triggeriä).
@@ -221,6 +222,16 @@ Oikeudet:
 | Vahvistaa tai kiistää | Vierasjoukkue |
 | Tarkistaa, muokkaa, ratkaisee | Admin |
 | Muuttaa lopullista tulosta | Vain admin (korotettu oikeus, kirjataan lokiin) |
+
+Lukittuminen (päätetty 2026-10-18):
+- Kotijoukkue voi korjata tulosta niin kauan kuin vierasjoukkue ei ole vielä vastannut.
+- Tulos lukittuu joukkueilta heti, kun vierasjoukkue vahvistaa sen (tila `Final`) tai kiistää sen (admin ratkaisee).
+- Jokainen korjaus vaatii uuden vahvistuksen. Vahvistus sisältää version, jonka vierasjoukkue näki, joten vierasjoukkue vahvistaa aina juuri ne luvut, jotka se näki.
+- Lopullista tulosta voi muuttaa vain admin, ja muutos kirjataan lokiin.
+- Vaiheessa 14 kiista lukitsee ottelun, kiistäjän on pakko kirjoittaa syy (päätetty 2026-10-18), ja admin asettaa lopullisen tuloksen. Kiistakeskus (ehdotettu korjaus, historia, ratkaisunäkymä) tulee vaiheessa 15.
+- "Needs Tiebreak" ei ole oma tila: pudotuspelin tasatilanteen lisäkentät täytetään samassa lomakkeessa, ja palvelin hylkää tuloksen, josta voittaja ei selviä yksiselitteisesti.
+- Bracketin oma tulossyöttö on estetty Kyykkä-turnauksissa. Admin kirjaa ja muuttaa tulokset Kyykkä-tuloslomakkeella (päätetty 2026-10-18).
+- Audit-loki tehdään vaiheessa 14, koska jokainen tulostoiminto kirjataan siihen (päätetty 2026-10-18).
 
 Säännöt:
 - Kiista lukitsee ottelun joukkueilta.

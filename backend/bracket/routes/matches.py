@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from starlette import status
 
 from bracket.config import config
+from bracket.kyykka.bracket_guards import ensure_scores_unchanged_in_kyykka_tournament
 from bracket.logic.planning.conflicts import handle_conflicts
 from bracket.logic.planning.matches import (
     get_scheduled_matches,
@@ -164,6 +165,7 @@ async def update_match_by_id(
 ) -> SuccessResponse:
     await check_foreign_keys_belong_to_tournament(match_body, tournament_id)
     tournament = await sql_get_tournament(tournament_id)
+    await ensure_scores_unchanged_in_kyykka_tournament(tournament_id, match, match_body)
 
     await sql_update_match(match_id, match_body, tournament)
 

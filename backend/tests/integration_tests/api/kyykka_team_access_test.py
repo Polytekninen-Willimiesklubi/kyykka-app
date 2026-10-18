@@ -1,8 +1,3 @@
-from secrets import randbelow
-from typing import Any
-from unittest.mock import patch
-
-import aiohttp
 import pytest
 
 from bracket.database import database
@@ -10,68 +5,17 @@ from bracket.kyykka.rate_limit import TEAM_LOGIN_LIMIT
 from bracket.sql.stage_item_inputs import sql_set_team_id_for_stage_item_input
 from bracket.sql.stages import get_full_tournament_details
 from bracket.utils.http import HTTPMethod
-from bracket.utils.id_types import TeamId, TournamentId
-from bracket.utils.types import JsonDict
-from tests.integration_tests.api.kyykka_shared import created_tournament
-from tests.integration_tests.api.shared import get_root_uvicorn_url, send_auth_request
+from tests.integration_tests.api.kyykka_shared import (
+    SMALL,
+    add_teams,
+    created_tournament,
+    generate_pins,
+    request,
+    set_status,
+    team_login,
+)
+from tests.integration_tests.api.shared import send_auth_request
 from tests.integration_tests.models import AuthContext
-
-SMALL = {"team_count": 4, "group_count": 1, "playoff_qualifiers": 2, "field_count": 2}
-
-
-async def request(
-    method: str, endpoint: str, token: str | None = None, json: Any = None, ip: str | None = None
-) -> tuple[int, JsonDict]:
-    # A fresh client IP per request by default, so failed logins of different tests never add up.
-    headers = {"X-Forwarded-For": ip or f"10.{randbelow(256)}.{randbelow(256)}.{randbelow(256)}"}
-    if token is not None:
-        headers["Authorization"] = f"Bearer {token}"
-    with patch("bracket.kyykka.rate_limit.config.trusted_proxy_hops", 1):
-        async with aiohttp.ClientSession() as session:
-            async with session.request(
-                method, get_root_uvicorn_url() + endpoint, json=json, headers=headers
-            ) as resp:
-                return resp.status, await resp.json()
-
-
-async def add_teams(tournament_id: TournamentId, names: list[str]) -> list[TeamId]:
-    ids = []
-    for name in names:
-        ids.append(
-            TeamId(
-                await database.fetch_val(
-                    "INSERT INTO teams (name, tournament_id, active, created) "
-                    "VALUES (:name, :tournament_id, true, now()) RETURNING id",
-                    values={"name": name, "tournament_id": tournament_id},
-                )
-            )
-        )
-    return ids
-
-
-async def set_status(auth_context: AuthContext, tournament_id: TournamentId, status: str) -> None:
-    response = await send_auth_request(
-        HTTPMethod.PUT,
-        f"tournaments/{tournament_id}/kyykka/status",
-        auth_context,
-        json={"status": status},
-    )
-    assert response == {"success": True}, response
-
-
-async def generate_pins(auth_context: AuthContext, tournament_id: TournamentId) -> dict[str, str]:
-    response = await send_auth_request(
-        HTTPMethod.POST, f"tournaments/{tournament_id}/kyykka/team_pins/generate", auth_context
-    )
-    return {row["team_name"]: row["pin"] for row in response["data"]}
-
-
-async def team_login(
-    tournament_id: TournamentId, pin: str, ip: str | None = None
-) -> tuple[int, Any]:
-    return await request(
-        "POST", "kyykka/team/login", json={"tournament_id": tournament_id, "pin": pin}, ip=ip
-    )
 
 
 @pytest.mark.asyncio(loop_scope="session")
