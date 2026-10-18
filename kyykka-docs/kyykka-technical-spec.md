@@ -38,6 +38,10 @@ Pelaajilla **ei ole käyttäjätilejä**. Pelaajista ei tallenneta käyttäjäti
 3. Syöttää adminin erikseen lähettämän **PIN-koodin**. Joukkuetta ei valita erikseen, koska PIN kertoo joukkueen (päätetty 2026-10-17).
 4. Saa joukkuekohtaisen session, joka on rajattu siihen turnaukseen ja siihen joukkueeseen.
 
+Session voimassaolo (päätetty 2026-10-18): sessio on voimassa niin kauan kuin turnaus on olemassa, eikä sitä tarvitse uusia kesken turnauksen. Sessio lakkaa, kun turnaus poistetaan tai kun admin luo joukkueelle uuden PIN-koodin. Uusi PIN mitätöi joukkueen vanhat sessiot, joten vuotanut PIN saadaan suljettua.
+
+Pelaajille listataan vain turnaukset, joiden tila on "käynnissä" (päätetty 2026-10-18). Admin vaihtaa tilan.
+
 PIN-säännöt:
 - PIN on joukkue- ja turnauskohtainen ja **uniikki turnauksen sisällä**.
 - **6 numeroa**, generoidaan satunnaisesti (kryptografisesti turvallinen satunnaisluku). Ei johdeta joukkueen numerosta, nimestä tai järjestyksestä.
@@ -252,7 +256,10 @@ Seedausvaihtoehto valitaan turnausta luotaessa (`playoff_seeding_mode`). Ehdotet
 
 **Päätetty 2026-10-17:** `playoff_qualifiers` on yksi arvoista 2, 4, 8, 16 tai 32. Byejä ei tueta ensimmäisessä versiossa, koska Bracketin pudotuspelipuu tukee vain näitä kokoja.
 
+**Periaate (päätetty 2026-10-18, järjestäjien kommentti):** "Kiinteät kaaviot, esim. A1 vs B2. Saman lohkon joukkueet eri puolille kaaviota. Seedaus on sit helppo tehdä itse." Eli `cross_group`-tyyppinen kiinteä kaavio: lohkon voittaja kohtaa toisen lohkon kakkosen, ja saman lohkon joukkueet sijoitetaan pudotuspelipuun eri puoliskoille. Tarkat kaaviot (mikä paikka kohtaa minkä) kirjataan jokaiselle esiasetukselle erikseen ja hyväksytään esimerkkien kautta ennen toteutusta.
+
 **[AVOIN]** Seuraavat asiat on päätettävä ennen toteutusta:
+- Tarkat kiinteät kaaviot esiasetuksille (Pro: 2 lohkoa × 4 etenevää, Normal: 16 × 2, Business: 8 × 2). Kun lohkosta etenee yli kaksi joukkuetta (Pro), kaikkia saman lohkon joukkueita ei voi sijoittaa eri puoliskoille, joten säännön tarkka muoto on sovittava.
 - Tarkka sääntö `ranked_overall`-tilan yhteiselle järjestykselle eri kokoisissa lohkoissa (ks. kohta 6, sarjapisteet eivät sovi suoraan vertailuun).
 - Miten etenevien määrä jaetaan lohkoille, jos lohkot ovat eri kokoisia (sama määrä jokaisesta lohkosta vai suhteessa kokoon)?
 - Tulevatko samasta lohkosta tulleiden välttämissäännöt voimaan vain ensimmäisellä kierroksella?
