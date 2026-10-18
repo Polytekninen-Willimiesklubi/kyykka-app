@@ -10,6 +10,7 @@ import { TournamentMinimal } from '@components/utils/tournament';
 import { MatchWithDetails, RoundWithMatches, StagesWithStageItemsResponse } from '@openapi';
 import { getMatchLookup, getStageItemLookup } from '@services/lookups';
 import { deleteMatch, updateMatch } from '@services/match';
+import { getKyykkaConfig } from '@services/kyykka';
 
 function MatchDeleteButton({
   tournamentData,
@@ -58,6 +59,8 @@ function MatchModalForm({
   }
 
   const { t } = useTranslation();
+  // Kyykkä results go through the result flow (Tulokset page), not this form.
+  const isKyykka = getKyykkaConfig(tournamentData.id).data != null;
   const form = useForm({
     initialValues: {
       stage_item_input1_score: match.stage_item_input1_score,
@@ -108,19 +111,27 @@ function MatchModalForm({
           setOpened(false);
         })}
       >
-        <NumberInput
-          withAsterisk
-          label={`${t('score_of_label')} ${team1Name}`}
-          placeholder={`${t('score_of_label')} ${team1Name}`}
-          {...form.getInputProps('stage_item_input1_score')}
-        />
-        <NumberInput
-          withAsterisk
-          mt="lg"
-          label={`${t('score_of_label')} ${team2Name}`}
-          placeholder={`${t('score_of_label')} ${team2Name}`}
-          {...form.getInputProps('stage_item_input2_score')}
-        />
+        {isKyykka ? (
+          <Text size="sm" c="dimmed">
+            {t('admin_results_use_results_page')}
+          </Text>
+        ) : (
+          <>
+            <NumberInput
+              withAsterisk
+              label={`${t('score_of_label')} ${team1Name}`}
+              placeholder={`${t('score_of_label')} ${team1Name}`}
+              {...form.getInputProps('stage_item_input1_score')}
+            />
+            <NumberInput
+              withAsterisk
+              mt="lg"
+              label={`${t('score_of_label')} ${team2Name}`}
+              placeholder={`${t('score_of_label')} ${team2Name}`}
+              {...form.getInputProps('stage_item_input2_score')}
+            />
+          </>
+        )}
         <Divider mt="lg" />
 
         <Text size="sm" mt="lg">
