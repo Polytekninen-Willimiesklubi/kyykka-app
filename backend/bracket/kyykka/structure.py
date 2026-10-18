@@ -30,7 +30,7 @@ from bracket.schema import courts, stages
 from bracket.sql.rankings import sql_create_ranking
 from bracket.sql.stage_items import sql_create_stage_item_with_empty_inputs
 from bracket.sql.tournaments import sql_create_tournament, sql_get_tournaments
-from bracket.utils.id_types import RankingId, StageId, TournamentId
+from bracket.utils.id_types import RankingId, StageId, StageItemId, TournamentId
 
 GROUP_STAGE_NAME = "Lohkovaihe"
 PLAYOFF_STAGE_NAME = "Pudotuspelit"
@@ -42,6 +42,37 @@ async def _create_stage(tournament_id: TournamentId, name: str) -> StageId:
         tournament_id=tournament_id, name=name, created=datetime_utc.now(), is_active=False
     )
     return StageId(await database.execute(stages.insert(), values=stage.model_dump()))
+
+
+async def _balance_home_and_away(stage_item_id: StageItemId) -> None:
+    """
+    Make the home team (stage item input 1) follow `home_slot` in a round robin group.
+
+    Bracket's round robin makes the first team of a group input 1 in all its matches, so the
+    inputs (and their per-input fields) are swapped where needed.
+    """
+    await database.execute(
+        """
+        UPDATE matches
+        SET stage_item_input1_id = matches.stage_item_input2_id,
+            stage_item_input2_id = matches.stage_item_input1_id,
+            stage_item_input1_score = matches.stage_item_input2_score,
+            stage_item_input2_score = matches.stage_item_input1_score,
+            stage_item_input1_conflict = matches.stage_item_input2_conflict,
+            stage_item_input2_conflict = matches.stage_item_input1_conflict
+        FROM rounds, stage_item_inputs first_input, stage_item_inputs second_input
+        WHERE rounds.id = matches.round_id
+            AND rounds.stage_item_id = :stage_item_id
+            AND first_input.id = matches.stage_item_input1_id
+            AND second_input.id = matches.stage_item_input2_id
+            AND first_input.slot <> CASE
+                WHEN (first_input.slot + second_input.slot) % 2 = 1
+                THEN LEAST(first_input.slot, second_input.slot)
+                ELSE GREATEST(first_input.slot, second_input.slot)
+            END
+        """,
+        values={"stage_item_id": stage_item_id},
+    )
 
 
 async def create_kyykka_tournament(
@@ -121,6 +152,7 @@ async def create_kyykka_tournament(
                 ),
             )
             await build_matches_for_stage_item(group, tournament_id)
+            await _balance_home_and_away(group.id)
 
         playoff_stage_id = await _create_stage(tournament_id, PLAYOFF_STAGE_NAME)
         playoff = await sql_create_stage_item_with_empty_inputs(

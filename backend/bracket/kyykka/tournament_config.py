@@ -84,6 +84,17 @@ def group_name(index: int) -> str:
     return f"Lohko {chr(ord('A') + index)}"
 
 
+def home_slot(slot_a: int, slot_b: int) -> int:
+    """
+    Home team of a group match by group slot numbers (spec section 5).
+
+    For slots i < j, i is home when i + j is odd, otherwise j. Every team in an odd-sized group
+    gets exactly as many home as away matches; in an even-sized group they differ by one.
+    """
+    low, high = sorted((slot_a, slot_b))
+    return low if (low + high) % 2 == 1 else high
+
+
 def round_robin_match_count(team_count: int) -> int:
     return team_count * (team_count - 1) // 2
 
