@@ -49,6 +49,8 @@ Session voimassaolo (päätetty 2026-10-18): sessio on voimassa niin kauan kuin 
 
 Pelaajille listataan vain turnaukset, joiden tila on "käynnissä" (päätetty 2026-10-18). Admin vaihtaa tilan.
 
+**QR-kirjautumista ei tehdä** (päätetty 2026-10-18). Blueprint mainitsee sen vaihtoehtona ("PIN/QR") ja tulevana ominaisuutena (kohta 24), mutta se ei ole sovelluksen vaatimus. Joukkue kirjautuu vain sarjalla ja PIN-koodilla.
+
 PIN-säännöt:
 - PIN on joukkue- ja turnauskohtainen ja **uniikki turnauksen sisällä**.
 - **6 numeroa**, generoidaan satunnaisesti (kryptografisesti turvallinen satunnaisluku). Ei johdeta joukkueen numerosta, nimestä tai järjestyksestä.
