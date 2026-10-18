@@ -3,6 +3,8 @@
 **Kenelle:** kerhon Azure-ympäristön ylläpitäjälle
 **Täyttäjä:** Jesse Mäkelä **Päivämäärä:** 18.10.2026 (osittain täytetty)
 
+> **Tila 18.10.2026: odottaa.** Nonprofit-lisenssiä ei ole vielä saatu aktivoitua, koska aktivointisähköposti lähetettiin tunnukselle, jolle ei ollut vielä postilaatikkoa. Azureen ei luoda mitään ennen kuin asia on ratkaistu. Tilaus on tyyppiä "Azure Plan", joten resursseista voi syntyä laskutettavia kuluja, jos krediitti ei ole voimassa.
+
 ## Mistä on kyse
 
 Rakennamme kyykkä-turnausten hallintasovellusta osoitteeseen **kyykka.app**. Sovellus pohjautuu avoimen lähdekoodin Bracket-turnausjärjestelmään, ja se ajetaan Microsoftin nonprofit-ohjelman kautta saadussa Azuressa.
