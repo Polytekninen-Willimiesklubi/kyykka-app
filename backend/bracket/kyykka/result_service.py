@@ -382,7 +382,7 @@ async def dispute_result(
             if before.state is ResultState.DISPUTED:
                 return before  # A retry of a dispute that was already stored.
             raise HTTPException(status.HTTP_409_CONFLICT, "The result is locked")
-        await _set_state(context.match_id, ResultState.DISPUTED, comment.strip() or None)
+        await _set_state(context.match_id, ResultState.DISPUTED, comment.strip())
         after = await _lock_status(context)
         await write_audit(
             context.tournament_id, context.match_id, TEAM, team_id, "result_disputed", before, after

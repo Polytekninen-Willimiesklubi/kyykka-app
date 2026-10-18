@@ -54,7 +54,8 @@ class ConfirmResultBody(BaseModel):
 
 class DisputeResultBody(BaseModel):
     version: int
-    comment: str = Field(default="", max_length=500)
+    # A dispute always needs a reason (decided 2026-10-18).
+    comment: str = Field(min_length=1, max_length=500, pattern=r"\S")
 
 
 class AdminResultBody(BaseModel):

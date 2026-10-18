@@ -563,8 +563,9 @@
       "DisputeResultBody": {
         "properties": {
           "comment": {
-            "default": "",
             "maxLength": 500,
+            "minLength": 1,
+            "pattern": "\\S",
             "title": "Comment",
             "type": "string"
           },

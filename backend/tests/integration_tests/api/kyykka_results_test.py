@@ -227,6 +227,9 @@ async def test_dispute_locks_until_admin_sets_result(
         match_id = (await setup.match("Alfa", "Beta"))["match_id"]
         _, body = await submit(setup, "Alfa", match_id, scores((40, 30), (35, 30)))
         version = body["data"]["result_version"]
+        # A dispute needs a reason.
+        assert (await answer(setup, "Beta", match_id, "dispute", version, ""))[0] == 422
+        assert (await answer(setup, "Beta", match_id, "dispute", version, "   "))[0] == 422
         status, body = await answer(setup, "Beta", match_id, "dispute", version, "Väärä erä 2")
         assert status == 200
         assert body["data"]["result_state"] == "disputed"
