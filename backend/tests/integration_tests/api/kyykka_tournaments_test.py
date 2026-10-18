@@ -52,6 +52,17 @@ async def test_create_tournament_from_preset(
         assert playoff.team_count == preset.playoff_qualifiers
         assert sum(len(r.matches) for r in playoff.rounds) == preset.playoff_qualifiers - 1
 
+        # First round pairs follow the slot order (1-2, 3-4, ...), with the upper slot at home.
+        # Seeding (spec section 7) relies on this.
+        slot_of = {i.id: i.slot for i in playoff.inputs}
+        first_round = min(playoff.rounds, key=lambda r: r.id)
+        pairs = sorted(
+            (slot_of[m.stage_item_input1_id], slot_of[m.stage_item_input2_id])
+            for m in first_round.matches
+            if m.stage_item_input1_id is not None and m.stage_item_input2_id is not None
+        )
+        assert pairs == [(s, s + 1) for s in range(1, preset.playoff_qualifiers, 2)]
+
         court_names = await database.fetch_all(
             courts.select().where(courts.c.tournament_id == tournament_id)
         )

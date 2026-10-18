@@ -80,6 +80,7 @@ Täytetään upstream-analyysin jälkeen. Kirjaa tähän, kun ne on varmistettu 
 - Testitietokanta: `docker run -d --name bracket-ci-pg -e POSTGRES_USER=bracket_ci -e POSTGRES_PASSWORD=bracket_ci -e POSTGRES_DB=bracket_ci -p 5532:5432 postgres:18`
 - Backend-yksikkötestit (ei vaadi tietokantaa): `cd backend && ENVIRONMENT=CI uv run pytest tests/unit_tests`
 - Backend-kaikki testit (varmistettu, 176 läpi 2026-10-18): `cd backend && ENVIRONMENT=CI uv run pytest .`. Vaatii testitietokannan yllä.
+- Järjestysriippuvuudet: PostgreSQL ei takaa rivien järjestystä ilman `ORDER BY`:ta (myös `array_agg`:n sisällä). Tällainen virhe on kahdesti näkynyt vain CI:ssä. Kun muutat kyselyjä tai testejä, aja sarja myös pakotetulla kyselysuunnitelmalla: `docker exec bracket-ci-pg psql -U bracket_ci -d postgres -c "ALTER DATABASE bracket_ci SET enable_nestloop = off" -c "ALTER DATABASE bracket_ci SET enable_mergejoin = off"`, aja testit ja palauta lopuksi: `... -c "ALTER DATABASE bracket_ci RESET ALL"`.
 - Backend-lint: `cd backend && uv run ruff format --check . && uv run ruff check . && uv run mypy . && uv run pylint bracket tests cli.py`
 - Frontend (tsc + oxfmt, ei yksikkötestejä): `cd frontend && pnpm i && pnpm test`
 - Käyttöliittymän kieli: suomi on oletus. Jokainen uusi teksti käännösavaimen taakse, ja avain lisätään sekä `frontend/public/locales/fi/common.json`- että `en/common.json`-tiedostoon. Älä kokoa lauseita paloista (suomen taivutus ei toimi), vaan käytä kokonaisia lauseita tai i18next-interpolointia.

@@ -109,14 +109,24 @@ async def test_activate_next_stage(
         await build_matches_for_stage_item(stage_item_1, tournament_id)
         await build_matches_for_stage_item(stage_item_2, tournament_id)
 
-        # Set match score to get a winner (team 2) that goes to the next round
+        # Set match score to get a winner (team 2) that goes to the next round.
+        # Kyykkä: look the match up by team instead of relying on the order of matches.
         [prev_stage, _] = await get_full_tournament_details(auth_context.tournament.id)
-        match1 = prev_stage.stage_items[0].rounds[0].matches[0]
-        assert isinstance(match1, MatchWithDetailsDefinitive)
-        assert match1.stage_item_input2.team_id == team_inserted_2.id
+        match1 = next(
+            match
+            for match in prev_stage.stage_items[0].rounds[0].matches
+            if isinstance(match, MatchWithDetailsDefinitive)
+            and team_inserted_2.id
+            in (match.stage_item_input1.team_id, match.stage_item_input2.team_id)
+        )
+        team_2_score = (
+            "stage_item_input1_score"
+            if match1.stage_item_input1.team_id == team_inserted_2.id
+            else "stage_item_input2_score"
+        )
         await sql_update_match(
             match1.id,
-            MatchBody(**match1.model_copy(update={"stage_item_input2_score": 42}).model_dump()),
+            MatchBody(**match1.model_copy(update={team_2_score: 42}).model_dump()),
             auth_context.tournament,
         )
 
