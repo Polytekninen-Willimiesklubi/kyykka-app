@@ -1,7 +1,9 @@
 # kyykka.app – Azure-hostauksen tiedot
 
 **Kenelle:** kerhon Azure-ympäristön ylläpitäjälle
-**Täyttäjä:** _______________ **Päivämäärä:** _______________
+**Täyttäjä:** Jesse Mäkelä **Päivämäärä:** 18.10.2026 (osittain täytetty)
+
+> **Tila 18.10.2026: odottaa.** Nonprofit-lisenssiä ei ole vielä saatu aktivoitua, koska aktivointisähköposti lähetettiin tunnukselle, jolle ei ollut vielä postilaatikkoa. Azureen ei luoda mitään ennen kuin asia on ratkaistu. Tilaus on tyyppiä "Azure Plan", joten resursseista voi syntyä laskutettavia kuluja, jos krediitti ei ole voimassa.
 
 ## Mistä on kyse
 
@@ -23,13 +25,13 @@ Tarvitsemme alla olevat tiedot, jotta voimme suunnitella asennuksen ja mitoittaa
 
 | Kysymys | Vastaus |
 |---|---|
-| Onko Azure-tilaus jo aktivoitu? (kyllä / ei) | |
-| Tilauksen nimi ja tyyppi (esim. "Microsoft Azure Sponsorship") | |
-| Paljonko krediittiä on vuodessa? | |
+| Onko Azure-tilaus jo aktivoitu? (kyllä / ei) | Kyllä. Nonprofit-krediitti uusittu 18.10.2026. |
+| Tilauksen nimi ja tyyppi (esim. "Microsoft Azure Sponsorship") | "Azure subscription 1", plan "Azure Plan" (laskutettava tilaus, krediitti hyvityksenä). Tarkistettava: näkyykö 2 000 USD krediittinä laskutuksessa. |
+| Paljonko krediittiä on vuodessa? | 2 000 USD |
 | Paljonko siitä on jo käytetty muihin palveluihin? | |
-| Milloin krediitti vanhenee tai uusitaan? | |
-| Kuka vastaa uusimisesta? | |
-| Mitä tilaukselle tapahtuu, kun krediitti loppuu? (pysähtyykö, siirtyykö maksulliseksi?) | |
+| Milloin krediitti vanhenee tai uusitaan? | Voimassa 18.10.2026–18.10.2027. Uusittava ennen 18.10.2027. |
+| Kuka vastaa uusimisesta? | Jesse Mäkelä (uusi krediitin 18.10.2026) |
+| Mitä tilaukselle tapahtuu, kun krediitti loppuu? (pysähtyykö, siirtyykö maksulliseksi?) | Tarkistettava. "Azure Plan" -tilauksella käyttö todennäköisesti laskutetaan krediitin jälkeen tilauksen maksutavalta. |
 
 **Miksi kysymme:** jos krediitti loppuu tai unohtuu uusia, sovellus voi pysähtyä kesken turnauskauden.
 
@@ -37,9 +39,9 @@ Tarvitsemme alla olevat tiedot, jotta voimme suunnitella asennuksen ja mitoittaa
 
 | Kysymys | Vastaus |
 |---|---|
-| Kenen tunnuksilla tilaus on nyt? | |
-| Ketkä muut voivat hallita tilausta? (nimet ja roolit) | |
-| Ovatko tunnukset kerhon tunnuksia vai henkilökohtaisia? | |
+| Kenen tunnuksilla tilaus on nyt? | Jesse Mäkelä (Owner) |
+| Ketkä muut voivat hallita tilausta? (nimet ja roolit) | Kaksi ylläpitäjää yhteensä |
+| Ovatko tunnukset kerhon tunnuksia vai henkilökohtaisia? | Kerhon tenantin tunnuksia (`@powiry.onmicrosoft.com`) |
 | Saako kehittäjä (Jesse Mäkelä) oikeudet omaan resurssiryhmään? Mikä rooli? (ehdotus: Contributor vain kyykka-resurssiryhmiin) | |
 
 **Miksi kysymme:** kerhon vastuuhenkilöt vaihtuvat. Tilauksella pitää olla vähintään kaksi kerhon ylläpitäjää, jotta pääsy ei katkea, kun joku lähtee.
@@ -49,9 +51,9 @@ Tarvitsemme alla olevat tiedot, jotta voimme suunnitella asennuksen ja mitoittaa
 | Kysymys | Vastaus |
 |---|---|
 | Onko kerholla Microsoft 365 nonprofit -tilaus? | |
-| Mikä on Entra ID -tenantin nimi tai domain? (esim. `kerho.onmicrosoft.com`) | |
+| Mikä on Entra ID -tenantin nimi tai domain? (esim. `kerho.onmicrosoft.com`) | `powiry.onmicrosoft.com` |
 | Saako sovelluksen admin-kirjautumisen tehdä kerhon Microsoft-tunnuksilla? (kyllä / ei / ei tiedä) | |
-| Onko käytössä kaksivaiheinen tunnistautuminen? | |
+| Onko käytössä kaksivaiheinen tunnistautuminen? | Kyllä |
 | Saako Entra ID:hen luoda sovellusrekisteröinnin (App registration) GitHubista tehtävää automaattista julkaisua varten? | |
 
 **Miksi kysymme:** turnausten ylläpitäjät voisivat kirjautua kerhon Microsoft-tunnuksilla, ja julkaisut voidaan tehdä GitHubista ilman tallennettuja salasanoja.
@@ -60,7 +62,7 @@ Tarvitsemme alla olevat tiedot, jotta voimme suunnitella asennuksen ja mitoittaa
 
 | Kysymys | Vastaus |
 |---|---|
-| Missä kyykka.app on rekisteröity? (palveluntarjoaja) | |
+| Missä kyykka.app on rekisteröity? (palveluntarjoaja) | Namecheap |
 | Kuka hallitsee DNS-asetuksia? | |
 | Onko domainilla jo muita käyttöjä? (sähköposti, muut sivut) | |
 | Milloin domain pitää uusia? | |
@@ -72,7 +74,7 @@ Tarvitsemme alla olevat tiedot, jotta voimme suunnitella asennuksen ja mitoittaa
 | Kysymys | Vastaus |
 |---|---|
 | Toivottu Azure-alue (ehdotus: Sweden Central tai North Europe, lähellä Suomea) | |
-| Onko tilauksessa käytäntöjä (Azure Policy), jotka rajoittavat palveluita tai alueita? | |
+| Onko tilauksessa käytäntöjä (Azure Policy), jotka rajoittavat palveluita tai alueita? | Ei löytynyt |
 | Onko tilauksessa jo resursseja, joihin ei saa koskea? | |
 | Onko kuukausibudjetille yläraja? | |
 | Kenelle budjettihälytykset lähetetään? (sähköposti) | |
