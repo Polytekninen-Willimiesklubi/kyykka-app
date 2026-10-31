@@ -51,6 +51,10 @@ custom_domains_for() {
   printf '%s' "$domains"
 }
 
+# The zone of an existing server cannot change; POSTGRES_ZONE only matters on creation.
+EXISTING_ZONE=$(az postgres flexible-server list --resource-group "$RESOURCE_GROUP" --query "[0].availabilityZone" -o tsv 2>/dev/null || true)
+POSTGRES_ZONE=${EXISTING_ZONE:-${POSTGRES_ZONE:-1}}
+
 STAGING_IMAGE=$(image_for kyykka-staging)
 PROD_IMAGE=$(image_for kyykka-prod)
 if [ "$DEPLOY_APPS" = true ] && { [ -z "$STAGING_IMAGE" ] || [ -z "$PROD_IMAGE" ]; }; then
@@ -78,7 +82,7 @@ STAGING_ADMIN_PASSWORD=$(existing_or_new_secret staging-admin-password)
 PROD_ADMIN_PASSWORD=$(existing_or_new_secret prod-admin-password)
 STAGING_JWT_SECRET=$(existing_or_new_secret staging-jwt-secret)
 PROD_JWT_SECRET=$(existing_or_new_secret prod-jwt-secret)
-export DEPLOYER_ID ALERT_EMAIL BUDGET_START DEPLOY_APPS STAGING_IMAGE PROD_IMAGE STAGING_DOMAINS \
+export POSTGRES_ZONE DEPLOYER_ID ALERT_EMAIL BUDGET_START DEPLOY_APPS STAGING_IMAGE PROD_IMAGE STAGING_DOMAINS \
   PROD_DOMAINS PROD_MIN_REPLICAS PG_ADMIN_PASSWORD STAGING_DB_PASSWORD PROD_DB_PASSWORD \
   STAGING_ADMIN_PASSWORD PROD_ADMIN_PASSWORD STAGING_JWT_SECRET PROD_JWT_SECRET
 python3 - "$PARAMS" <<'PY'
@@ -95,6 +99,7 @@ values = {
     "stagingCustomDomains": json.loads(e["STAGING_DOMAINS"]),
     "prodCustomDomains": json.loads(e["PROD_DOMAINS"]),
     "prodMinReplicas": int(e["PROD_MIN_REPLICAS"]),
+    "postgresZone": e["POSTGRES_ZONE"],
     "pgAdminPassword": e["PG_ADMIN_PASSWORD"],
     "stagingDbPassword": e["STAGING_DB_PASSWORD"],
     "prodDbPassword": e["PROD_DB_PASSWORD"],
