@@ -3,6 +3,9 @@
 #
 # kyykka.app: version updates once a month, one grouped pull request per ecosystem.
 # Security updates are separate (repository Settings → Code security) and arrive right away.
+# Groups contain only minor and patch updates. Major versions arrive as separate pull requests,
+# since they can break the UI or the API (e.g. Mantine 8 → 9, TypeScript 5 → 7); review each
+# one on its own branch or close it.
 # The /docs folder is Bracket's documentation site, which kyykka.app does not use.
 
 version: 2
@@ -16,6 +19,7 @@ updates:
     groups:
       backend:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: "npm"
     directory: "/frontend"
@@ -26,6 +30,7 @@ updates:
     groups:
       frontend:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -36,6 +41,7 @@ updates:
     groups:
       github-actions:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: "docker"
     directories:
@@ -49,6 +55,7 @@ updates:
     groups:
       docker:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
 
   - package-ecosystem: "docker-compose"
     directory: "/"
@@ -59,3 +66,4 @@ updates:
     groups:
       docker-compose:
         patterns: ["*"]
+        update-types: ["minor", "patch"]
