@@ -1,0 +1,56 @@
+name: deploy staging
+
+# Builds the image from main and deploys it to staging (kyykka-docs/azure-deployment.md).
+# Signs in to Azure with OIDC; the federated credential only accepts the main branch.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+env:
+  RESOURCE_GROUP: rg-kyykka
+
+jobs:
+  deploy:
+    # Skipped until the repository variables exist (set after the first infra deploy).
+    if: vars.AZURE_CLIENT_ID != ''
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Build and push image
+        env:
+          REGISTRY: ${{ vars.ACR_NAME }}
+        run: |
+          az acr login --name "$REGISTRY"
+          image="$REGISTRY.azurecr.io/kyykka-app:$GITHUB_SHA"
+          docker build --tag "$image" .
+          docker push "$image"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+
+      - name: Deploy to staging
+        run: |
+          az containerapp update --resource-group "$RESOURCE_GROUP" --name kyykka-staging \
+            --image "$IMAGE" --output none
+
+      - name: Check that staging responds
+        run: |
+          fqdn=$(az containerapp show --resource-group "$RESOURCE_GROUP" --name kyykka-staging \
+            --query properties.configuration.ingress.fqdn -o tsv)
+          curl --fail --silent --show-error --retry 20 --retry-delay 10 --retry-all-errors \
+            "https://$fqdn/api/ping"

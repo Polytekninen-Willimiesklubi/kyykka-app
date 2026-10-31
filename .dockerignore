@@ -1,0 +1,17 @@
+# The Dockerfile builds from the repository root, so the backend/ and frontend/ .dockerignore
+# files do not apply. Keep local environments, caches, secrets and uploads out of the image.
+.git
+**/node_modules
+**/.venv
+**/.mypy_cache
+**/.pytest_cache
+**/.ruff_cache
+**/*.env
+**/.env*
+backend/static
+backend/.coverage
+backend/coverage.xml
+backend/.junit_report.xml
+frontend/dist
+infra
+kyykka-docs

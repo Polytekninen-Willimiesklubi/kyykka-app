@@ -1,0 +1,48 @@
+name: deploy production
+
+# Promotes the image currently running in staging to production. Started by hand from the
+# Actions tab once staging has been tested (kyykka-docs/azure-deployment.md).
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Kirjoita "tuotantoon" vahvistukseksi'
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  RESOURCE_GROUP: rg-kyykka
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && inputs.confirm == 'tuotantoon'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy the staging image to production
+        run: |
+          image=$(az containerapp show --resource-group "$RESOURCE_GROUP" --name kyykka-staging \
+            --query "properties.template.containers[0].image" -o tsv)
+          echo "Image: $image"
+          az containerapp update --resource-group "$RESOURCE_GROUP" --name kyykka-prod \
+            --image "$image" --output none
+
+      - name: Check that production responds
+        run: |
+          fqdn=$(az containerapp show --resource-group "$RESOURCE_GROUP" --name kyykka-prod \
+            --query properties.configuration.ingress.fqdn -o tsv)
+          curl --fail --silent --show-error --retry 20 --retry-delay 10 --retry-all-errors \
+            "https://$fqdn/api/ping"
