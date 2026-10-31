@@ -20,6 +20,11 @@ updates:
       backend:
         patterns: ["*"]
         update-types: ["minor", "patch"]
+    ignore:
+      # SQLAlchemy 2.1 makes psycopg 3 the default driver for postgresql:// (we use psycopg2).
+      # Upgrade deliberately; 2.0.x security releases still arrive.
+      - dependency-name: "sqlalchemy"
+        versions: [">=2.1"]
 
   - package-ecosystem: "npm"
     directory: "/frontend"
