@@ -64,7 +64,7 @@ Tarvitsemme alla olevat tiedot, jotta voimme suunnitella asennuksen ja mitoittaa
 |---|---|
 | Missä kyykka.app on rekisteröity? (palveluntarjoaja) | Namecheap |
 | Kuka hallitsee DNS-asetuksia? | |
-| Onko domainilla jo muita käyttöjä? (sähköposti, muut sivut) | |
+| Onko domainilla jo muita käyttöjä? (sähköposti, muut sivut) | Ei ole (31.10.2026) |
 | Milloin domain pitää uusia? | |
 
 **Miksi kysymme:** domain pitää ohjata Azureen DNS-tietueilla, ja Azure hoitaa HTTPS-sertifikaatin. Olemassa olevat käytöt, kuten sähköposti, eivät saa rikkoutua.
@@ -76,8 +76,8 @@ Tarvitsemme alla olevat tiedot, jotta voimme suunnitella asennuksen ja mitoittaa
 | Toivottu Azure-alue (ehdotus: Sweden Central tai North Europe, lähellä Suomea) | Sweden Central (päätetty 31.10.2026) |
 | Onko tilauksessa käytäntöjä (Azure Policy), jotka rajoittavat palveluita tai alueita? | Ei löytynyt |
 | Onko tilauksessa jo resursseja, joihin ei saa koskea? | |
-| Onko kuukausibudjetille yläraja? | |
-| Kenelle budjettihälytykset lähetetään? (sähköposti) | |
+| Onko kuukausibudjetille yläraja? | Ei erillistä. Sovellusta käytetään 3–5 kertaa vuodessa, joten kulut pidetään minimissä (sovellus skaalautuu nollaan). Budjettihälytys asetetaan silti virheiden varalta. |
+| Kenelle budjettihälytykset lähetetään? (sähköposti) | Kerhon ylläpitäjälle. Osoite annetaan deployssa `ALERT_EMAIL`-muuttujana, eikä sitä tallenneta repoon. Raja 30 USD/kk. |
 
 ## 6. Hyväksyntä
 
@@ -93,8 +93,51 @@ Mitään ei luoda ilman ylläpitäjän hyväksyntää. Kustannusarvio tehdään 
 
 | | Vastaus |
 |---|---|
-| Hyväksytkö yllä olevan suunnitelman periaatteessa? (kyllä / ei / kysymyksiä) | |
+| Hyväksytkö yllä olevan suunnitelman periaatteessa? (kyllä / ei / kysymyksiä) | Kyllä (31.10.2026) |
 | Kommentit tai huolenaiheet | |
+
+## 7. Toteutus
+
+Infra on koodina hakemistossa `infra/`, ja se ajetaan skriptillä `infra/deploy.sh`. Kaikki resurssit ovat Sweden Centralissa resurssiryhmässä `rg-kyykka`.
+
+| Resurssi | Nimi | Huom. |
+|---|---|---|
+| Container Apps -ympäristö | `cae-kyykka` | Consumption, oma VNet (`vnet-kyykka`) |
+| Sovellukset | `kyykka-staging`, `kyykka-prod` | skaalautuvat nollaan, enintään 1 instanssi |
+| Tietokantaroolien luonti | `job-kyykka-dbinit` | käsin käynnistettävä Container Apps -job |
+| PostgreSQL 18 | `psql-kyykka-<tunniste>` | B1ms, 32 GB, varmuuskopiot 7 vrk, ei julkista osoitetta |
+| Tietokannat ja roolit | `kyykka_staging`, `kyykka_prod` | kumpikin rooli pääsee vain omaan kantaansa |
+| Key Vault | `kv-kyykka-<tunniste>` | kaikki salasanat ja yhteysmerkkijonot |
+| Container Registry | `acrkyykka<tunniste>` | Basic |
+| Tiedostot | `stkyykka<tunniste>`, jaot `static-staging`, `static-prod` | logot (`/app/static`) |
+| Lokit | `log-kyykka` | säilytys 30 vrk, päiväkatto 0,5 GB |
+| Identiteetit | `id-kyykka-app`, `id-kyykka-github` | sovellus lukee salaisuudet; GitHub Actions (OIDC, vain `main`) päivittää sovellukset |
+| Budjetti | `budget-kyykka` | 30 USD/kk, hälytykset 50 %, 90 % ja ennuste 100 % |
+
+**Salaisuudet** luodaan ensimmäisellä ajolla satunnaisina, ja myöhemmät ajot lukevat ne Key Vaultista, joten uudelleenajo ei vaihda niitä. Admin-salasanan saa näin (`prod` tai `staging`):
+
+```bash
+az keyvault secret show --vault-name <kv-nimi> --name prod-admin-password --query value -o tsv
+```
+
+Salasanan voi vaihtaa muistettavaan komennolla `az keyvault secret set` ja käynnistämällä sovelluksen uudelleen (`az containerapp revision restart`).
+
+**Ensimmäinen käyttöönotto:**
+
+1. `ALERT_EMAIL=... DEPLOY_APPS=false infra/deploy.sh` luo kaiken paitsi sovellukset.
+2. Ajetaan tietokantaroolit: `az containerapp job start -g rg-kyykka -n job-kyykka-dbinit` (tila: `az containerapp job execution list`).
+3. Buildataan ja pushataan ensimmäinen image: `az acr login -n <acr>`, `docker build -t <acr>.azurecr.io/kyykka-app:<commit> .`, `docker push ...`.
+4. `ALERT_EMAIL=... IMAGE=<acr>.azurecr.io/kyykka-app:<commit> infra/deploy.sh` luo sovellukset.
+5. GitHubin repo-muuttujat (Settings → Secrets and variables → Actions → Variables): `AZURE_CLIENT_ID` (deployn tuloste `githubClientId`), `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `ACR_NAME` (`registryName`). Nämä eivät ole salaisuuksia.
+6. Domainit: Namecheapiin `A @ → environmentStaticIp`, `TXT asuid → environmentDomainVerificationId`, `CNAME staging → stagingFqdn` ja `TXT asuid.staging → environmentDomainVerificationId`. Sen jälkeen `az containerapp hostname add` ja `az containerapp hostname bind` kummallekin sovellukselle. Azure hoitaa sertifikaatit.
+7. Staging suljetaan kerhon tenantin kirjautumisen taakse (Container Apps Authentication, Microsoft-tunnistautuminen). Polku `/api/ping` jätetään avoimeksi deployn tarkistusta varten.
+
+**Tavallinen käyttö:**
+
+- Merge `main`-haaraan päivittää stagingin automaattisesti (`.github/workflows/deploy-staging.yml`).
+- Tuotantoon: Actions → "deploy production" → Run workflow, vahvistukseksi `tuotantoon`. Tuotantoon menee sama image, joka on testattu stagingissa.
+- Infran muutokset: `ALERT_EMAIL=... infra/deploy.sh`. Skripti säilyttää käytössä olevat imaget ja domainit.
+- Turnauspäivänä tuotanto voidaan pitää käynnissä, jolloin ensimmäinen avaus ei odota käynnistystä: `PROD_MIN_REPLICAS=1`, ja turnauksen jälkeen ajo uudelleen ilman sitä. Vaihtoehtoisesti: `az containerapp update -g rg-kyykka -n kyykka-prod --min-replicas 1` (ja takaisin `0`).
 
 ---
 
