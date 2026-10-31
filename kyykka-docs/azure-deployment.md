@@ -3,7 +3,7 @@
 **Kenelle:** kerhon Azure-ympäristön ylläpitäjälle
 **Täyttäjä:** Jesse Mäkelä **Päivämäärä:** 18.10.2026 (osittain täytetty)
 
-> **Tila 31.10.2026: tilaus voimassa.** Nonprofit-krediitti on aktivoitu. Resursseja ei ole vielä luotu. Tilaus on tyyppiä "Azure Plan", joten resursseista voi syntyä laskutettavia kuluja, jos krediitti loppuu. Budjettihälytys asetetaan ennen ensimmäistä resurssia.
+> **Tila 31.10.2026: osittain luotu.** Nonprofit-krediitti on aktivoitu ja `rg-kyykka` luotu (verkko, Container Apps -ympäristö, Key Vault, rekisteri, tallennus, lokit, identiteetit). PostgreSQL-palvelin ei synny: B1ms antaa Sweden Centralissa kaikilla vyöhykkeillä `SkuNotAvailable`, vaikka kiintiö riittää. Burstable-tasot ovat ilmeisesti rajattuja uusilta tilauksilta Euroopassa. Microsoftille on tehty tukipyyntö (31.10.2026). Kun se on hyväksytty, ajetaan `infra/deploy.sh` uudelleen (kohta 7). Tilaus on tyyppiä "Azure Plan", joten resursseista voi syntyä laskutettavia kuluja, jos krediitti loppuu.
 
 ## Mistä on kyse
 
