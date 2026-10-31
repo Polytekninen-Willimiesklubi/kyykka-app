@@ -6,3 +6,6 @@ overrides:
   # Security: js-yaml < 4.3.2 has known vulnerabilities (pulled in by @hey-api/openapi-ts,
   # a dev tool). Same major version, so compatible.
   js-yaml@>=4.0.0 <4.3.2: ^4.3.2
+  # Security: follow-redirects <= 1.16.1 (pulled in by axios; only used by axios on Node.js,
+  # not in the browser).
+  follow-redirects@<1.16.2: ^1.16.2

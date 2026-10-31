@@ -50,3 +50,4 @@ Pohja: evroon/bracket commit `d3885edc`. Tähän kirjataan merkittävät muutoks
 | 2026-10-18 | `backend/bracket/routes/stages.py` | Admin-toiminnot audit-lokiin (vaihe 15). | Paluu edelliseen vaiheeseen kirjataan lokiin (`stage_reverted`). |
 | 2026-10-18 | `backend/bracket/app.py`, `backend/openapi/openapi.json` | Audit-lokin luku (vaihe 15). | Reititin `bracket.kyykka.audit_routes` rekisteröity, skeema generoitu. |
 | 2026-10-18 | `frontend/src/main.tsx`, `frontend/src/components/navbar/_main_links.tsx` | Audit-loki adminille. | Uusi sivu `/tournaments/:id/loki` ja valikkokohta "Loki". |
+| 2026-10-31 | `frontend/package.json`, `frontend/pnpm-workspace.yaml`, `frontend/pnpm-lock.yaml` | Tietoturva: `follow-redirects` 1.16.1 (korkea, tulee `axios`:n mukana) ja `i18next-http-backend` 4.0.2 (kaksi matalaa). | `i18next-http-backend` 4.0.4 ja pnpm-override `follow-redirects` ^1.16.2. `pnpm audit`: ei tunnettuja haavoittuvuuksia. |

@@ -3,7 +3,7 @@
 **Kenelle:** kerhon Azure-ympäristön ylläpitäjälle
 **Täyttäjä:** Jesse Mäkelä **Päivämäärä:** 18.10.2026 (osittain täytetty)
 
-> **Tila 18.10.2026: odottaa.** Nonprofit-lisenssiä ei ole vielä saatu aktivoitua, koska aktivointisähköposti lähetettiin tunnukselle, jolle ei ollut vielä postilaatikkoa. Azureen ei luoda mitään ennen kuin asia on ratkaistu. Tilaus on tyyppiä "Azure Plan", joten resursseista voi syntyä laskutettavia kuluja, jos krediitti ei ole voimassa.
+> **Tila 31.10.2026: tilaus voimassa.** Nonprofit-krediitti on aktivoitu. Resursseja ei ole vielä luotu. Tilaus on tyyppiä "Azure Plan", joten resursseista voi syntyä laskutettavia kuluja, jos krediitti loppuu. Budjettihälytys asetetaan ennen ensimmäistä resurssia.
 
 ## Mistä on kyse
 
@@ -73,7 +73,7 @@ Tarvitsemme alla olevat tiedot, jotta voimme suunnitella asennuksen ja mitoittaa
 
 | Kysymys | Vastaus |
 |---|---|
-| Toivottu Azure-alue (ehdotus: Sweden Central tai North Europe, lähellä Suomea) | |
+| Toivottu Azure-alue (ehdotus: Sweden Central tai North Europe, lähellä Suomea) | Sweden Central (päätetty 31.10.2026) |
 | Onko tilauksessa käytäntöjä (Azure Policy), jotka rajoittavat palveluita tai alueita? | Ei löytynyt |
 | Onko tilauksessa jo resursseja, joihin ei saa koskea? | |
 | Onko kuukausibudjetille yläraja? | |
@@ -81,7 +81,7 @@ Tarvitsemme alla olevat tiedot, jotta voimme suunnitella asennuksen ja mitoittaa
 
 ## 6. Hyväksyntä
 
-Sovellusta varten luotaisiin seuraavat resurssit erikseen staging- ja tuotantoympäristölle. Kaikki tulevat omiin resurssiryhmiinsä ja pienimmille riittäville tasoille:
+Sovellusta varten luotaisiin seuraavat resurssit staging- ja tuotantoympäristölle. Kaikki tulevat pienimmille riittäville tasoille. Kustannusten vuoksi molemmat ympäristöt käyttävät yhtä PostgreSQL-palvelinta, jossa on erillinen tietokanta ja käyttäjä kummallekin (päätetty 31.10.2026):
 
 - Azure Container Apps (sovellus)
 - Azure Database for PostgreSQL Flexible Server (tietokanta, automaattiset varmuuskopiot)
