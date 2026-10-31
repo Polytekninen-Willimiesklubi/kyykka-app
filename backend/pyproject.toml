@@ -27,7 +27,7 @@ dependencies = [
     "sqlalchemy-stubs==0.4",
     "starlette==1.7.0",
     "types-aiofiles==25.1.0.20251011",
-    "types-passlib==1.7.7.20241221",
+    "types-passlib==1.7.7.20260211",
     "types-simplejson==4.1.0.20260724",
     "uvicorn==0.54.0",
 ]
