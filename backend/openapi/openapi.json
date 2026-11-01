@@ -389,6 +389,61 @@
         "title": "ClubsResponse",
         "type": "object"
       },
+      "ColumnMapping": {
+        "description": "Column indexes (0-based) of the parsed header row.",
+        "properties": {
+          "captain_column": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captain Column"
+          },
+          "phone_column": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone Column"
+          },
+          "short_name_column": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Name Column"
+          },
+          "team_name_columns": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "Team Name Columns",
+            "type": "array"
+          }
+        },
+        "required": [
+          "team_name_columns",
+          "short_name_column",
+          "captain_column",
+          "phone_column"
+        ],
+        "title": "ColumnMapping",
+        "type": "object"
+      },
       "ConfirmResultBody": {
         "properties": {
           "version": {
@@ -458,6 +513,30 @@
           "data"
         ],
         "title": "CourtsResponse",
+        "type": "object"
+      },
+      "DataResponse_ImportPreview_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ImportPreview"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[ImportPreview]",
+        "type": "object"
+      },
+      "DataResponse_ImportResult_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ImportResult"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[ImportResult]",
         "type": "object"
       },
       "DataResponse_KyykkaTournamentConfig_": {
@@ -789,6 +868,229 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "ImportBody": {
+        "properties": {
+          "allow_duplicates": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5000,
+            "title": "Allow Duplicates",
+            "type": "array"
+          },
+          "mapping": {
+            "$ref": "#/components/schemas/ColumnMapping"
+          },
+          "selected": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5000,
+            "title": "Selected",
+            "type": "array"
+          },
+          "text": {
+            "maxLength": 1000000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "mapping",
+          "selected",
+          "allow_duplicates"
+        ],
+        "title": "ImportBody",
+        "type": "object"
+      },
+      "ImportCandidate": {
+        "properties": {
+          "captain_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captain Name"
+          },
+          "issues": {
+            "items": {
+              "enum": [
+                "missing_name",
+                "name_too_long",
+                "duplicate_existing",
+                "duplicate_in_file",
+                "duplicate_short_name",
+                "missing_short_name",
+                "missing_captain",
+                "missing_phone",
+                "short_name_dropped",
+                "captain_dropped",
+                "phone_dropped"
+              ],
+              "type": "string"
+            },
+            "title": "Issues",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "row_number": {
+            "title": "Row Number",
+            "type": "integer"
+          },
+          "short_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Name"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "warning",
+              "duplicate",
+              "invalid"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "row_number",
+          "name",
+          "short_name",
+          "captain_name",
+          "phone",
+          "status",
+          "issues"
+        ],
+        "title": "ImportCandidate",
+        "type": "object"
+      },
+      "ImportPreview": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/ImportCandidate"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "existing_team_count": {
+            "title": "Existing Team Count",
+            "type": "integer"
+          },
+          "headers": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Headers",
+            "type": "array"
+          },
+          "mapping": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ColumnMapping"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "registration_format": {
+            "enum": [
+              "single_team",
+              "multi_team"
+            ],
+            "title": "Registration Format",
+            "type": "string"
+          },
+          "team_count": {
+            "title": "Team Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "registration_format",
+          "headers",
+          "mapping",
+          "candidates",
+          "existing_team_count",
+          "team_count"
+        ],
+        "title": "ImportPreview",
+        "type": "object"
+      },
+      "ImportPreviewBody": {
+        "properties": {
+          "mapping": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ColumnMapping"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "maxLength": 1000000,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "mapping"
+        ],
+        "title": "ImportPreviewBody",
+        "type": "object"
+      },
+      "ImportResult": {
+        "properties": {
+          "team_names": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Team Names",
+            "type": "array"
+          }
+        },
+        "required": [
+          "team_names"
+        ],
+        "title": "ImportResult",
         "type": "object"
       },
       "KyykkaPreset": {
@@ -4215,7 +4517,7 @@
     }
   },
   "info": {
-    "description": "\n### Description\nThis API allows you to do everything the frontend of [Bracket](https://github.com/evroon/bracket)\nallows you to do (the frontend uses this API as well).\n\nFore more information, see the [documentation](https://docs.bracketapp.nl).\n\n### Table of Contents\n*(links only work for [ReDoc](https://api.bracketapp.nl/redoc), not for Swagger UI)*\n\n- [Auth](#tag/Auth)\n\n- [Clubs](#tag/Clubs)\n\n- [Courts](#tag/Courts)\n\n- [Internals](#tag/Internals)\n\n- [Matches](#tag/Matches)\n\n- [Players](#tag/Players)\n\n- [Rankings](#tag/Rankings)\n\n- [Rounds](#tag/Rounds)\n\n- [Stage Items](#tag/Stage-Items)\n\n- [Stage Item Inputs](#tag/Stage-Item-Inputs)\n\n- [Stages](#tag/Stages)\n\n- [Teams](#tag/Teams)\n\n- [Tournaments](#tag/Tournaments)\n\n- [Users](#tag/Users)\n\n- [Kyykk\u00e4](#tag/Kyykk\u00e4)\n\n- [Kyykk\u00e4 teams](#tag/Kyykk\u00e4-teams)\n\n- [Kyykk\u00e4 results](#tag/Kyykk\u00e4-results)\n\n- [Kyykk\u00e4 audit](#tag/Kyykk\u00e4-audit)\n\n### Links\nGitHub: <https://github.com/evroon/bracket>\n\nDocs: <https://docs.bracketapp.nl>\n\nDemo: <https://www.bracketapp.nl/demo>\n\nAPI docs (Redoc): <https://api.bracketapp.nl/redoc>\n\nAPI docs (Swagger UI): <https://api.bracketapp.nl/docs>\n",
+    "description": "\n### Description\nThis API allows you to do everything the frontend of [Bracket](https://github.com/evroon/bracket)\nallows you to do (the frontend uses this API as well).\n\nFore more information, see the [documentation](https://docs.bracketapp.nl).\n\n### Table of Contents\n*(links only work for [ReDoc](https://api.bracketapp.nl/redoc), not for Swagger UI)*\n\n- [Auth](#tag/Auth)\n\n- [Clubs](#tag/Clubs)\n\n- [Courts](#tag/Courts)\n\n- [Internals](#tag/Internals)\n\n- [Matches](#tag/Matches)\n\n- [Players](#tag/Players)\n\n- [Rankings](#tag/Rankings)\n\n- [Rounds](#tag/Rounds)\n\n- [Stage Items](#tag/Stage-Items)\n\n- [Stage Item Inputs](#tag/Stage-Item-Inputs)\n\n- [Stages](#tag/Stages)\n\n- [Teams](#tag/Teams)\n\n- [Tournaments](#tag/Tournaments)\n\n- [Users](#tag/Users)\n\n- [Kyykk\u00e4](#tag/Kyykk\u00e4)\n\n- [Kyykk\u00e4 teams](#tag/Kyykk\u00e4-teams)\n\n- [Kyykk\u00e4 results](#tag/Kyykk\u00e4-results)\n\n- [Kyykk\u00e4 audit](#tag/Kyykk\u00e4-audit)\n\n- [Kyykk\u00e4 team import](#tag/Kyykk\u00e4-team-import)\n\n### Links\nGitHub: <https://github.com/evroon/bracket>\n\nDocs: <https://docs.bracketapp.nl>\n\nDemo: <https://www.bracketapp.nl/demo>\n\nAPI docs (Redoc): <https://api.bracketapp.nl/redoc>\n\nAPI docs (Swagger UI): <https://api.bracketapp.nl/docs>\n",
     "license": {
       "name": "AGPL-3.0",
       "url": "https://www.gnu.org/licenses/agpl-3.0.en.html"
@@ -5775,6 +6077,122 @@
         "summary": "Update Tournament Status",
         "tags": [
           "Kyykk\u00e4"
+        ]
+      }
+    },
+    "/tournaments/{tournament_id}/kyykka/team_import": {
+      "post": {
+        "description": "Import the selected teams and give them PINs, all or nothing.\n\nThe text is parsed and validated again here: the preview is only a suggestion to the admin.",
+        "operationId": "import_teams_tournaments__tournament_id__kyykka_team_import_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_ImportResult_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Import Teams",
+        "tags": [
+          "Kyykk\u00e4 team import"
+        ]
+      }
+    },
+    "/tournaments/{tournament_id}/kyykka/team_import/preview": {
+      "post": {
+        "description": "Nothing is written: the admin reviews the teams and picks which to import.",
+        "operationId": "preview_import_tournaments__tournament_id__kyykka_team_import_preview_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportPreviewBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_ImportPreview_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Preview Import",
+        "tags": [
+          "Kyykk\u00e4 team import"
         ]
       }
     },

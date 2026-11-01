@@ -359,6 +359,7 @@ Periaatteet:
 - Esikatselu ja validointi ennen kirjoitusta: duplikaatit (nimi, lyhenne), pakolliset kentät, pituudet.
 - Ei koskaan suoraan tuotantoon validoimatta. Tallenna kuka tuonnin teki ja milloin.
 - Tuonnin jälkeen: PIN-koodien generointi ja PIN-listan vienti.
+- Toteutus (2026-11-01): `backend/bracket/kyykka/team_import.py` (jäsennys, sarakkeiden ehdotus, tarkistukset), `team_import_routes.py` (esikatselu `POST /tournaments/{id}/kyykka/team_import/preview` ja tuonti `POST /tournaments/{id}/kyykka/team_import`) ja sivu `/tournaments/:id/tuonti`. Tuonti tarkistaa kaiken uudelleen palvelimella, tallentaa kaikki tai ei mitään, ei ylitä turnauksen joukkuemäärää ja hylkää toistetun pyynnön (duplikaatit tuodaan vain, jos admin valitsi ne erikseen). Liitetty teksti käsitellään muistissa, eikä sitä tallenneta.
 
 ---
 
