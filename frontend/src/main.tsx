@@ -42,6 +42,7 @@ import TeamsPage from './pages/tournaments/[id]/teams';
 import UserPage from './pages/user';
 import TeamMatchPage from './pages/kyykka/team_match';
 import AuditPage from './pages/tournaments/[id]/audit';
+import StandingsPage from './pages/tournaments/[id]/standings';
 import TeamImportPage from './pages/tournaments/[id]/team_import';
 
 // Dates in Finnish by default, like the rest of the UI.
@@ -111,6 +112,7 @@ createRoot(document.getElementById('root')!).render(
                     <Route path="rankings" element={<RankingsPage />} />
                     <Route path="settings" element={<SettingsPage />} />
                     <Route path="results" element={<ResultsPage />} />
+                    <Route path="sarjataulukot" element={<StandingsPage />} />
                     <Route path="loki" element={<AuditPage />} />
                     <Route path="stages">
                       <Route index element={<StagesPage />} />

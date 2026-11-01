@@ -14,6 +14,7 @@ from bracket.utils.types import JsonDict
 from tests.integration_tests.api.kyykka_shared import (
     add_teams,
     created_tournament,
+    finish_group_stage,
     generate_pins,
     request,
     set_status,
@@ -374,6 +375,7 @@ async def test_going_back_a_stage_discards_kyykka_results(
         semi = await setup.match("Alfa", "Beta", kind="playoff")
         _, body = await submit(setup, "Alfa", semi["match_id"], scores((10, 10), (30, 30)))
         await answer(setup, "Beta", semi["match_id"], "confirm", body["data"]["result_version"])
+        await finish_group_stage(setup.tournament_id)
         for direction in ("next", "next"):  # no stage active -> group stage -> playoffs
             await send_auth_request(
                 HTTPMethod.POST,

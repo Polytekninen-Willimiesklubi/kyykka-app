@@ -269,6 +269,14 @@ Algoritmi:
    - Päätös kirjataan audit-lokiin (kuka, milloin).
 5. Jos OKA erottelee vain osan kolmen tai useamman joukkueen tasaryhmästä ja jäljelle jää tasan kaksi joukkuetta, niiden järjestyksen ratkaisee ensin **keskinäinen ottelu**. Jos sekin päättyi tasan, ne menevät admin-päätökseen. (Päätetty 2026-11-01.)
 
+**Päätetty 2026-11-01:**
+- Admin-päätös vaaditaan vain, kun ratkaisematon tasatilanne vaikuttaa jatkoon pääsyyn tai jatkopaikkaan (tasatilanne alkaa jollain jatkoon oikeuttavalla sijalla). Alemmat tasatilanteet näytetään jaettuna sijana.
+- Tasatilanne ratkaistaan vasta, kun lohkon kaikki ottelut ovat `Final`. Kesken olevassa lohkossa tasatilanteet näytetään jaettuina sijoina.
+- Pudotuspelejä ei voi aloittaa, ennen kuin kaikki lohko-ottelut ovat `Final` ja jatkoon pääsyyn vaikuttavat tasatilanteet on ratkaistu.
+- Adminin päätös pätee täsmälleen samaan tasan olevien joukkueiden joukkoon. Jos tulos muuttuu ja tasatilanne muuttuu, päätös ei päde, ja lohko vaatii uuden päätöksen. Jos täsmälleen sama tasatilanne syntyy uudelleen, aiempi päätös pätee taas.
+- OKA verrataan tarkkoina murtolukuina ja näytetään kahdella desimaalilla.
+- Toteutus: `backend/bracket/kyykka/standings.py` (säännöt), `standings_service.py` ja `standings_routes.py`; admin-sivu `/tournaments/:id/sarjataulukot`, joukkueen sivulla oma lohko ja muut lohkot. Pudotuspelipaikat ("Lohko A, sija 1") täytetään tällä järjestyksellä.
+
 Epätasaisten lohkojen vaikutus:
 - OKA on keskiarvo, joten se on vertailukelpoinen eri kokoisissa lohkoissa.
 - Sarjapisteet **eivät** ole vertailukelpoisia eri kokoisten lohkojen välillä (isommassa lohkossa pelataan enemmän otteluita). Siksi lohkojen välinen vertailu (esim. paras toinen -sijat) ei saa perustua raakoihin sarjapisteisiin. **[AVOIN]** Jos eri kokoisista lohkoista tarvitaan lohkojen välinen vertailu, sääntö on päätettävä erikseen.

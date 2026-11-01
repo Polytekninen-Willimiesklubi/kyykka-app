@@ -6,6 +6,7 @@ from bracket.database import database
 from bracket.kyykka.audit import ADMIN, write_audit
 from bracket.kyykka.result_service import discard_results_of_stage_items
 from bracket.kyykka.stage_guard import ensure_results_discard_confirmed
+from bracket.kyykka.standings_service import ensure_groups_decided, is_kyykka_tournament
 from bracket.logic.scheduling.builder import determine_available_inputs
 from bracket.logic.scheduling.handle_stage_activation import (
     get_updates_to_inputs_in_activated_stage,
@@ -14,6 +15,7 @@ from bracket.logic.scheduling.handle_stage_activation import (
 )
 from bracket.logic.subscriptions import check_requirement
 from bracket.models.db.stage import Stage, StageActivateBody, StageUpdateBody
+from bracket.models.db.stage_item import StageType
 from bracket.models.db.tournament import Tournament
 from bracket.models.db.user import UserPublic
 from bracket.models.db.util import StageWithStageItems
@@ -136,6 +138,13 @@ async def activate_next_stage(
     deactivated_stage = next((stage for stage in stages if stage.is_active), None)
 
     if stage_body.direction == "next":
+        # Kyykkä: the playoffs are formed only from complete groups without open ties.
+        if (
+            deactivated_stage is not None
+            and any(item.type is StageType.ROUND_ROBIN for item in deactivated_stage.stage_items)
+            and await is_kyykka_tournament(tournament_id)
+        ):
+            await ensure_groups_decided(tournament_id)
         await update_matches_in_activated_stage(tournament_id, new_active_stage_id)
     else:
         if deactivated_stage:

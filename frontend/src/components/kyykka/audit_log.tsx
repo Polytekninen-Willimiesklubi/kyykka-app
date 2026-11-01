@@ -27,6 +27,7 @@ const KNOWN_ACTIONS = [
   'team_profile_updated',
   'registration_format_changed',
   'teams_imported',
+  'standing_decided',
 ];
 
 const PROFILE_FIELD_LABELS: Record<string, string> = {
@@ -89,6 +90,8 @@ export function auditDetail(t: Translator, entry: AuditEntry): string {
       return `${after.team_name ?? ''}: ${(after.fields ?? [])
         .map((field: string) => t(PROFILE_FIELD_LABELS[field] ?? field))
         .join(', ')}`;
+    case 'standing_decided':
+      return `${after.group_name ?? ''}: ${(after.team_names ?? []).join(', ')}`;
     case 'registration_format_changed':
       return `${t(`registration_format_${before.registration_format}`)} → ${t(
         `registration_format_${after.registration_format}`,

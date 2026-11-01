@@ -8,6 +8,7 @@ import {
   IconCalendar,
   IconDots,
   IconHistory,
+  IconListNumbers,
   IconHome,
   IconScoreboard,
   IconSettings,
@@ -144,6 +145,11 @@ export function TournamentLinks({ tournament_id }: any) {
       icon: IconBrackets,
       label: capitalize(t('results_title')),
       link: `${tm_prefix}/results`,
+    },
+    {
+      icon: IconListNumbers,
+      label: t('standings_title'),
+      link: `${tm_prefix}/sarjataulukot`,
     },
     {
       icon: IconScoreboard,

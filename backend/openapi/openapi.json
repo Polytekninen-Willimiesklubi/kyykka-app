@@ -623,6 +623,18 @@
         "title": "DataResponse[TeamPin]",
         "type": "object"
       },
+      "DataResponse_TeamStandings_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TeamStandings"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[TeamStandings]",
+        "type": "object"
+      },
       "DataResponse_TeamView_": {
         "properties": {
           "data": {
@@ -665,6 +677,22 @@
           "data"
         ],
         "title": "DataResponse[list[AuditEntry]]",
+        "type": "object"
+      },
+      "DataResponse_list_GroupStandingView__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/GroupStandingView"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[list[GroupStandingView]]",
         "type": "object"
       },
       "DataResponse_list_KyykkaPreset__": {
@@ -855,6 +883,63 @@
           "players"
         ],
         "title": "FullTeamWithPlayers",
+        "type": "object"
+      },
+      "GroupStandingView": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "qualifiers": {
+            "title": "Qualifiers",
+            "type": "integer"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/StandingRowView"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "stage_item_id": {
+            "title": "Stage Item Id",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "in_progress",
+              "complete",
+              "needs_admin_decision"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "ties_to_decide": {
+            "items": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "title": "Ties To Decide",
+            "type": "array"
+          },
+          "unfinished_matches": {
+            "title": "Unfinished Matches",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stage_item_id",
+          "name",
+          "status",
+          "qualifiers",
+          "unfinished_matches",
+          "rows",
+          "ties_to_decide"
+        ],
+        "title": "GroupStandingView",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -3497,6 +3582,99 @@
         "title": "StagesWithStageItemsResponse",
         "type": "object"
       },
+      "StandingRowView": {
+        "properties": {
+          "decided_by": {
+            "enum": [
+              "points",
+              "head_to_head",
+              "oka",
+              "admin"
+            ],
+            "title": "Decided By",
+            "type": "string"
+          },
+          "draws": {
+            "title": "Draws",
+            "type": "integer"
+          },
+          "game_points": {
+            "title": "Game Points",
+            "type": "integer"
+          },
+          "losses": {
+            "title": "Losses",
+            "type": "integer"
+          },
+          "oka": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Oka"
+          },
+          "played": {
+            "title": "Played",
+            "type": "integer"
+          },
+          "points": {
+            "title": "Points",
+            "type": "integer"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "shared": {
+            "title": "Shared",
+            "type": "boolean"
+          },
+          "short_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Name"
+          },
+          "team_id": {
+            "title": "Team Id",
+            "type": "integer"
+          },
+          "team_name": {
+            "title": "Team Name",
+            "type": "string"
+          },
+          "wins": {
+            "title": "Wins",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "team_id",
+          "position",
+          "shared",
+          "played",
+          "wins",
+          "draws",
+          "losses",
+          "points",
+          "game_points",
+          "oka",
+          "decided_by",
+          "team_name",
+          "short_name"
+        ],
+        "title": "StandingRowView",
+        "type": "object"
+      },
       "SubmitResultBody": {
         "properties": {
           "idempotency_key": {
@@ -3994,6 +4172,27 @@
         "title": "TeamProfile",
         "type": "object"
       },
+      "TeamStandings": {
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/GroupStandingView"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "team_id": {
+            "title": "Team Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "team_id",
+          "groups"
+        ],
+        "title": "TeamStandings",
+        "type": "object"
+      },
       "TeamView": {
         "properties": {
           "matches": {
@@ -4040,6 +4239,24 @@
           "data"
         ],
         "title": "TeamsWithPlayersResponse",
+        "type": "object"
+      },
+      "TieDecisionBody": {
+        "properties": {
+          "team_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "maxItems": 128,
+            "minItems": 2,
+            "title": "Team Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "team_ids"
+        ],
+        "title": "TieDecisionBody",
         "type": "object"
       },
       "Token": {
@@ -4509,7 +4726,7 @@
         "flows": {
           "password": {
             "scopes": {},
-            "tokenUrl": "token"
+            "tokenUrl": "kyykka/team/login"
           }
         },
         "type": "oauth2"
@@ -4517,7 +4734,7 @@
     }
   },
   "info": {
-    "description": "\n### Description\nThis API allows you to do everything the frontend of [Bracket](https://github.com/evroon/bracket)\nallows you to do (the frontend uses this API as well).\n\nFore more information, see the [documentation](https://docs.bracketapp.nl).\n\n### Table of Contents\n*(links only work for [ReDoc](https://api.bracketapp.nl/redoc), not for Swagger UI)*\n\n- [Auth](#tag/Auth)\n\n- [Clubs](#tag/Clubs)\n\n- [Courts](#tag/Courts)\n\n- [Internals](#tag/Internals)\n\n- [Matches](#tag/Matches)\n\n- [Players](#tag/Players)\n\n- [Rankings](#tag/Rankings)\n\n- [Rounds](#tag/Rounds)\n\n- [Stage Items](#tag/Stage-Items)\n\n- [Stage Item Inputs](#tag/Stage-Item-Inputs)\n\n- [Stages](#tag/Stages)\n\n- [Teams](#tag/Teams)\n\n- [Tournaments](#tag/Tournaments)\n\n- [Users](#tag/Users)\n\n- [Kyykk\u00e4](#tag/Kyykk\u00e4)\n\n- [Kyykk\u00e4 teams](#tag/Kyykk\u00e4-teams)\n\n- [Kyykk\u00e4 results](#tag/Kyykk\u00e4-results)\n\n- [Kyykk\u00e4 audit](#tag/Kyykk\u00e4-audit)\n\n- [Kyykk\u00e4 team import](#tag/Kyykk\u00e4-team-import)\n\n### Links\nGitHub: <https://github.com/evroon/bracket>\n\nDocs: <https://docs.bracketapp.nl>\n\nDemo: <https://www.bracketapp.nl/demo>\n\nAPI docs (Redoc): <https://api.bracketapp.nl/redoc>\n\nAPI docs (Swagger UI): <https://api.bracketapp.nl/docs>\n",
+    "description": "\n### Description\nThis API allows you to do everything the frontend of [Bracket](https://github.com/evroon/bracket)\nallows you to do (the frontend uses this API as well).\n\nFore more information, see the [documentation](https://docs.bracketapp.nl).\n\n### Table of Contents\n*(links only work for [ReDoc](https://api.bracketapp.nl/redoc), not for Swagger UI)*\n\n- [Auth](#tag/Auth)\n\n- [Clubs](#tag/Clubs)\n\n- [Courts](#tag/Courts)\n\n- [Internals](#tag/Internals)\n\n- [Matches](#tag/Matches)\n\n- [Players](#tag/Players)\n\n- [Rankings](#tag/Rankings)\n\n- [Rounds](#tag/Rounds)\n\n- [Stage Items](#tag/Stage-Items)\n\n- [Stage Item Inputs](#tag/Stage-Item-Inputs)\n\n- [Stages](#tag/Stages)\n\n- [Teams](#tag/Teams)\n\n- [Tournaments](#tag/Tournaments)\n\n- [Users](#tag/Users)\n\n- [Kyykk\u00e4](#tag/Kyykk\u00e4)\n\n- [Kyykk\u00e4 teams](#tag/Kyykk\u00e4-teams)\n\n- [Kyykk\u00e4 results](#tag/Kyykk\u00e4-results)\n\n- [Kyykk\u00e4 audit](#tag/Kyykk\u00e4-audit)\n\n- [Kyykk\u00e4 team import](#tag/Kyykk\u00e4-team-import)\n\n- [Kyykk\u00e4 standings](#tag/Kyykk\u00e4-standings)\n\n### Links\nGitHub: <https://github.com/evroon/bracket>\n\nDocs: <https://docs.bracketapp.nl>\n\nDemo: <https://www.bracketapp.nl/demo>\n\nAPI docs (Redoc): <https://api.bracketapp.nl/redoc>\n\nAPI docs (Swagger UI): <https://api.bracketapp.nl/docs>\n",
     "license": {
       "name": "AGPL-3.0",
       "url": "https://www.gnu.org/licenses/agpl-3.0.en.html"
@@ -4983,6 +5200,33 @@
         "summary": "Get Team View",
         "tags": [
           "Kyykk\u00e4 teams"
+        ]
+      }
+    },
+    "/kyykka/team/standings": {
+      "get": {
+        "description": "All groups of the team's own series; standings are public information.",
+        "operationId": "get_team_standings_kyykka_team_standings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_TeamStandings_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Team Standings",
+        "tags": [
+          "Kyykk\u00e4 standings"
         ]
       }
     },
@@ -6019,6 +6263,120 @@
         "summary": "Update Registration Format",
         "tags": [
           "Kyykk\u00e4"
+        ]
+      }
+    },
+    "/tournaments/{tournament_id}/kyykka/standings": {
+      "get": {
+        "operationId": "get_standings_tournaments__tournament_id__kyykka_standings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_list_GroupStandingView__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Standings",
+        "tags": [
+          "Kyykk\u00e4 standings"
+        ]
+      }
+    },
+    "/tournaments/{tournament_id}/kyykka/standings/{stage_item_id}/decision": {
+      "put": {
+        "description": "Order the teams of an unresolved tie (spec section 6). The system never draws lots.\n\nAllowed only for a tie that currently needs a decision, i.e. in a complete group.",
+        "operationId": "decide_tie_tournaments__tournament_id__kyykka_standings__stage_item_id__decision_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "stage_item_id",
+            "required": true,
+            "schema": {
+              "title": "Stage Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TieDecisionBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Decide Tie",
+        "tags": [
+          "Kyykk\u00e4 standings"
         ]
       }
     },

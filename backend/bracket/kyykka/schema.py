@@ -202,3 +202,27 @@ FOR EACH ROW EXECUTE FUNCTION kyykka_audit_log_append_only();
 """
 
 event.listen(kyykka_audit_log, "after_create", DDL(AUDIT_LOG_APPEND_ONLY_SQL))
+
+# The admin's order of teams in an unresolved group tie (spec section 6). Append-only: the newest
+# decision for the same set of tied teams applies, and only while exactly that tie exists.
+kyykka_standing_override = Table(
+    "kyykka_standing_override",
+    metadata,
+    Column("id", BigInteger, primary_key=True, autoincrement=True),
+    Column(
+        "tournament_id",
+        BigInteger,
+        ForeignKey("tournaments.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    ),
+    Column(
+        "stage_item_id",
+        BigInteger,
+        ForeignKey("stage_items.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    ),
+    Column("team_ids", JSONB, nullable=False),
+    Column("created", DateTimeTZ, nullable=False, server_default=func.now()),
+)

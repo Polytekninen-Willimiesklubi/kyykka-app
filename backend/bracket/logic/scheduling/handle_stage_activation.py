@@ -4,6 +4,7 @@ from fastapi import HTTPException
 from pydantic import BaseModel
 from starlette import status
 
+from bracket.kyykka.standings_service import get_group_orders, is_kyykka_tournament
 from bracket.logic.ranking.calculation import (
     determine_team_ranking_for_stage_item,
 )
@@ -85,19 +86,38 @@ async def get_team_update_for_input(
     )
 
 
+def _in_kyykka_order(
+    ranking: list[tuple[StageItemInputId, TeamStatistics]],
+    position: dict[StageItemInputId, int],
+) -> list[tuple[StageItemInputId, TeamStatistics]]:
+    return sorted(ranking, key=lambda entry: position.get(entry[0], len(position)))
+
+
 async def get_team_rankings_lookup_for_tournament(
     tournament_id: TournamentId, stages: list[StageWithStageItems]
 ) -> StageItemXTeamRanking:
     stage_items = {
         stage_item.id: stage_item for stage in stages for stage_item in stage.stage_items
     }
-    return {
+    rankings = {
         stage_item_id: determine_team_ranking_for_stage_item(
             stage_item,
             assert_some(await get_ranking_for_stage_item(tournament_id, stage_item.id)),
         )
         for stage_item_id, stage_item in stage_items.items()
     }
+    # Kyykkä: Bracket sorts by points only, so ties would come out in arbitrary order. Groups are
+    # ordered by the Kyykkä tie-break rules instead (spec section 6, bracket/kyykka/standings.py).
+    if await is_kyykka_tournament(tournament_id):
+        for stage_item_id, order in (await get_group_orders(tournament_id)).items():
+            position = {
+                stage_item_input.id: order.index(stage_item_input.team_id)
+                for stage_item_input in stage_items[stage_item_id].inputs
+                if isinstance(stage_item_input, StageItemInputFinal)
+                and stage_item_input.team_id in order
+            }
+            rankings[stage_item_id] = _in_kyykka_order(rankings[stage_item_id], position)
+    return rankings
 
 
 async def get_updates_to_inputs_in_activated_stage(
