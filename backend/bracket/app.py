@@ -18,6 +18,7 @@ from bracket.database import database
 from bracket.kyykka import audit_routes as kyykka_audit_routes
 from bracket.kyykka import result_routes as kyykka_result_routes
 from bracket.kyykka import routes as kyykka_routes
+from bracket.kyykka import team_import_routes as kyykka_team_import_routes
 from bracket.kyykka import team_routes as kyykka_team_routes
 from bracket.kyykka.admin_account import ensure_admin_account
 from bracket.models.metrics import RequestDefinition, get_request_metrics
@@ -89,6 +90,7 @@ routers = {
     "Kyykkä teams": kyykka_team_routes.router,
     "Kyykkä results": kyykka_result_routes.router,
     "Kyykkä audit": kyykka_audit_routes.router,
+    "Kyykkä team import": kyykka_team_import_routes.router,
 }
 
 table_of_contents = "\n\n".join(

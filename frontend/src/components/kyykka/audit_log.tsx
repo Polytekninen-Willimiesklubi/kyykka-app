@@ -26,6 +26,7 @@ const KNOWN_ACTIONS = [
   'stage_reverted',
   'team_profile_updated',
   'registration_format_changed',
+  'teams_imported',
 ];
 
 const PROFILE_FIELD_LABELS: Record<string, string> = {
@@ -76,6 +77,7 @@ export function auditDetail(t: Translator, entry: AuditEntry): string {
     case 'status_changed':
       return `${t(`status_${before.status}`)} → ${t(`status_${after.status}`)}`;
     case 'pins_generated':
+    case 'teams_imported':
       return (after.team_names ?? []).join(', ');
     case 'pin_regenerated':
       return after.team_name ?? '';

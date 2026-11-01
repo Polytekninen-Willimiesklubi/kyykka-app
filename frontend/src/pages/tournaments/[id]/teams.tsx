@@ -1,4 +1,5 @@
-import { Grid, Select, Title } from '@mantine/core';
+import { Button, Grid, Select, Title } from '@mantine/core';
+import { IconTableImport } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -11,6 +12,8 @@ import TournamentLayout from '@pages/tournaments/_tournament_layout';
 import { getStages, getTeamsPaginated } from '@services/adapter';
 import { getStageItemList, getStageItemTeamIdsLookup } from '@services/lookups';
 import TeamPinsCard from '@components/kyykka/team_pins';
+import PreloadLink from '@components/utils/link';
+import { getKyykkaConfig } from '@services/kyykka';
 
 function StageItemSelect({
   groupStageItems,
@@ -44,6 +47,8 @@ export default function TeamsPage() {
   const { tournamentData } = getTournamentIdFromRouter();
   const swrTeamsResponse = getTeamsPaginated(tournamentData.id, tableStateToPagination(tableState));
   const swrStagesResponse = getStages(tournamentData.id);
+  // Only Kyykkä tournaments have the sign-up import (spec section 9).
+  const isKyykka = getKyykkaConfig(tournamentData.id).data != null;
   const stageItemInputLookup = responseIsValid(swrStagesResponse)
     ? getStageItemList(swrStagesResponse)
     : [];
@@ -76,6 +81,19 @@ export default function TeamsPage() {
                 setFilteredStageItemId={setFilteredStageItemId}
               />
             </Grid.Col>
+            {isKyykka && (
+              <Grid.Col span="auto">
+                <Button
+                  component={PreloadLink}
+                  href={`/tournaments/${tournamentData.id}/tuonti`}
+                  variant="light"
+                  size="md"
+                  leftSection={<IconTableImport size={20} />}
+                >
+                  {t('team_import_title')}
+                </Button>
+              </Grid.Col>
+            )}
             <Grid.Col span="auto">
               <TeamCreateModal
                 swrTeamsResponse={swrTeamsResponse}
