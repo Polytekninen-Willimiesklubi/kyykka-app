@@ -119,6 +119,11 @@ def _head_to_head(
 Block = tuple[list[TeamId], DecidedBy]
 
 
+def _one_by_one(teams: list[TeamId], decided_by: DecidedBy) -> list[Block]:
+    """Teams in a decided order, each in its own place."""
+    return [([team], decided_by) for team in teams]
+
+
 def _by_oka(teams: list[TeamId], stats: dict[TeamId, _Stats]) -> list[list[TeamId]]:
     """Teams grouped by equal OKA, best (smallest) first; teams without matches come last."""
     groups: dict[Fraction | None, list[TeamId]] = {}
@@ -137,7 +142,7 @@ def _break_tie(
     if len(teams) == 2:
         winner_first = _head_to_head(teams[0], teams[1], matches)
         if winner_first is not None:
-            return [([winner_first[0]], "head_to_head"), ([winner_first[1]], "head_to_head")]
+            return _one_by_one(winner_first, "head_to_head")
 
     blocks: list[Block] = []
     for level in _by_oka(teams, stats):
@@ -149,7 +154,7 @@ def _break_tie(
             if winner_first is None:
                 blocks.append((level, "oka"))
             else:
-                blocks += [([winner_first[0]], "head_to_head"), ([winner_first[1]], "head_to_head")]
+                blocks += _one_by_one(winner_first, "head_to_head")
         else:
             blocks.append((level, "oka"))
     return blocks
@@ -164,7 +169,7 @@ def _apply_decisions(blocks: list[Block], decisions: Sequence[Sequence[TeamId]])
         if order is None:
             result.append((teams, decided_by))
         else:
-            result += [([team], "admin") for team in order]
+            result += _one_by_one(order, "admin")
     return result
 
 
