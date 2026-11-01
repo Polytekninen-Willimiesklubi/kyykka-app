@@ -114,6 +114,7 @@ async def test_config_is_stored(
         "group_to_playoff_break_min": 60,
         "playoff_round_break_min": 10,
         "timezone": "Europe/Helsinki",
+        "registration_format": "single_team",
     }
 
 
@@ -160,6 +161,12 @@ async def test_presets_endpoint(
 ) -> None:
     response = await send_auth_request(HTTPMethod.GET, "kyykka/presets", auth_context)
     assert [preset["key"] for preset in response["data"]] == ["pro", "normal", "business"]
+    # A company's contact person signs up several teams (decided 2026-11-01).
+    assert [preset["registration_format"] for preset in response["data"]] == [
+        "single_team",
+        "single_team",
+        "multi_team",
+    ]
 
 
 @pytest.mark.asyncio(loop_scope="session")

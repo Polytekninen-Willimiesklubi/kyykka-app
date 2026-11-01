@@ -8,6 +8,7 @@ import PreloadLink from '@components/utils/link';
 import { TeamLoginResult, getRunningTournaments, loginWithPin } from '@services/kyykka_team';
 import { PLAYER_HOME, TEAM_PAGE } from '@services/routes';
 import PlayerLayout from './player_layout';
+import classes from './series_login.module.css';
 
 const ERROR_KEYS: Record<Exclude<TeamLoginResult, 'ok'>, string> = {
   wrong_pin: 'player_pin_wrong',
@@ -56,6 +57,8 @@ export default function SeriesLoginPage() {
           <Text fw={500}>{t('player_pin_title')}</Text>
           <Center>
             <PinInput
+              classNames={{ root: classes.pin }}
+              gap={8}
               length={6}
               size="lg"
               type="number"

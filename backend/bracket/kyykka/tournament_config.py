@@ -17,6 +17,9 @@ MAX_GROUPS = 26  # Groups are named with letters A-Z.
 KyykkaTournamentStatus = Literal["draft", "running", "finished"]
 # Only manual seeding until the seeding rules are decided (spec section 7, [AVOIN]).
 PlayoffSeedingMode = Literal["manual"]
+# How teams sign up (spec section 9, decided 2026-11-01): one team per sign-up, or a contact
+# person (e.g. a company) signs up several teams at once. Decides how the CSV import reads rows.
+RegistrationFormat = Literal["single_team", "multi_team"]
 
 
 class KyykkaPreset(BaseModel):
@@ -25,15 +28,33 @@ class KyykkaPreset(BaseModel):
     team_count: int
     group_count: int
     playoff_qualifiers: int
+    registration_format: RegistrationFormat
 
 
 PRESETS = [
-    KyykkaPreset(key="pro", label="Pro", team_count=14, group_count=2, playoff_qualifiers=8),
     KyykkaPreset(
-        key="normal", label="Normal", team_count=80, group_count=16, playoff_qualifiers=32
+        key="pro",
+        label="Pro",
+        team_count=14,
+        group_count=2,
+        playoff_qualifiers=8,
+        registration_format="single_team",
     ),
     KyykkaPreset(
-        key="business", label="Business", team_count=40, group_count=8, playoff_qualifiers=16
+        key="normal",
+        label="Normal",
+        team_count=80,
+        group_count=16,
+        playoff_qualifiers=32,
+        registration_format="single_team",
+    ),
+    KyykkaPreset(
+        key="business",
+        label="Business",
+        team_count=40,
+        group_count=8,
+        playoff_qualifiers=16,
+        registration_format="multi_team",
     ),
 ]
 
@@ -49,6 +70,7 @@ class KyykkaTournamentSettings(BaseModel):
     first_match_start: datetime_utc
     group_to_playoff_break_min: int = Field(ge=0, le=24 * 60)
     playoff_round_break_min: int = Field(ge=0, le=24 * 60)
+    registration_format: RegistrationFormat = "single_team"
 
     @model_validator(mode="after")
     def check_structure(self) -> Self:

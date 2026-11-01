@@ -25,10 +25,16 @@ from bracket.kyykka.team_access import (
     regenerate_pin,
     team_authenticated,
 )
+from bracket.kyykka.team_profile import (
+    TeamProfile,
+    changed_fields,
+    get_team_profile,
+    save_team_profile,
+)
 from bracket.models.db.team import Team
 from bracket.models.db.user import UserPublic
 from bracket.routes.auth import user_authenticated_for_tournament
-from bracket.routes.models import DataResponse
+from bracket.routes.models import DataResponse, SuccessResponse
 from bracket.routes.util import team_dependency
 from bracket.utils.errors import UniqueIndex, check_unique_constraint_violation
 from bracket.utils.id_types import TeamId, TournamentId
@@ -164,3 +170,29 @@ async def regenerate_team_pin(
         {"team_id": team.id, "team_name": team.name},
     )
     return DataResponse(data=TeamPin(team_id=team.id, team_name=team.name, pin=pin))
+
+
+@router.put(
+    "/tournaments/{tournament_id}/kyykka/teams/{team_id}/profile", response_model=SuccessResponse
+)
+async def update_team_profile(
+    tournament_id: TournamentId,
+    body: TeamProfile,
+    _: UserPublic = Depends(user_authenticated_for_tournament),
+    team: Team = Depends(team_dependency),
+) -> SuccessResponse:
+    async with database.transaction():
+        before = await get_team_profile(team.id)
+        await save_team_profile(tournament_id, team.id, body)
+        changed = changed_fields(before, body)
+        if changed:
+            await write_audit(
+                tournament_id,
+                None,
+                ADMIN,
+                None,
+                "team_profile_updated",
+                None,
+                {"team_id": team.id, "team_name": team.name, "fields": changed},
+            )
+    return SuccessResponse()

@@ -6,12 +6,17 @@ import { KyykkaResult, MatchKind, ResultState } from './kyykka_team';
 
 export const PLAYOFF_SIZES = [2, 4, 8, 16, 32];
 
+/** How teams sign up: one team per sign-up, or a contact person signs up several (spec 9). */
+export type RegistrationFormat = 'single_team' | 'multi_team';
+export const REGISTRATION_FORMATS: RegistrationFormat[] = ['single_team', 'multi_team'];
+
 export interface KyykkaPreset {
   key: string;
   label: string;
   team_count: number;
   group_count: number;
   playoff_qualifiers: number;
+  registration_format: RegistrationFormat;
 }
 
 export interface KyykkaTournamentSettings {
@@ -24,6 +29,7 @@ export interface KyykkaTournamentSettings {
   first_match_start: Dayjs;
   group_to_playoff_break_min: number;
   playoff_round_break_min: number;
+  registration_format: RegistrationFormat;
 }
 
 export interface KyykkaTournamentEstimate {
@@ -93,10 +99,28 @@ export async function createKyykkaTournament(
 
 export type KyykkaTournamentStatus = 'draft' | 'running' | 'finished';
 
-export interface TeamPin {
+export interface TeamProfile {
+  short_name: string | null;
+  captain_name: string | null;
+  phone: string | null;
+}
+
+/** A row of the admin's team list: PIN and the admin-only team details. */
+export interface TeamPin extends TeamProfile {
   team_id: number;
   team_name: string;
   pin: string | null;
+}
+
+/** A PIN in two groups of three, e.g. "229 747": easier to read aloud and type. */
+export function formatPin(pin: string): string {
+  return pin.length === 6 ? `${pin.slice(0, 3)} ${pin.slice(3)}` : pin;
+}
+
+/** Same rule as the backend (bracket/kyykka/team_profile.py). */
+export function isValidPhone(phone: string): boolean {
+  const value = phone.trim();
+  return value === '' || (/^\+?[0-9(][0-9 ()-]*$/.test(value) && /[0-9]/.test(value));
 }
 
 export function getTeamPins(tournament_id: number): SWRResponse<{ data: TeamPin[] }> {
@@ -115,10 +139,29 @@ export async function regenerateTeamPin(tournament_id: number, team_id: number) 
     .catch((response: any) => handleRequestError(response));
 }
 
-export function getKyykkaConfig(
+export async function updateTeamProfile(
   tournament_id: number,
-): SWRResponse<{ data: { status: KyykkaTournamentStatus } }> {
+  team_id: number,
+  profile: TeamProfile,
+) {
+  return createAxios()
+    .put(`tournaments/${tournament_id}/kyykka/teams/${team_id}/profile`, profile)
+    .catch((response: any) => handleRequestError(response));
+}
+
+export function getKyykkaConfig(tournament_id: number): SWRResponse<{
+  data: { status: KyykkaTournamentStatus; registration_format: RegistrationFormat };
+}> {
   return useSWR(`tournaments/${tournament_id}/kyykka/config`, fetcher);
+}
+
+export async function updateRegistrationFormat(
+  tournament_id: number,
+  registration_format: RegistrationFormat,
+) {
+  return createAxios()
+    .put(`tournaments/${tournament_id}/kyykka/registration_format`, { registration_format })
+    .catch((response: any) => handleRequestError(response));
 }
 
 export async function updateKyykkaStatus(tournament_id: number, status: KyykkaTournamentStatus) {

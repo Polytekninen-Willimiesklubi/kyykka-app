@@ -24,7 +24,15 @@ const KNOWN_ACTIONS = [
   'pin_regenerated',
   'tournament_created',
   'stage_reverted',
+  'team_profile_updated',
+  'registration_format_changed',
 ];
+
+const PROFILE_FIELD_LABELS: Record<string, string> = {
+  short_name: 'team_short_name_label',
+  captain_name: 'team_captain_label',
+  phone: 'team_phone_label',
+};
 
 export function formatAuditTime(value: string) {
   return dayjs(value).tz('Europe/Helsinki').format('D.M. HH.mm.ss');
@@ -75,6 +83,14 @@ export function auditDetail(t: Translator, entry: AuditEntry): string {
       return after.name ?? '';
     case 'stage_reverted':
       return before.stage_name ?? '';
+    case 'team_profile_updated':
+      return `${after.team_name ?? ''}: ${(after.fields ?? [])
+        .map((field: string) => t(PROFILE_FIELD_LABELS[field] ?? field))
+        .join(', ')}`;
+    case 'registration_format_changed':
+      return `${t(`registration_format_${before.registration_format}`)} → ${t(
+        `registration_format_${after.registration_format}`,
+      )}`;
     default:
       return '';
   }

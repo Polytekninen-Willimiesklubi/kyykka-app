@@ -23,6 +23,10 @@ from sqlalchemy.sql.sqltypes import BigInteger
 
 from bracket.schema import DateTimeTZ, metadata
 
+SHORT_NAME_MAX_LENGTH = 12
+CAPTAIN_NAME_MAX_LENGTH = 100
+PHONE_MAX_LENGTH = 30
+
 kyykka_rate_limit_events = Table(
     "kyykka_rate_limit_events",
     metadata,
@@ -53,10 +57,34 @@ kyykka_tournament_config = Table(
     Column("group_to_playoff_break_min", Integer, nullable=False),
     Column("playoff_round_break_min", Integer, nullable=False),
     Column("timezone", String, nullable=False, server_default="Europe/Helsinki"),
+    Column("registration_format", String, nullable=False, server_default="single_team"),
     Column("created", DateTimeTZ, nullable=False, server_default=func.now()),
     CheckConstraint(
         "status IN ('draft', 'running', 'finished')", name="ck_kyykka_tournament_config_status"
     ),
+    CheckConstraint(
+        "registration_format IN ('single_team', 'multi_team')",
+        name="ck_kyykka_tournament_config_registration_format",
+    ),
+)
+
+# Team details only the admin sees (spec section 9). Bracket publishes its team list, so the
+# captain and phone number must not be stored on Bracket's teams table.
+kyykka_team_profile = Table(
+    "kyykka_team_profile",
+    metadata,
+    Column("team_id", BigInteger, ForeignKey("teams.id", ondelete="CASCADE"), primary_key=True),
+    Column(
+        "tournament_id",
+        BigInteger,
+        ForeignKey("tournaments.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    ),
+    Column("short_name", String(SHORT_NAME_MAX_LENGTH), nullable=True),
+    Column("captain_name", String(CAPTAIN_NAME_MAX_LENGTH), nullable=True),
+    Column("phone", String(PHONE_MAX_LENGTH), nullable=True),
+    Column("updated", DateTimeTZ, nullable=False, server_default=func.now()),
 )
 
 kyykka_team_access = Table(

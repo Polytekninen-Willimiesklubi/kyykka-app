@@ -47,6 +47,7 @@ import {
 import dayjs from 'dayjs';
 import i18n from '../../../../i18n';
 import { ADMIN_HOME } from '@services/routes';
+import RegistrationFormatCard from '@components/kyykka/registration_format';
 import TournamentStatusCard from '@components/kyykka/tournament_status';
 
 export function TournamentLogo({ tournament }: { tournament: Tournament | null }) {
@@ -367,6 +368,7 @@ export default function SettingsPage() {
     <TournamentLayout tournament_id={tournamentData.id}>
       <Container>
         <TournamentStatusCard tournamentId={tournamentData.id} />
+        <RegistrationFormatCard tournamentId={tournamentData.id} />
         {content}
       </Container>
     </TournamentLayout>
