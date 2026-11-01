@@ -7,6 +7,7 @@ from starlette import status
 from bracket.config import config
 from bracket.database import database
 from bracket.kyykka.audit import ADMIN, write_audit
+from bracket.kyykka.board import Board, get_board
 from bracket.kyykka.rate_limit import (
     TEAM_LOGIN_LIMIT,
     check_rate_limit,
@@ -79,6 +80,12 @@ async def get_running_tournaments() -> DataResponse[list[PublicTournament]]:
         """
     )
     return DataResponse(data=[PublicTournament.model_validate(dict(r._mapping)) for r in rows])
+
+
+@router.get("/kyykka/public/tournaments/{tournament_id}/board", response_model=DataResponse[Board])
+async def get_public_board(tournament_id: TournamentId) -> DataResponse[Board]:
+    """Public results board of a running or finished series; no login (spec section 10)."""
+    return DataResponse(data=await get_board(tournament_id))
 
 
 @router.post("/kyykka/team/login", response_model=DataResponse[TeamLogin])

@@ -17,6 +17,7 @@ import { useNavigate } from 'react-router';
 
 import {
   TeamMatch,
+  TeamSession,
   clearTeamSession,
   formatMatchTime,
   getTeamSession,
@@ -24,7 +25,8 @@ import {
   getTeamView,
 } from '@services/kyykka_team';
 import { StandingsTable } from '@components/kyykka/standings_table';
-import { PLAYER_HOME, teamMatchPath } from '@services/routes';
+import PreloadLink from '@components/utils/link';
+import { PLAYER_HOME, boardPath, teamMatchPath } from '@services/routes';
 import PlayerLayout from './player_layout';
 import { outcome, totals } from '@services/kyykka_results';
 
@@ -126,7 +128,7 @@ function MatchCard({ match }: { match: TeamMatch }) {
 }
 
 /** The own group first, the other groups of the series behind an accordion. */
-function TeamStandings() {
+function TeamStandings({ session }: { session: TeamSession }) {
   const { t } = useTranslation();
   const { data } = getTeamStandings();
   const standings = data?.data;
@@ -138,9 +140,17 @@ function TeamStandings() {
 
   return (
     <>
-      <Title order={4} mt="md">
-        {t('standings_player_title')}
-      </Title>
+      <Group justify="space-between" mt="md">
+        <Title order={4}>{t('standings_player_title')}</Title>
+        <Button
+          component={PreloadLink}
+          href={boardPath(session.tournament_id)}
+          variant="light"
+          size="sm"
+        >
+          {t('board_open')}
+        </Button>
+      </Group>
       {ownGroup != null && (
         <Card withBorder radius="md" padding="sm">
           <StandingsTable group={ownGroup} ownTeamId={standings.team_id} />
@@ -227,7 +237,7 @@ export default function TeamPage() {
           <MatchCard key={match.match_id} match={match} />
         ))}
       </Stack>
-      <TeamStandings />
+      <TeamStandings session={session} />
     </PlayerLayout>
   );
 }

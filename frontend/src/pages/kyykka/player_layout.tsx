@@ -7,11 +7,17 @@ import { ADMIN_HOME, PLAYER_HOME } from '@services/routes';
 
 const SOURCE_CODE_URL = 'https://github.com/Polytekninen-Willimiesklubi/kyykka-app';
 
-/** Mobile first layout for the player pages (spec section 0). */
-export default function PlayerLayout({ children }: { children: React.ReactNode }) {
+/** Mobile first layout for the player pages (spec section 0). The results board is wider. */
+export default function PlayerLayout({
+  children,
+  size = 480,
+}: {
+  children: React.ReactNode;
+  size?: number | string;
+}) {
   const { t } = useTranslation();
   return (
-    <Container size={480} px="md" py="lg">
+    <Container size={size} px="md" py="lg">
       <Stack gap="lg" mih="calc(100vh - 3rem)">
         <Anchor component={PreloadLink} href={PLAYER_HOME} underline="never" c="inherit">
           <Title order={2}>kyykka.app</Title>

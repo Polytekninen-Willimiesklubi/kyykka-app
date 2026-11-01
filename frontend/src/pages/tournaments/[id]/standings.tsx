@@ -1,4 +1,4 @@
-import { ActionIcon, Alert, Button, Card, Group, Stack, Text, Title } from '@mantine/core';
+import { ActionIcon, Alert, Anchor, Button, Card, Group, Stack, Text, Title } from '@mantine/core';
 import { showNotification } from '@mantine/notifications';
 import { IconAlertCircle, IconArrowDown, IconArrowUp } from '@tabler/icons-react';
 import { useState } from 'react';
@@ -8,6 +8,7 @@ import { StandingsTable } from '@components/kyykka/standings_table';
 import { getTournamentIdFromRouter } from '@components/utils/util';
 import TournamentLayout from '@pages/tournaments/_tournament_layout';
 import { GroupStanding, decideTie, getKyykkaStandings } from '@services/kyykka_standings';
+import { boardPath } from '@services/routes';
 
 /** The admin orders the teams of an unresolved tie; the system never draws lots (spec 6). */
 function TieDecision({
@@ -96,6 +97,14 @@ export default function StandingsPage() {
       <Stack gap="md">
         <Title>{t('standings_title')}</Title>
         <Text c="dimmed">{t('standings_description')}</Text>
+        <Group gap="lg">
+          <Anchor href={boardPath(tournamentData.id)} target="_blank">
+            {t('board_open_public')}
+          </Anchor>
+          <Anchor href={`${boardPath(tournamentData.id)}?naytto`} target="_blank">
+            {t('board_open_display')}
+          </Anchor>
+        </Group>
         {groups.length > 0 &&
           (open.length === 0 ? (
             <Alert color="green" radius="md">
