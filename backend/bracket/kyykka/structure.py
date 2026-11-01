@@ -111,6 +111,7 @@ async def create_kyykka_tournament(
                 "group_to_playoff_break_min": settings.group_to_playoff_break_min,
                 "playoff_round_break_min": settings.playoff_round_break_min,
                 "timezone": TIMEZONE,
+                "registration_format": settings.registration_format,
             },
         )
 

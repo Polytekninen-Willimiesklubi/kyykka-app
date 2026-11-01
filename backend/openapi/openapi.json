@@ -809,6 +809,14 @@
             "title": "Playoff Qualifiers",
             "type": "integer"
           },
+          "registration_format": {
+            "enum": [
+              "single_team",
+              "multi_team"
+            ],
+            "title": "Registration Format",
+            "type": "string"
+          },
           "team_count": {
             "title": "Team Count",
             "type": "integer"
@@ -819,9 +827,27 @@
           "label",
           "team_count",
           "group_count",
-          "playoff_qualifiers"
+          "playoff_qualifiers",
+          "registration_format"
         ],
         "title": "KyykkaPreset",
+        "type": "object"
+      },
+      "KyykkaRegistrationFormatBody": {
+        "properties": {
+          "registration_format": {
+            "enum": [
+              "single_team",
+              "multi_team"
+            ],
+            "title": "Registration Format",
+            "type": "string"
+          }
+        },
+        "required": [
+          "registration_format"
+        ],
+        "title": "KyykkaRegistrationFormatBody",
         "type": "object"
       },
       "KyykkaResult": {
@@ -937,6 +963,14 @@
             "title": "Playoff Seeding Mode",
             "type": "string"
           },
+          "registration_format": {
+            "enum": [
+              "single_team",
+              "multi_team"
+            ],
+            "title": "Registration Format",
+            "type": "string"
+          },
           "status": {
             "enum": [
               "draft",
@@ -971,7 +1005,8 @@
           "first_match_start",
           "group_to_playoff_break_min",
           "playoff_round_break_min",
-          "timezone"
+          "timezone",
+          "registration_format"
         ],
         "title": "KyykkaTournamentConfig",
         "type": "object"
@@ -1102,6 +1137,15 @@
             "title": "Playoff Seeding Mode",
             "type": "string"
           },
+          "registration_format": {
+            "default": "single_team",
+            "enum": [
+              "single_team",
+              "multi_team"
+            ],
+            "title": "Registration Format",
+            "type": "string"
+          },
           "team_count": {
             "maximum": 128.0,
             "minimum": 2.0,
@@ -1119,7 +1163,8 @@
           "match_duration_min",
           "first_match_start",
           "group_to_playoff_break_min",
-          "playoff_round_break_min"
+          "playoff_round_break_min",
+          "registration_format"
         ],
         "title": "KyykkaTournamentSettings",
         "type": "object"
@@ -3533,7 +3578,30 @@
         "type": "object"
       },
       "TeamPin": {
+        "description": "A row of the admin's team list: PIN and the admin-only team details (team_profile.py).",
         "properties": {
+          "captain_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captain Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
           "pin": {
             "anyOf": [
               {
@@ -3544,6 +3612,17 @@
               }
             ],
             "title": "Pin"
+          },
+          "short_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Name"
           },
           "team_id": {
             "title": "Team Id",
@@ -3557,9 +3636,60 @@
         "required": [
           "team_id",
           "team_name",
-          "pin"
+          "pin",
+          "short_name",
+          "captain_name",
+          "phone"
         ],
         "title": "TeamPin",
+        "type": "object"
+      },
+      "TeamProfile": {
+        "description": "Every field is optional: the sign-up may lack them, and the admin can add them later.",
+        "properties": {
+          "captain_name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captain Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 30,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "short_name": {
+            "anyOf": [
+              {
+                "maxLength": 12,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Name"
+          }
+        },
+        "required": [
+          "short_name",
+          "captain_name",
+          "phone"
+        ],
+        "title": "TeamProfile",
         "type": "object"
       },
       "TeamView": {
@@ -5532,6 +5662,64 @@
         ]
       }
     },
+    "/tournaments/{tournament_id}/kyykka/registration_format": {
+      "put": {
+        "description": "How teams sign up (spec section 9). Can only change while the tournament is a draft.",
+        "operationId": "update_registration_format_tournaments__tournament_id__kyykka_registration_format_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/KyykkaRegistrationFormatBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Update Registration Format",
+        "tags": [
+          "Kyykk\u00e4"
+        ]
+      }
+    },
     "/tournaments/{tournament_id}/kyykka/status": {
       "put": {
         "description": "Draft, running or finished. Players only see running tournaments (spec section 1.2).",
@@ -5735,6 +5923,72 @@
           }
         ],
         "summary": "Regenerate Team Pin",
+        "tags": [
+          "Kyykk\u00e4 teams"
+        ]
+      }
+    },
+    "/tournaments/{tournament_id}/kyykka/teams/{team_id}/profile": {
+      "put": {
+        "operationId": "update_team_profile_tournaments__tournament_id__kyykka_teams__team_id__profile_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "team_id",
+            "required": true,
+            "schema": {
+              "title": "Team Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamProfile"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Update Team Profile",
         "tags": [
           "Kyykk\u00e4 teams"
         ]

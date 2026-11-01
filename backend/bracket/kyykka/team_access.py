@@ -33,9 +33,14 @@ team_oauth2_scheme = OAuth2PasswordBearer(tokenUrl="kyykka/team/login")
 
 
 class TeamPin(BaseModel):
+    """A row of the admin's team list: PIN and the admin-only team details (team_profile.py)."""
+
     team_id: TeamId
     team_name: str
     pin: str | None
+    short_name: str | None = None
+    captain_name: str | None = None
+    phone: str | None = None
 
 
 class TeamSession(BaseModel):
@@ -79,9 +84,11 @@ def generate_pin(taken: set[str]) -> str:
 async def get_team_pins(tournament_id: TournamentId) -> list[TeamPin]:
     rows = await database.fetch_all(
         """
-        SELECT teams.id AS team_id, teams.name AS team_name, access.pin
+        SELECT teams.id AS team_id, teams.name AS team_name, access.pin,
+            profile.short_name, profile.captain_name, profile.phone
         FROM teams
         LEFT JOIN kyykka_team_access access ON access.team_id = teams.id
+        LEFT JOIN kyykka_team_profile profile ON profile.team_id = teams.id
         WHERE teams.tournament_id = :tournament_id
         ORDER BY teams.name, teams.id
         """,

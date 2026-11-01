@@ -15,6 +15,7 @@ from bracket.kyykka.tournament_config import (
     KyykkaTournamentSettings,
     KyykkaTournamentStatus,
     PlayoffSeedingMode,
+    RegistrationFormat,
     estimate_schedule,
 )
 from bracket.models.db.user import UserPublic
@@ -38,6 +39,7 @@ class KyykkaTournamentConfig(BaseModel):
     group_to_playoff_break_min: int
     playoff_round_break_min: int
     timezone: str
+    registration_format: RegistrationFormat
 
 
 class KyykkaTournamentCreated(BaseModel):
@@ -136,4 +138,59 @@ async def update_tournament_status(
                 {"status": previous},
                 {"status": body.status},
             )
+    return SuccessResponse()
+
+
+class KyykkaRegistrationFormatBody(BaseModel):
+    registration_format: RegistrationFormat
+
+
+@router.put(
+    "/tournaments/{tournament_id}/kyykka/registration_format", response_model=SuccessResponse
+)
+async def update_registration_format(
+    tournament_id: TournamentId,
+    body: KyykkaRegistrationFormatBody,
+    _: UserPublic = Depends(user_authenticated_for_tournament),
+) -> SuccessResponse:
+    """How teams sign up (spec section 9). Can only change while the tournament is a draft."""
+    async with database.transaction():
+        row = await database.fetch_one(
+            """
+            SELECT status, registration_format FROM kyykka_tournament_config
+            WHERE tournament_id = :tournament_id FOR UPDATE
+            """,
+            values={"tournament_id": tournament_id},
+        )
+        if row is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Tournament {tournament_id} has no Kyykkä configuration",
+            )
+        if row["registration_format"] == body.registration_format:
+            return SuccessResponse()
+        if row["status"] != "draft":
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="The registration format can only change while the tournament is a draft",
+            )
+        await database.execute(
+            """
+            UPDATE kyykka_tournament_config SET registration_format = :registration_format
+            WHERE tournament_id = :tournament_id
+            """,
+            values={
+                "registration_format": body.registration_format,
+                "tournament_id": tournament_id,
+            },
+        )
+        await write_audit(
+            tournament_id,
+            None,
+            ADMIN,
+            None,
+            "registration_format_changed",
+            {"registration_format": row["registration_format"]},
+            {"registration_format": body.registration_format},
+        )
     return SuccessResponse()

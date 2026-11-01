@@ -29,6 +29,8 @@ import {
   KyykkaTournamentEstimate,
   KyykkaTournamentSettings,
   PLAYOFF_SIZES,
+  REGISTRATION_FORMATS,
+  RegistrationFormat,
   createKyykkaTournament,
   getKyykkaPresets,
   previewKyykkaTournament,
@@ -99,6 +101,7 @@ function KyykkaTournamentForm({
       first_match_start: dayjs().add(1, 'day').hour(10).minute(0).second(0).millisecond(0),
       group_to_playoff_break_min: 0,
       playoff_round_break_min: 0,
+      registration_format: 'single_team',
     },
     validate: {
       name: (value) => (value.trim().length > 0 ? null : t('kyykka_validation_required')),
@@ -177,6 +180,7 @@ function KyykkaTournamentForm({
             team_count: preset.team_count,
             group_count: preset.group_count,
             playoff_qualifiers: preset.playoff_qualifiers,
+            registration_format: preset.registration_format,
           });
         }}
       />
@@ -207,6 +211,19 @@ function KyykkaTournamentForm({
           />
         </Grid.Col>
       </Grid>
+
+      <Select
+        mt="xs"
+        label={t('registration_format_label')}
+        description={t('registration_format_description')}
+        allowDeselect={false}
+        data={REGISTRATION_FORMATS.map((format) => ({
+          value: format,
+          label: t(`registration_format_${format}`),
+        }))}
+        value={values.registration_format}
+        onChange={(value) => form.setFieldValue('registration_format', value as RegistrationFormat)}
+      />
 
       {structureError != null && (
         <Alert icon={<IconAlertCircle size={16} />} color="red" mt="md" radius="md">

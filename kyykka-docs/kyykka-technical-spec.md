@@ -148,11 +148,12 @@ kyykka_tournament_config
   status (draft | running | finished),
   field_count, match_duration_min, first_match_start,
   group_to_playoff_break_min, playoff_round_break_min,
-  playoff_seeding_mode, playoff_qualifiers, timezone
+  playoff_seeding_mode, playoff_qualifiers, timezone,
+  registration_format (single_team | multi_team)
 
 kyykka_team_profile
   team_id (FK)  PK
-  short_name, captain_name, phone (nullable), extra jsonb
+  tournament_id, short_name, captain_name, phone (kaikki nullable)
 
 kyykka_team_access
   id PK, tournament_id, team_id,
@@ -266,7 +267,7 @@ Algoritmi:
    - Järjestelmä ei koskaan arvo itse.
    - Pudotuspelien muodostus estetään, kunnes admin on tallentanut järjestyksen (`kyykka_standing_override`).
    - Päätös kirjataan audit-lokiin (kuka, milloin).
-5. Jos OKA erottelee vain osan kolmen tai useamman joukkueen tasaryhmästä ja jäljelle jää tasan kaksi joukkuetta, niiden välillä **ei** enää katsota keskinäistä ottelua. Ne menevät admin-päätökseen. **[AVOIN: vahvista]**
+5. Jos OKA erottelee vain osan kolmen tai useamman joukkueen tasaryhmästä ja jäljelle jää tasan kaksi joukkuetta, niiden järjestyksen ratkaisee ensin **keskinäinen ottelu**. Jos sekin päättyi tasan, ne menevät admin-päätökseen. (Päätetty 2026-11-01.)
 
 Epätasaisten lohkojen vaikutus:
 - OKA on keskiarvo, joten se on vertailukelpoinen eri kokoisissa lohkoissa.
@@ -346,8 +347,14 @@ Esimerkkiotsikot (nykyinen lomake, muuttuu vielä): Aikaleima, Sähköpostiosoit
 
 Periaatteet:
 - **Sarakkeiden yhdistäminen (column mapping):** admin valitsee, mikä CSV-sarake vastaa mitäkin kenttää. Lomakkeen muutokset eivät riko tuontia.
-- API:n kannalta tarpeelliset kentät: joukkueen nimi, lyhenne, kapteenin nimi, puhelinnumero (valinnainen).
-- Muut sarakkeet tallennetaan lisätietoina (`extra`) tai ohitetaan. Tallenna vain tarpeellinen (henkilötiedot, PoWin tietosuojaseloste).
+- **Tallennettavat kentät (päätetty 2026-11-01):** joukkueen nimi (pakollinen), lyhenne, kapteenin nimi ja kapteenin puhelinnumero (valinnaiset). Muita sarakkeita ei tallenneta: ei sähköpostia, muiden pelaajien nimiä, maksuja, ruokavalioita, majoitusta tai vapaita kommentteja. Ne jäävät lomakkeen vastauksiin. Puuttuvat valinnaiset kentät jätetään tyhjiksi, ja esikatselu varoittaa niistä.
+- Lyhenne, kapteeni ja puhelin tallennetaan tauluun `kyykka_team_profile`, ja ne näkyvät vain adminille (ei Bracketin julkisessa joukkuelistassa, ei joukkueiden näkymissä). Audit-lokiin kirjataan vain muuttuneiden kenttien nimet, ei henkilötietoja.
+- **Ilmoittautumistapa (`registration_format`, päätetty 2026-11-01)** valitaan turnausta luotaessa, ja sitä voi muuttaa, kun turnaus on luonnos:
+  - `single_team`: yksi rivi on yksi joukkue (yleinen sarja, Pro).
+  - `multi_team`: yhteyshenkilö ilmoittaa samalla rivillä 1–5 joukkuetta (yrityssarja). Jokaisesta täytetystä joukkueen nimestä tulee oma joukkue, ja yhteyshenkilö ja hänen puhelinnumeronsa tallentuvat jokaisen joukkueen kapteeniksi. Yrityksen nimeä ei tallenneta.
+  - Esiasetus valitsee oletuksen (Business: `multi_team`, muut: `single_team`).
+- **Duplikaatit (päätetty 2026-11-01):** esikatselu merkitsee rivit, joiden nimi on jo turnauksessa tai toisella rivillä, tai joiden lyhenne on jo käytössä. Ne ovat oletuksena valitsematta, ja admin voi silti valita ne tuotavaksi.
+- Tiedot sisään CSV-tiedostona tai liittämällä rivit suoraan taulukosta (sarkaimella eroteltu). Erotin ja merkistö tunnistetaan automaattisesti.
 - Käytä oikeaa CSV-jäsennintä (pilkkuja ja lainausmerkkejä otsikoissa ja soluissa).
 - Esikatselu ja validointi ennen kirjoitusta: duplikaatit (nimi, lyhenne), pakolliset kentät, pituudet.
 - Ei koskaan suoraan tuotantoon validoimatta. Tallenna kuka tuonnin teki ja milloin.
@@ -414,10 +421,10 @@ Sääntöihin liittyvät testit:
 1. Ohitetaanko turnausvalinta, kun käynnissä on vain yksi turnaus?
 2. Tarkka alaraja erän pisteille ja varoitusrajat.
 3. Aikaraja tai automaattinen vahvistus, jos vierasjoukkue ei vahvista.
-4. Kahden joukkueen jäännöstasatilanne OKA:n jälkeen: admin-päätös (ehdotus) vai keskinäinen peli?
+4. ~~Kahden joukkueen jäännöstasatilanne OKA:n jälkeen.~~ Ratkaistu 2026-11-01: ensin keskinäinen ottelu, sitten admin-päätös (kohta 6).
 5. Lohkojen välinen vertailu eri kokoisten lohkojen välillä (sarjapisteet eivät ole vertailukelpoisia).
 6. Seedauksen tarkat säännöt ja etenevien jako epätasaisille lohkoille. (Byet: päätetty, ei tueta ensimmäisessä versiossa, ks. kohta 7.)
 7. ~~Admin-tunnusten määrä ja tunnistautumistapa.~~ Ratkaistu 2026-10-17: yksi yhteinen tunnus, ei 2FA:ta (kohta 1.1).
-8. CSV-skeeman lopullinen muoto (puhelinnumero tulossa).
+8. ~~CSV-skeeman lopullinen muoto.~~ Ratkaistu 2026-11-01: sarakkeiden yhdistäminen, tallennettavat kentät ja ilmoittautumistapa (kohta 9).
 9. ~~Bracket-julkaisun tarkka versio tai commit sekä upstream-analyysin tulokset.~~ Ratkaistu: commit `d3885edc`, analyysi tiedostossa `upstream-analysis.md`.
 10. Azure-konttialusta ja AGPL-3.0-käytäntö.
