@@ -19,6 +19,7 @@ import { BracketSpotlight } from './components/modals/spotlight';
 import HomePage from './pages';
 import PlayerHomePage from './pages/kyykka/player_home';
 import SeriesLoginPage from './pages/kyykka/series_login';
+import BoardPage from './pages/kyykka/board';
 import TeamPage from './pages/kyykka/team';
 import NotFoundPage from './pages/404';
 import ClubsPage from './pages/clubs';
@@ -92,6 +93,7 @@ createRoot(document.getElementById('root')!).render(
               <Routes>
                 <Route index element={<PlayerHomePage />} />
                 <Route path="/sarja/:tournament_id" element={<SeriesLoginPage />} />
+                <Route path="/sarja/:tournament_id/taulu" element={<BoardPage />} />
                 <Route path="/joukkue" element={<TeamPage />} />
                 <Route path="/joukkue/ottelu/:match_id" element={<TeamMatchPage />} />
                 <Route path="/admin" element={<HomePage />} />

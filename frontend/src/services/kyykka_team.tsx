@@ -119,6 +119,41 @@ export function getTeamView(): SWRResponse<{ data: TeamView }, AxiosError> {
   });
 }
 
+export type BoardWinner = 'home' | 'away' | 'draw';
+
+export interface BoardSide {
+  team_name: string | null;
+  projected: boolean;
+  group_name: string | null;
+  group_position: number | null;
+  from_match_id: number | null;
+}
+
+export interface BoardMatch {
+  match_id: number;
+  court_name: string | null;
+  start_time: string | null;
+  home: BoardSide;
+  away: BoardSide;
+  home_points: number | null;
+  away_points: number | null;
+  winner: BoardWinner | null;
+  decided_by_tiebreak: boolean;
+}
+
+export interface Board {
+  tournament_name: string;
+  groups: { standing: GroupStanding; matches: BoardMatch[] }[];
+  playoff_rounds: { matches: BoardMatch[] }[];
+}
+
+/** The public results board (no login); refreshed every 30 seconds. */
+export function getPublicBoard(tournamentId: number): SWRResponse<{ data: Board }, AxiosError> {
+  return useSWR(`kyykka/public/tournaments/${tournamentId}/board`, publicFetcher, {
+    refreshInterval: 30_000,
+  });
+}
+
 /** All groups of the team's own series. */
 export function getTeamStandings(): SWRResponse<
   { data: { team_id: number; groups: GroupStanding[] } },

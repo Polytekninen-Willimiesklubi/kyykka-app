@@ -199,6 +199,226 @@
         "title": "AuditEntry",
         "type": "object"
       },
+      "Board": {
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/BoardGroup"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "playoff_rounds": {
+            "items": {
+              "$ref": "#/components/schemas/BoardRound"
+            },
+            "title": "Playoff Rounds",
+            "type": "array"
+          },
+          "tournament_name": {
+            "title": "Tournament Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tournament_name",
+          "groups",
+          "playoff_rounds"
+        ],
+        "title": "Board",
+        "type": "object"
+      },
+      "BoardGroup": {
+        "properties": {
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/BoardMatch"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "standing": {
+            "$ref": "#/components/schemas/GroupStandingView"
+          }
+        },
+        "required": [
+          "standing",
+          "matches"
+        ],
+        "title": "BoardGroup",
+        "type": "object"
+      },
+      "BoardMatch": {
+        "properties": {
+          "away": {
+            "$ref": "#/components/schemas/BoardSide"
+          },
+          "away_points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Away Points"
+          },
+          "court_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court Name"
+          },
+          "decided_by_tiebreak": {
+            "default": false,
+            "title": "Decided By Tiebreak",
+            "type": "boolean"
+          },
+          "home": {
+            "$ref": "#/components/schemas/BoardSide"
+          },
+          "home_points": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Home Points"
+          },
+          "match_id": {
+            "title": "Match Id",
+            "type": "integer"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time"
+          },
+          "winner": {
+            "anyOf": [
+              {
+                "enum": [
+                  "home",
+                  "away",
+                  "draw"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winner"
+          }
+        },
+        "required": [
+          "match_id",
+          "court_name",
+          "start_time",
+          "home",
+          "away",
+          "home_points",
+          "away_points",
+          "winner",
+          "decided_by_tiebreak"
+        ],
+        "title": "BoardMatch",
+        "type": "object"
+      },
+      "BoardRound": {
+        "properties": {
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/BoardMatch"
+            },
+            "title": "Matches",
+            "type": "array"
+          }
+        },
+        "required": [
+          "matches"
+        ],
+        "title": "BoardRound",
+        "type": "object"
+      },
+      "BoardSide": {
+        "properties": {
+          "from_match_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Match Id"
+          },
+          "group_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Name"
+          },
+          "group_position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Group Position"
+          },
+          "projected": {
+            "default": false,
+            "title": "Projected",
+            "type": "boolean"
+          },
+          "team_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Name"
+          }
+        },
+        "required": [
+          "team_name",
+          "projected",
+          "group_name",
+          "group_position",
+          "from_match_id"
+        ],
+        "title": "BoardSide",
+        "type": "object"
+      },
       "Body_login_for_access_token_token_post": {
         "properties": {
           "client_id": {
@@ -513,6 +733,18 @@
           "data"
         ],
         "title": "CourtsResponse",
+        "type": "object"
+      },
+      "DataResponse_Board_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Board"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[Board]",
         "type": "object"
       },
       "DataResponse_ImportPreview_": {
@@ -4960,6 +5192,49 @@
           }
         },
         "summary": "Get Running Tournaments",
+        "tags": [
+          "Kyykk\u00e4 teams"
+        ]
+      }
+    },
+    "/kyykka/public/tournaments/{tournament_id}/board": {
+      "get": {
+        "description": "Public results board of a running or finished series; no login (spec section 10).",
+        "operationId": "get_public_board_kyykka_public_tournaments__tournament_id__board_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_Board_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Public Board",
         "tags": [
           "Kyykk\u00e4 teams"
         ]

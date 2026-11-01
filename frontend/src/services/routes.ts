@@ -7,6 +7,10 @@ export function seriesLoginPath(tournamentId: number) {
   return `/sarja/${tournamentId}`;
 }
 
+export function boardPath(tournamentId: number) {
+  return `/sarja/${tournamentId}/taulu`;
+}
+
 export const TEAM_PAGE = '/joukkue';
 
 export function teamMatchPath(matchId: number) {

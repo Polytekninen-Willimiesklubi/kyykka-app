@@ -376,6 +376,7 @@ Periaatteet:
 Julkiset:
 - Käynnissä olevien turnausten valinta (etusivu)
 - Turnauksen kotisivu, aikataulu (kenttä + aloitusaika tai "TBA"), sarjataulukot, pudotuspelipuu, julkaistut tulokset
+- Toteutus (2026-11-01): julkinen tulostaulu `/sarja/:id/taulu` ilman kirjautumista, vain käynnissä oleville ja päättyneille sarjoille. Välilehdet "Lohkovaihe" (kaikki lohkot sarjataulukkoineen ja kaikki ottelut: lopullinen tulos tai aika ja kenttä tai "TBA") ja "Pudotuspelit" (puu; tämänhetkiset jatkoon menijät haalealla kursiivilla, kunnes lohko on valmis). Vain lopulliset tulokset näytetään: vahvistusta odottava tai kiistetty tulos ei ole julkinen. Tiedot päivittyvät 30 sekunnin välein. Infonäyttötila `?naytto`: isompi teksti, lohkot sivuittain (2–4 kerrallaan näytön leveyden mukaan), sivu vaihtuu 15 sekunnin välein ja kierron lopuksi näytetään pudotuspelit; välilehtiä voi silti painaa. Linkki joukkueen sivulta ja adminin Sarjataulukot-sivulta. Taululla ei koskaan näy kapteeneja, puhelinnumeroita eikä PIN-koodeja (testi).
 
 Joukkue:
 - Sarjan valinta → PIN
