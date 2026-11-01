@@ -1,8 +1,11 @@
 import {
   Alert,
+  Anchor,
   Badge,
   Button,
   Divider,
+  Paper,
+  SimpleGrid,
   Group,
   Modal,
   SegmentedControl,
@@ -11,13 +14,14 @@ import {
   Text,
   Title,
 } from '@mantine/core';
-import { IconAlertCircle } from '@tabler/icons-react';
+import { IconAlertCircle, IconPhone } from '@tabler/icons-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ResultEditor, useResultEditor } from '@components/kyykka/result_editor';
 import {
   AdminMatch,
+  TeamContact,
   adminSetResult,
   getKyykkaAdminMatches,
   getKyykkaAudit,
@@ -42,6 +46,35 @@ const STATE_KEYS: Record<ResultState, string> = {
   disputed: 'admin_results_badge_disputed',
   final: 'admin_results_badge_final',
 };
+
+/** Captain and phone number of one team; the number is a link, so a phone can call it. */
+function ContactCard({ team, contact }: { team: string; contact: TeamContact | null }) {
+  const { t } = useTranslation();
+  return (
+    <Paper withBorder radius="md" p="sm">
+      <Text fw={600}>{team}</Text>
+      <Text size="sm">
+        {contact?.captain_name ?? (
+          <Text span c="dimmed">
+            {t('admin_results_no_captain')}
+          </Text>
+        )}
+      </Text>
+      {contact?.phone != null ? (
+        <Anchor href={`tel:${contact.phone.replace(/[^0-9+]/g, '')}`} size="sm">
+          <Group gap={4}>
+            <IconPhone size={14} />
+            {contact.phone}
+          </Group>
+        </Anchor>
+      ) : (
+        <Text size="sm" c="dimmed">
+          {t('admin_results_no_phone')}
+        </Text>
+      )}
+    </Paper>
+  );
+}
 
 /** The admin sets or overrides the final result; a dispute is resolved this way (spec 5). */
 function SetResultModal({
@@ -72,6 +105,10 @@ function SetResultModal({
   return (
     <Modal opened onClose={() => onClose(false)} size="lg" title={`${names.home} – ${names.away}`}>
       <Stack gap="md">
+        <SimpleGrid cols={2} spacing="sm">
+          <ContactCard team={names.home} contact={match.home_contact} />
+          <ContactCard team={names.away} contact={match.away_contact} />
+        </SimpleGrid>
         {match.result_state === 'disputed' && (
           <Alert
             color="orange"

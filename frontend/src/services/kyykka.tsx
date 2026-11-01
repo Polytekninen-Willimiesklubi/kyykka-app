@@ -170,6 +170,12 @@ export async function updateKyykkaStatus(tournament_id: number, status: KyykkaTo
     .catch((response: any) => handleRequestError(response));
 }
 
+/** Who to call about a match; admin only. */
+export interface TeamContact {
+  captain_name: string | null;
+  phone: string | null;
+}
+
 export interface AdminMatch {
   match_id: number;
   stage_name: string;
@@ -184,6 +190,8 @@ export interface AdminMatch {
   result_version: number;
   result: KyykkaResult | null;
   dispute_comment: string | null;
+  home_contact: TeamContact | null;
+  away_contact: TeamContact | null;
 }
 
 export function getKyykkaAdminMatches(tournament_id: number): SWRResponse<{ data: AdminMatch[] }> {

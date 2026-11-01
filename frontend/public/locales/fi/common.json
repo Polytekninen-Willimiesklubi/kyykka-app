@@ -39,6 +39,8 @@
     "admin_results_dispute_reason": "Kiistan syy",
     "admin_results_disputes_waiting": "Kiistettyjä tuloksia odottaa ratkaisua: {{count}}",
     "admin_results_final_note": "Tallennettu tulos on lopullinen, ja muutos kirjataan lokiin.",
+    "admin_results_no_captain": "Kapteeni puuttuu",
+    "admin_results_no_phone": "Ei puhelinnumeroa. Lisää Joukkueet-sivulla.",
     "admin_results_resolve_button": "Ratkaise",
     "admin_results_save_button": "Tallenna lopullinen tulos",
     "admin_results_set_button": "Aseta tulos",

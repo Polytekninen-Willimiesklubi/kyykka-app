@@ -391,6 +391,7 @@ Admin:
 - Lohkot, ottelut, kenttien ja aikataulun hallinta (siirrä aikataulua)
 - Kiistakeskus (alkuperäinen lähetys, ehdotettu korjaus, kommentit, historia, ratkaisu)
 - Toteutus (vaihe 14, 2026-10-18): Tulokset-sivu listaa ottelut tiloineen (suodatus: kaikki, kiistetyt, odottaa vahvistusta, ei tulosta, lopulliset). Admin asettaa tai muuttaa tuloksen samalla syötöllä kuin pelaajat, ja kiistan syy näkyy. Täysi kiistakeskus (alkuperäinen lähetys, historia) tulee vaiheessa 15.
+- Tuloksen asetus- ja muutosikkunassa näkyvät molempien joukkueiden kapteenit ja puhelinnumerot (soitettava linkki), jotta admin voi selvittää epäselvän tuloksen (2026-11-01). Tiedot ovat vain adminin rajapinnassa.
 - Tasatilanteiden ratkaisu (`needs_admin_decision`)
 - Audit-loki ja tilastot
 

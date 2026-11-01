@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from starlette import status
 
 from bracket.config import config
+from bracket.database import database
 from bracket.kyykka.rate_limit import (
     TEAM_RESULT_LIMIT,
     check_rate_limit,
@@ -32,12 +33,12 @@ from bracket.kyykka.team_access import (
     is_tournament_running,
     team_authenticated,
 )
-from bracket.models.db.stage_item_inputs import StageItemInputFinal
+from bracket.models.db.stage_item_inputs import StageItemInput, StageItemInputFinal
 from bracket.models.db.user import UserPublic
 from bracket.routes.auth import user_authenticated_for_tournament
 from bracket.routes.models import DataResponse
 from bracket.sql.stages import get_full_tournament_details
-from bracket.utils.id_types import MatchId, TournamentId
+from bracket.utils.id_types import MatchId, TeamId, TournamentId
 
 router = APIRouter(prefix=config.api_prefix)
 
@@ -62,6 +63,13 @@ class AdminResultBody(BaseModel):
     result: KyykkaResult
 
 
+class TeamContact(BaseModel):
+    """Who to call about a match (admin only; never shown to teams or on public pages)."""
+
+    captain_name: str | None
+    phone: str | None
+
+
 class AdminMatch(BaseModel):
     match_id: MatchId
     stage_name: str
@@ -76,6 +84,27 @@ class AdminMatch(BaseModel):
     result_version: int
     result: KyykkaResult | None
     dispute_comment: str | None
+    home_contact: TeamContact | None
+    away_contact: TeamContact | None
+
+
+async def _contacts(tournament_id: TournamentId) -> dict[TeamId, TeamContact]:
+    rows = await database.fetch_all(
+        """
+        SELECT team_id, captain_name, phone FROM kyykka_team_profile
+        WHERE tournament_id = :tournament_id
+        """,
+        values={"tournament_id": tournament_id},
+    )
+    return {row["team_id"]: TeamContact.model_validate(dict(row._mapping)) for row in rows}
+
+
+def _contact(
+    stage_item_input: StageItemInput | None, contacts: dict[TeamId, TeamContact]
+) -> TeamContact | None:
+    if not isinstance(stage_item_input, StageItemInputFinal):
+        return None
+    return contacts.get(stage_item_input.team_id, TeamContact(captain_name=None, phone=None))
 
 
 async def _team_action(
@@ -152,6 +181,7 @@ async def get_admin_matches(
     _: UserPublic = Depends(user_authenticated_for_tournament),
 ) -> DataResponse[list[AdminMatch]]:
     statuses = await get_result_statuses(tournament_id)
+    contacts = await _contacts(tournament_id)
     matches: list[AdminMatch] = []
     for stage in await get_full_tournament_details(tournament_id, no_draft_rounds=True):
         for stage_item in stage.stage_items:
@@ -183,6 +213,8 @@ async def get_admin_matches(
                             dispute_comment=(
                                 result_status.dispute_comment if result_status else None
                             ),
+                            home_contact=_contact(home, contacts),
+                            away_contact=_contact(away, contacts),
                         )
                     )
     return DataResponse(data=matches)

@@ -39,6 +39,8 @@
     "admin_results_dispute_reason": "Reason for the dispute",
     "admin_results_disputes_waiting": "Disputed results waiting to be resolved: {{count}}",
     "admin_results_final_note": "The saved result is final and the change is logged.",
+    "admin_results_no_captain": "No captain",
+    "admin_results_no_phone": "No phone number. Add it on the Teams page.",
     "admin_results_resolve_button": "Resolve",
     "admin_results_save_button": "Save the final result",
     "admin_results_set_button": "Set result",

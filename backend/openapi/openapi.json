@@ -3,6 +3,16 @@
     "schemas": {
       "AdminMatch": {
         "properties": {
+          "away_contact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TeamContact"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "away_team_name": {
             "anyOf": [
               {
@@ -35,6 +45,16 @@
               }
             ],
             "title": "Dispute Comment"
+          },
+          "home_contact": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TeamContact"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "home_team_name": {
             "anyOf": [
@@ -109,7 +129,9 @@
           "result_state",
           "result_version",
           "result",
-          "dispute_comment"
+          "dispute_comment",
+          "home_contact",
+          "away_contact"
         ],
         "title": "AdminMatch",
         "type": "object"
@@ -4110,6 +4132,39 @@
           "player_ids"
         ],
         "title": "TeamBody",
+        "type": "object"
+      },
+      "TeamContact": {
+        "description": "Who to call about a match (admin only; never shown to teams or on public pages).",
+        "properties": {
+          "captain_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captain Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          }
+        },
+        "required": [
+          "captain_name",
+          "phone"
+        ],
+        "title": "TeamContact",
         "type": "object"
       },
       "TeamLogin": {
