@@ -5,6 +5,7 @@ import utc from 'dayjs/plugin/utc';
 import useSWR, { SWRResponse } from 'swr';
 
 import { getBaseApiUrl } from './adapter';
+import { GroupStanding } from './kyykka_standings';
 
 dayjs.extend(utc);
 dayjs.extend(timezone);
@@ -114,6 +115,16 @@ export function getRunningTournaments(): SWRResponse<{ data: PublicTournament[] 
 
 export function getTeamView(): SWRResponse<{ data: TeamView }, AxiosError> {
   return useSWR(getTeamSession() == null ? null : 'kyykka/team/me', publicFetcher, {
+    refreshInterval: 30_000,
+  });
+}
+
+/** All groups of the team's own series. */
+export function getTeamStandings(): SWRResponse<
+  { data: { team_id: number; groups: GroupStanding[] } },
+  AxiosError
+> {
+  return useSWR(getTeamSession() == null ? null : 'kyykka/team/standings', publicFetcher, {
     refreshInterval: 30_000,
   });
 }

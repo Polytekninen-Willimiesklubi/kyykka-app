@@ -1,4 +1,15 @@
-import { Alert, Badge, Button, Card, Group, Loader, Stack, Text, Title } from '@mantine/core';
+import {
+  Accordion,
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Group,
+  Loader,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core';
 import { IconChevronRight, IconClock, IconLogout, IconMapPin } from '@tabler/icons-react';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,8 +20,10 @@ import {
   clearTeamSession,
   formatMatchTime,
   getTeamSession,
+  getTeamStandings,
   getTeamView,
 } from '@services/kyykka_team';
+import { StandingsTable } from '@components/kyykka/standings_table';
 import { PLAYER_HOME, teamMatchPath } from '@services/routes';
 import PlayerLayout from './player_layout';
 import { outcome, totals } from '@services/kyykka_results';
@@ -112,6 +125,49 @@ function MatchCard({ match }: { match: TeamMatch }) {
   );
 }
 
+/** The own group first, the other groups of the series behind an accordion. */
+function TeamStandings() {
+  const { t } = useTranslation();
+  const { data } = getTeamStandings();
+  const standings = data?.data;
+  if (standings == null || standings.groups.length === 0) return null;
+  const ownGroup = standings.groups.find((group) =>
+    group.rows.some((row) => row.team_id === standings.team_id),
+  );
+  const others = standings.groups.filter((group) => group !== ownGroup);
+
+  return (
+    <>
+      <Title order={4} mt="md">
+        {t('standings_player_title')}
+      </Title>
+      {ownGroup != null && (
+        <Card withBorder radius="md" padding="sm">
+          <StandingsTable group={ownGroup} ownTeamId={standings.team_id} />
+        </Card>
+      )}
+      {others.length > 0 && (
+        <Accordion variant="contained" radius="md">
+          <Accordion.Item value="others">
+            <Accordion.Control>
+              {t('standings_other_groups', { count: others.length })}
+            </Accordion.Control>
+            <Accordion.Panel>
+              <Stack gap="lg">
+                {others.map((group) => (
+                  <div key={group.stage_item_id}>
+                    <StandingsTable group={group} />
+                  </div>
+                ))}
+              </Stack>
+            </Accordion.Panel>
+          </Accordion.Item>
+        </Accordion>
+      )}
+    </>
+  );
+}
+
 /** The team's own view: its matches with time and field or TBA (spec section 10). */
 export default function TeamPage() {
   const { t } = useTranslation();
@@ -171,6 +227,7 @@ export default function TeamPage() {
           <MatchCard key={match.match_id} match={match} />
         ))}
       </Stack>
+      <TeamStandings />
     </PlayerLayout>
   );
 }

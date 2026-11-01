@@ -108,3 +108,50 @@ async def team_login(
     return await request(
         "POST", "kyykka/team/login", json={"tournament_id": tournament_id, "pin": pin}, ip=ip
     )
+
+
+async def finish_group_stage(tournament_id: TournamentId) -> None:
+    """
+    Fill empty group slots with teams and give every group match a final result.
+
+    The playoffs can only start from complete groups (spec section 6). The team in the lower
+    slot always wins, so the standings have no ties.
+    """
+    empty_slots = await database.fetch_all(
+        """
+        SELECT inputs.id FROM stage_item_inputs inputs
+        JOIN stage_items ON stage_items.id = inputs.stage_item_id
+        WHERE inputs.tournament_id = :tournament_id AND stage_items.type = 'ROUND_ROBIN'
+            AND inputs.team_id IS NULL
+        ORDER BY inputs.id
+        """,
+        values={"tournament_id": tournament_id},
+    )
+    team_ids = await add_teams(tournament_id, [f"Joukkue {i + 1}" for i in range(len(empty_slots))])
+    for slot, team_id in zip(empty_slots, team_ids, strict=True):
+        await database.execute(
+            "UPDATE stage_item_inputs SET team_id = :team_id WHERE id = :id",
+            values={"team_id": team_id, "id": slot["id"]},
+        )
+    await database.execute(
+        """
+        INSERT INTO kyykka_match
+            (match_id, tournament_id, result_state, home_r1, home_r2, away_r1, away_r2)
+        SELECT matches.id, :tournament_id, 'final',
+            CASE WHEN home.slot < away.slot THEN 10 ELSE 20 END,
+            CASE WHEN home.slot < away.slot THEN 10 ELSE 20 END,
+            CASE WHEN home.slot < away.slot THEN 20 ELSE 10 END,
+            CASE WHEN home.slot < away.slot THEN 20 ELSE 10 END
+        FROM matches
+        JOIN rounds ON rounds.id = matches.round_id
+        JOIN stage_items ON stage_items.id = rounds.stage_item_id
+        JOIN stage_item_inputs home ON home.id = matches.stage_item_input1_id
+        JOIN stage_item_inputs away ON away.id = matches.stage_item_input2_id
+        WHERE home.tournament_id = :tournament_id AND stage_items.type = 'ROUND_ROBIN'
+        ON CONFLICT (match_id) DO UPDATE SET
+            result_state = EXCLUDED.result_state,
+            home_r1 = EXCLUDED.home_r1, home_r2 = EXCLUDED.home_r2,
+            away_r1 = EXCLUDED.away_r1, away_r2 = EXCLUDED.away_r2
+        """,
+        values={"tournament_id": tournament_id},
+    )

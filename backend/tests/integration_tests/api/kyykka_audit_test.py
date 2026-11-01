@@ -12,6 +12,7 @@ from tests.integration_tests.api.kyykka_shared import (
     SMALL,
     add_teams,
     created_tournament,
+    finish_group_stage,
     generate_pins,
     request,
     set_status,
@@ -132,6 +133,7 @@ async def test_stage_revert_is_logged(
     startup_and_shutdown_uvicorn_server: None, auth_context: AuthContext
 ) -> None:
     async with created_tournament(auth_context, **SMALL) as (tournament_id, _):
+        await finish_group_stage(tournament_id)
         for direction in ("next", "next", "previous"):
             await send_auth_request(
                 HTTPMethod.POST,
