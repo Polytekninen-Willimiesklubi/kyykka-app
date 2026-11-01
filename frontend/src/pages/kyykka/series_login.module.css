@@ -1,0 +1,7 @@
+/*
+ * A gap after the third box, matching how PINs are printed: "229 747". With 8px between the
+ * boxes the six large boxes still fit a 390px wide phone screen.
+ */
+.pin > :nth-child(3) {
+  margin-right: 10px;
+}

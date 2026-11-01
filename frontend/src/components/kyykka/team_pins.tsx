@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import {
   TeamPin,
   TeamProfile,
+  formatPin,
   generateMissingPins,
   getTeamPins,
   isValidPhone,
@@ -29,7 +30,7 @@ function downloadCsv(filename: string, pins: TeamPin[]) {
       p.short_name ?? '',
       p.captain_name ?? '',
       p.phone ?? '',
-      p.pin ?? '',
+      p.pin != null ? formatPin(p.pin) : '',
     ]),
   ];
   const csv = rows.map((row) => row.map(quote).join(',')).join('\n');
@@ -208,7 +209,11 @@ export default function TeamPinsCard({ tournamentId }: { tournamentId: number })
                 <Table.Td>{team.captain_name}</Table.Td>
                 <Table.Td>{team.phone}</Table.Td>
                 <Table.Td ff="monospace" fz="lg">
-                  {team.pin ?? <Text c="dimmed">{t('pins_none')}</Text>}
+                  {team.pin != null ? (
+                    formatPin(team.pin)
+                  ) : (
+                    <Text c="dimmed">{t('pins_none')}</Text>
+                  )}
                 </Table.Td>
                 <Table.Td ta="right">
                   <Button

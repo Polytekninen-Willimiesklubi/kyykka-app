@@ -112,6 +112,11 @@ export interface TeamPin extends TeamProfile {
   pin: string | null;
 }
 
+/** A PIN in two groups of three, e.g. "229 747": easier to read aloud and type. */
+export function formatPin(pin: string): string {
+  return pin.length === 6 ? `${pin.slice(0, 3)} ${pin.slice(3)}` : pin;
+}
+
 /** Same rule as the backend (bracket/kyykka/team_profile.py). */
 export function isValidPhone(phone: string): boolean {
   const value = phone.trim();
