@@ -98,6 +98,7 @@ Täytetään upstream-analyysin jälkeen. Kirjaa tähän, kun ne on varmistettu 
 - `ADMIN_PASSWORD`: yhteinen salasana Key Vaultista, ei koskaan repoon. Synkronoidaan jokaisessa käynnistyksessä.
 - `TRUSTED_PROXY_HOPS=1` Azure Container Appsissa. Ilman sitä kaikki käyttäjät näyttävät tulevan välityspalvelimen IP:stä, ja rate limiting estäisi kaikki kerralla.
 - `ALLOW_USER_REGISTRATION` ja `ALLOW_DEMO_USER_REGISTRATION` ovat oletuksena `false`. Älä aseta niitä tuotannossa.
+- `TEST_ENVIRONMENT=true` vain stagingissa: hakukoneet eivät indeksoi sivua, ja sivuilla näkyy "Testiympäristö"-palkki. Ei koskaan tuotannossa.
 
 ## Lisenssi (AGPL-3.0)
 

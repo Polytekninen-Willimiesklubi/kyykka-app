@@ -16,6 +16,8 @@ param publicOrigin string
 param minReplicas int = 0
 @description('Custom domains already bound to the app (passed through so a redeploy keeps them).')
 param customDomains array = []
+@description('Staging: hidden from search engines and marked as a test environment in the UI.')
+param testEnvironment bool = false
 
 resource app 'Microsoft.App/containerApps@2025-07-01' = {
   name: name
@@ -83,6 +85,7 @@ resource app 'Microsoft.App/containerApps@2025-07-01' = {
             { name: 'ADMIN_PASSWORD', secretRef: 'admin-password' }
             { name: 'JWT_SECRET', secretRef: 'jwt-secret' }
             { name: 'PG_DSN', secretRef: 'pg-dsn' }
+            { name: 'TEST_ENVIRONMENT', value: testEnvironment ? 'true' : 'false' }
           ]
           probes: [
             {

@@ -534,6 +534,8 @@
     "team_title": "Joukkue",
     "teams_spotlight_description": "Katso, lisää tai poista joukkueita",
     "teams_title": "joukkueet",
+    "test_environment_banner": "Testiympäristö. Oikea palvelu:",
+    "test_environment_title_prefix": "TESTI",
     "time_between_matches_label": "Otteluiden välinen aika (min)",
     "title": "Otsikko",
     "too_short_dashboard_link_validation": "Julkisen sivun osoite on liian lyhyt",

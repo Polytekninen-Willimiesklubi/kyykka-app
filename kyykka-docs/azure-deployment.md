@@ -3,7 +3,7 @@
 **Kenelle:** kerhon Azure-ympäristön ylläpitäjälle
 **Täyttäjä:** Jesse Mäkelä **Päivämäärä:** 18.10.2026 (osittain täytetty)
 
-> **Tila 17.11.2026: alue vaihdetaan Norway Eastiin.** Sweden Centralissa PostgreSQL-palvelin ei syntynyt (`SkuNotAvailable` kaikilla vyöhykkeillä, myös pienimmällä mahdollisella testipalvelimella). Microsoftin tuki vahvisti tiketissä 2610310050000399, että Sweden Centralista puuttuu Burstable-kapasiteetti, eikä kyse ole tilauksen rajoituksesta. Kiintiön korotus ei siksi auttanut. Testipalvelin B1ms (PostgreSQL 18) syntyi Norway Eastiin heti (17.11.2026). Koska tietokanta on yksityisessä verkossa, koko ympäristö siirretään samalle alueelle: vanha `rg-kyykka` (Sweden Central, ei dataa) poistetaan, sen Key Vault tyhjennetään pysyvästi (purge), ja `infra/deploy.sh` luo kaiken uudelleen Norway Eastiin (kohta 7). Tilaus on tyyppiä "Azure Plan", joten resursseista voi syntyä laskutettavia kuluja, jos krediitti loppuu.
+> **Tila 17.11.2026: käytössä.** Ympäristö on Norway Eastissa, ja kaikki kohdan 7 vaiheet on tehty. Tuotanto: https://kyykka.app (myös www), staging: https://staging.kyykka.app. Merge `main`-haaraan päivittää stagingin automaattisesti. **Miksi Norway East:** Sweden Centralissa PostgreSQL-palvelin ei syntynyt (`SkuNotAvailable`), ja Microsoftin tuki vahvisti tiketissä 2610310050000399, että alueelta puuttui Burstable-kapasiteetti. Kyse ei ollut tilauksen rajoituksesta. Vanha ympäristö poistettiin, eikä siinä ollut dataa. Tilaus on tyyppiä "Azure Plan", joten resursseista voi syntyä laskutettavia kuluja, jos krediitti loppuu.
 
 ## Mistä on kyse
 
@@ -130,7 +130,7 @@ Salasanan voi vaihtaa muistettavaan komennolla `az keyvault secret set` ja käyn
 4. `ALERT_EMAIL=... IMAGE=<acr>.azurecr.io/kyykka-app:<commit> infra/deploy.sh` luo sovellukset.
 5. GitHubin repo-muuttujat (Settings → Secrets and variables → Actions → Variables): `AZURE_CLIENT_ID` (deployn tuloste `githubClientId`), `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `ACR_NAME` (`registryName`). Nämä eivät ole salaisuuksia.
 6. Domainit: Namecheapiin `A @ → environmentStaticIp`, `TXT asuid → environmentDomainVerificationId`, `CNAME staging → stagingFqdn` ja `TXT asuid.staging → environmentDomainVerificationId`. Sen jälkeen `az containerapp hostname add` ja `az containerapp hostname bind` kummallekin sovellukselle. Azure hoitaa sertifikaatit.
-7. Staging suljetaan kerhon tenantin kirjautumisen taakse (Container Apps Authentication, Microsoft-tunnistautuminen). Polku `/api/ping` jätetään avoimeksi deployn tarkistusta varten.
+7. Stagingin suojaus (päätetty 17.11.2026): ei erillistä kirjautumista, koska jäsenten tunnukset ovat Googlella eikä stagingissa ole oikeaa dataa. Stagingissa on `TEST_ENVIRONMENT=true`: hakukoneet eivät indeksoi sitä (`X-Robots-Tag: noindex`), ja jokaisen sivun alareunassa on oranssi "Testiympäristö"-palkki. Admin-puoli on suojattu omalla salasanallaan (`staging-admin-password`).
 
 **Tavallinen käyttö:**
 

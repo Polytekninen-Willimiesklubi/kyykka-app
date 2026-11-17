@@ -769,6 +769,18 @@
         "title": "DataResponse[Board]",
         "type": "object"
       },
+      "DataResponse_EnvironmentInfo_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/EnvironmentInfo"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[EnvironmentInfo]",
+        "type": "object"
+      },
       "DataResponse_ImportPreview_": {
         "properties": {
           "data": {
@@ -1029,6 +1041,19 @@
           "comment"
         ],
         "title": "DisputeResultBody",
+        "type": "object"
+      },
+      "EnvironmentInfo": {
+        "properties": {
+          "test_environment": {
+            "title": "Test Environment",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "test_environment"
+        ],
+        "title": "EnvironmentInfo",
         "type": "object"
       },
       "ExtraRound": {
@@ -5021,7 +5046,7 @@
     }
   },
   "info": {
-    "description": "\n### Description\nThis API allows you to do everything the frontend of [Bracket](https://github.com/evroon/bracket)\nallows you to do (the frontend uses this API as well).\n\nFore more information, see the [documentation](https://docs.bracketapp.nl).\n\n### Table of Contents\n*(links only work for [ReDoc](https://api.bracketapp.nl/redoc), not for Swagger UI)*\n\n- [Auth](#tag/Auth)\n\n- [Clubs](#tag/Clubs)\n\n- [Courts](#tag/Courts)\n\n- [Internals](#tag/Internals)\n\n- [Matches](#tag/Matches)\n\n- [Players](#tag/Players)\n\n- [Rankings](#tag/Rankings)\n\n- [Rounds](#tag/Rounds)\n\n- [Stage Items](#tag/Stage-Items)\n\n- [Stage Item Inputs](#tag/Stage-Item-Inputs)\n\n- [Stages](#tag/Stages)\n\n- [Teams](#tag/Teams)\n\n- [Tournaments](#tag/Tournaments)\n\n- [Users](#tag/Users)\n\n- [Kyykk\u00e4](#tag/Kyykk\u00e4)\n\n- [Kyykk\u00e4 teams](#tag/Kyykk\u00e4-teams)\n\n- [Kyykk\u00e4 results](#tag/Kyykk\u00e4-results)\n\n- [Kyykk\u00e4 audit](#tag/Kyykk\u00e4-audit)\n\n- [Kyykk\u00e4 team import](#tag/Kyykk\u00e4-team-import)\n\n- [Kyykk\u00e4 standings](#tag/Kyykk\u00e4-standings)\n\n### Links\nGitHub: <https://github.com/evroon/bracket>\n\nDocs: <https://docs.bracketapp.nl>\n\nDemo: <https://www.bracketapp.nl/demo>\n\nAPI docs (Redoc): <https://api.bracketapp.nl/redoc>\n\nAPI docs (Swagger UI): <https://api.bracketapp.nl/docs>\n",
+    "description": "\n### Description\nThis API allows you to do everything the frontend of [Bracket](https://github.com/evroon/bracket)\nallows you to do (the frontend uses this API as well).\n\nFore more information, see the [documentation](https://docs.bracketapp.nl).\n\n### Table of Contents\n*(links only work for [ReDoc](https://api.bracketapp.nl/redoc), not for Swagger UI)*\n\n- [Auth](#tag/Auth)\n\n- [Clubs](#tag/Clubs)\n\n- [Courts](#tag/Courts)\n\n- [Internals](#tag/Internals)\n\n- [Matches](#tag/Matches)\n\n- [Players](#tag/Players)\n\n- [Rankings](#tag/Rankings)\n\n- [Rounds](#tag/Rounds)\n\n- [Stage Items](#tag/Stage-Items)\n\n- [Stage Item Inputs](#tag/Stage-Item-Inputs)\n\n- [Stages](#tag/Stages)\n\n- [Teams](#tag/Teams)\n\n- [Tournaments](#tag/Tournaments)\n\n- [Users](#tag/Users)\n\n- [Kyykk\u00e4](#tag/Kyykk\u00e4)\n\n- [Kyykk\u00e4 teams](#tag/Kyykk\u00e4-teams)\n\n- [Kyykk\u00e4 results](#tag/Kyykk\u00e4-results)\n\n- [Kyykk\u00e4 audit](#tag/Kyykk\u00e4-audit)\n\n- [Kyykk\u00e4 team import](#tag/Kyykk\u00e4-team-import)\n\n- [Kyykk\u00e4 standings](#tag/Kyykk\u00e4-standings)\n\n- [Kyykk\u00e4 environment](#tag/Kyykk\u00e4-environment)\n\n### Links\nGitHub: <https://github.com/evroon/bracket>\n\nDocs: <https://docs.bracketapp.nl>\n\nDemo: <https://www.bracketapp.nl/demo>\n\nAPI docs (Redoc): <https://api.bracketapp.nl/redoc>\n\nAPI docs (Swagger UI): <https://api.bracketapp.nl/docs>\n",
     "license": {
       "name": "AGPL-3.0",
       "url": "https://www.gnu.org/licenses/agpl-3.0.en.html"
@@ -5227,6 +5252,27 @@
         "summary": "Get Presets",
         "tags": [
           "Kyykk\u00e4"
+        ]
+      }
+    },
+    "/kyykka/public/environment": {
+      "get": {
+        "operationId": "get_environment_kyykka_public_environment_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_EnvironmentInfo_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Environment",
+        "tags": [
+          "Kyykk\u00e4 environment"
         ]
       }
     },
