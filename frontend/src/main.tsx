@@ -16,6 +16,7 @@ import 'dayjs/locale/fi';
 
 import i18n from '../i18n';
 import { BracketSpotlight } from './components/modals/spotlight';
+import { TestEnvironmentBanner } from './components/kyykka/test_environment_banner';
 import HomePage from './pages';
 import PlayerHomePage from './pages/kyykka/player_home';
 import SeriesLoginPage from './pages/kyykka/series_login';
@@ -90,6 +91,7 @@ createRoot(document.getElementById('root')!).render(
             >
               <BracketSpotlight />
               <Notifications />
+              <TestEnvironmentBanner />
               <Routes>
                 <Route index element={<PlayerHomePage />} />
                 <Route path="/sarja/:tournament_id" element={<SeriesLoginPage />} />

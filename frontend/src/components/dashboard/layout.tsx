@@ -64,7 +64,7 @@ export function TournamentLogo({ tournamentDataFull }: { tournamentDataFull: Tou
 }
 
 export function getTournamentHeadTitle(tournamentDataFull: Tournament) {
-  return tournamentDataFull !== null ? `Bracket | ${tournamentDataFull.name}` : 'Bracket';
+  return tournamentDataFull !== null ? `kyykka.app | ${tournamentDataFull.name}` : 'kyykka.app';
 }
 
 export function TournamentTitle({ tournamentDataFull }: { tournamentDataFull: Tournament }) {

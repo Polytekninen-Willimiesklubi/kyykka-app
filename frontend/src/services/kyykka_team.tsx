@@ -228,3 +228,11 @@ export function newIdempotencyKey() {
   const bytes = crypto.getRandomValues(new Uint8Array(16));
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
+
+/** Staging marks itself as a test environment (TEST_ENVIRONMENT on the backend). */
+export function getEnvironment(): SWRResponse<{ data: { test_environment: boolean } }> {
+  return useSWR('kyykka/public/environment', publicFetcher, {
+    revalidateOnFocus: false,
+    revalidateIfStale: false,
+  });
+}

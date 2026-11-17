@@ -45,6 +45,8 @@ class Config(BaseSettings):
     # Number of reverse proxies in front of the app that append to X-Forwarded-For.
     # 0 = use the direct peer address. Azure Container Apps ingress: 1.
     trusted_proxy_hops: int = 0
+    # Staging: hidden from search engines and marked as a test environment in the UI.
+    test_environment: bool = False
 
     def is_cors_enabled(self) -> bool:
         return self.cors_origins != "*"

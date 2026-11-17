@@ -16,6 +16,7 @@ from bracket.config import Environment, config, environment, init_sentry
 from bracket.cronjobs.scheduling import start_cronjobs
 from bracket.database import database
 from bracket.kyykka import audit_routes as kyykka_audit_routes
+from bracket.kyykka import environment as kyykka_environment
 from bracket.kyykka import result_routes as kyykka_result_routes
 from bracket.kyykka import routes as kyykka_routes
 from bracket.kyykka import standings_routes as kyykka_standings_routes
@@ -93,6 +94,7 @@ routers = {
     "Kyykkä audit": kyykka_audit_routes.router,
     "Kyykkä team import": kyykka_team_import_routes.router,
     "Kyykkä standings": kyykka_standings_routes.router,
+    "Kyykkä environment": kyykka_environment.router,
 }
 
 table_of_contents = "\n\n".join(
@@ -156,6 +158,9 @@ async def add_process_time_header(request: Request, call_next: RequestResponseEn
     process_time = time.time() - start_time
     request_metrics.response_time[RequestDefinition.from_request(request)] = process_time
     return response
+
+
+app.middleware("http")(kyykka_environment.add_noindex_header)
 
 
 @app.exception_handler(HTTPException)

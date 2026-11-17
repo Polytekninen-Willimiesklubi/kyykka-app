@@ -534,6 +534,8 @@
     "team_title": "Team",
     "teams_spotlight_description": "View, add or delete teams",
     "teams_title": "teams",
+    "test_environment_banner": "Test environment. Real service:",
+    "test_environment_title_prefix": "TEST",
     "time_between_matches_label": "Time between matches (minutes)",
     "title": "Title",
     "too_short_dashboard_link_validation": "Dashboard link is short",

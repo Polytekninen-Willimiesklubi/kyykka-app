@@ -403,6 +403,7 @@ module stagingApp 'app.bicep' = if (deployApps) {
     staticStorageName: envStorages[0].name
     publicOrigin: 'https://staging.kyykka.app'
     customDomains: stagingCustomDomains
+    testEnvironment: true
   }
   dependsOn: [appAcrPull, appSecretsUser, dsnSecrets, adminPasswordSecrets, jwtSecrets, databases]
 }
