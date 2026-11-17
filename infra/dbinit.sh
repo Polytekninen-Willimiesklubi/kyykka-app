@@ -14,7 +14,13 @@ ALTER DATABASE :"db" OWNER TO :"role";
 -- The owner holds the database privileges now, so only the owner can revoke them.
 SET ROLE :"role";
 REVOKE ALL ON DATABASE :"db" FROM PUBLIC;
+-- The admin keeps access for maintenance; handing over the schema below also needs CREATE.
+GRANT CONNECT, CREATE ON DATABASE :"db" TO SESSION_USER;
 RESET ROLE;
+-- On Azure the public schema of a new database belongs to the admin, not to the database owner
+-- (as in plain PostgreSQL 15+), so the app could not create its tables.
+\connect :db
+ALTER SCHEMA public OWNER TO :"role";
 SQL
 done
 echo "Database roles ready."
