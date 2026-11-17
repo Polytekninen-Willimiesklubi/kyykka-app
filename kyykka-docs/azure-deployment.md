@@ -3,7 +3,7 @@
 **Kenelle:** kerhon Azure-ympäristön ylläpitäjälle
 **Täyttäjä:** Jesse Mäkelä **Päivämäärä:** 18.10.2026 (osittain täytetty)
 
-> **Tila 31.10.2026: osittain luotu.** Nonprofit-krediitti on aktivoitu ja `rg-kyykka` luotu (verkko, Container Apps -ympäristö, Key Vault, rekisteri, tallennus, lokit, identiteetit). PostgreSQL-palvelin ei synny: B1ms antaa Sweden Centralissa kaikilla vyöhykkeillä `SkuNotAvailable`, vaikka kiintiö riittää. Burstable-tasot ovat ilmeisesti rajattuja uusilta tilauksilta Euroopassa. Microsoftille on tehty tukipyyntö (31.10.2026). Kun se on hyväksytty, ajetaan `infra/deploy.sh` uudelleen (kohta 7). Tilaus on tyyppiä "Azure Plan", joten resursseista voi syntyä laskutettavia kuluja, jos krediitti loppuu.
+> **Tila 17.11.2026: alue vaihdetaan Norway Eastiin.** Sweden Centralissa PostgreSQL-palvelin ei syntynyt (`SkuNotAvailable` kaikilla vyöhykkeillä, myös pienimmällä mahdollisella testipalvelimella). Microsoftin tuki vahvisti tiketissä 2610310050000399, että Sweden Centralista puuttuu Burstable-kapasiteetti, eikä kyse ole tilauksen rajoituksesta. Kiintiön korotus ei siksi auttanut. Testipalvelin B1ms (PostgreSQL 18) syntyi Norway Eastiin heti (17.11.2026). Koska tietokanta on yksityisessä verkossa, koko ympäristö siirretään samalle alueelle: vanha `rg-kyykka` (Sweden Central, ei dataa) poistetaan, sen Key Vault tyhjennetään pysyvästi (purge), ja `infra/deploy.sh` luo kaiken uudelleen Norway Eastiin (kohta 7). Tilaus on tyyppiä "Azure Plan", joten resursseista voi syntyä laskutettavia kuluja, jos krediitti loppuu.
 
 ## Mistä on kyse
 
@@ -73,7 +73,7 @@ Tarvitsemme alla olevat tiedot, jotta voimme suunnitella asennuksen ja mitoittaa
 
 | Kysymys | Vastaus |
 |---|---|
-| Toivottu Azure-alue (ehdotus: Sweden Central tai North Europe, lähellä Suomea) | Sweden Central (päätetty 31.10.2026) |
+| Toivottu Azure-alue (ehdotus: Sweden Central tai North Europe, lähellä Suomea) | Norway East (päätetty 17.11.2026). Alun perin Sweden Central, mutta siellä ei ollut PostgreSQL:n Burstable-kapasiteettia. |
 | Onko tilauksessa käytäntöjä (Azure Policy), jotka rajoittavat palveluita tai alueita? | Ei löytynyt |
 | Onko tilauksessa jo resursseja, joihin ei saa koskea? | |
 | Onko kuukausibudjetille yläraja? | Ei erillistä. Sovellusta käytetään 3–5 kertaa vuodessa, joten kulut pidetään minimissä (sovellus skaalautuu nollaan). Budjettihälytys asetetaan silti virheiden varalta. |
@@ -98,7 +98,7 @@ Mitään ei luoda ilman ylläpitäjän hyväksyntää. Kustannusarvio tehdään 
 
 ## 7. Toteutus
 
-Infra on koodina hakemistossa `infra/`, ja se ajetaan skriptillä `infra/deploy.sh`. Kaikki resurssit ovat Sweden Centralissa resurssiryhmässä `rg-kyykka`.
+Infra on koodina hakemistossa `infra/`, ja se ajetaan skriptillä `infra/deploy.sh`. Kaikki resurssit ovat Norway Eastissa resurssiryhmässä `rg-kyykka`.
 
 | Resurssi | Nimi | Huom. |
 |---|---|---|

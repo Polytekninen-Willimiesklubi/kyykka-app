@@ -11,7 +11,8 @@ set -euo pipefail
 
 : "${ALERT_EMAIL:?Set ALERT_EMAIL to the budget alert recipient}"
 RESOURCE_GROUP=rg-kyykka
-LOCATION=swedencentral
+# Norway East: Sweden Central had no Burstable PostgreSQL capacity (Microsoft, 2026-11-17).
+LOCATION=norwayeast
 DEPLOY_APPS=${DEPLOY_APPS:-true}
 PROD_MIN_REPLICAS=${PROD_MIN_REPLICAS:-0}
 cd "$(dirname "$0")"
@@ -51,9 +52,10 @@ custom_domains_for() {
   printf '%s' "$domains"
 }
 
-# The zone of an existing server cannot change; POSTGRES_ZONE only matters on creation.
+# The zone of an existing server cannot change; POSTGRES_ZONE only matters on creation. Empty
+# (the default) lets Azure pick a zone that has capacity.
 EXISTING_ZONE=$(az postgres flexible-server list --resource-group "$RESOURCE_GROUP" --query "[0].availabilityZone" -o tsv 2>/dev/null || true)
-POSTGRES_ZONE=${EXISTING_ZONE:-${POSTGRES_ZONE:-1}}
+POSTGRES_ZONE=${EXISTING_ZONE:-${POSTGRES_ZONE:-}}
 
 STAGING_IMAGE=$(image_for kyykka-staging)
 PROD_IMAGE=$(image_for kyykka-prod)

@@ -19,8 +19,8 @@ param prodImage string = ''
 param stagingCustomDomains array = []
 param prodCustomDomains array = []
 param prodMinReplicas int = 0
-@description('Availability zone of the database server (1, 2 or 3). Fixed after creation.')
-param postgresZone string = '1'
+@description('Availability zone of the database server (1, 2 or 3; empty: Azure picks). Fixed after creation.')
+param postgresZone string = ''
 
 param githubRepository string = 'Polytekninen-Willimiesklubi/kyykka-app'
 
@@ -131,9 +131,9 @@ resource postgres 'Microsoft.DBforPostgreSQL/flexibleServers@2025-08-01' = {
   location: location
   sku: { name: 'Standard_B1ms', tier: 'Burstable' }
   properties: {
-    // Without an explicit zone Azure picks one, and B-series capacity is not available in every
-    // zone of Sweden Central (SkuNotAvailable on 2026-10-31).
-    availabilityZone: postgresZone
+    // Empty: Azure picks a zone with capacity. The region is Norway East because Sweden Central
+    // had no Burstable capacity (SkuNotAvailable, confirmed by Microsoft on 2026-11-17).
+    availabilityZone: empty(postgresZone) ? null : postgresZone
     version: '18'
     administratorLogin: pgAdminLogin
     administratorLoginPassword: pgAdminPassword
