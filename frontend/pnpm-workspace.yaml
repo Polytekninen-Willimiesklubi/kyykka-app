@@ -9,3 +9,6 @@ overrides:
   # Security: follow-redirects <= 1.16.1 (pulled in by axios; only used by axios on Node.js,
   # not in the browser).
   follow-redirects@<1.16.2: ^1.16.2
+  # Security: cross-spawn < 7.1.1 has command injection on Windows (pulled in by
+  # @hey-api/openapi-ts, a dev tool). Same major version, so compatible.
+  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
