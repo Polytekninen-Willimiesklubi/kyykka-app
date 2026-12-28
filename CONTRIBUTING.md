@@ -1,9 +1,6 @@
-# Contributing
+# Osallistuminen
 
-Thanks for your interest in contributing to Bracket. Contributions are greatly appreciated!
+Avaa issue ennen isompaa muutosta. Tee jokainen ominaisuus omaan haaraansa ja lisää testit.
+Paikallinen käynnistys ja testikomennot ovat tiedostossa [CLAUDE.md](CLAUDE.md).
 
-Please see the [contributing docs](https://docs.bracketapp.nl/docs/community/contributing/) for more information.
-
-> [!IMPORTANT]
->
-> Note: please open an issue first before creating non-trivial PRs.
+Kaikki muutokset julkaistaan [AGPL-3.0](LICENSE)-lisenssillä.
