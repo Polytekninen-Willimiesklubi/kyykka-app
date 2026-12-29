@@ -18,6 +18,7 @@ from bracket.cronjobs.scheduling import start_cronjobs
 from bracket.database import database
 from bracket.kyykka import audit_routes as kyykka_audit_routes
 from bracket.kyykka import environment as kyykka_environment
+from bracket.kyykka import group_draw_routes as kyykka_group_draw_routes
 from bracket.kyykka import result_routes as kyykka_result_routes
 from bracket.kyykka import routes as kyykka_routes
 from bracket.kyykka import standings_routes as kyykka_standings_routes
@@ -96,6 +97,7 @@ routers = {
     "Kyykkä team import": kyykka_team_import_routes.router,
     "Kyykkä standings": kyykka_standings_routes.router,
     "Kyykkä environment": kyykka_environment.router,
+    "Kyykkä group draw": kyykka_group_draw_routes.router,
 }
 
 table_of_contents = "\n\n".join(
