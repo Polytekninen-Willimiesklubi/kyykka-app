@@ -28,6 +28,8 @@ const KNOWN_ACTIONS = [
   'registration_format_changed',
   'teams_imported',
   'standing_decided',
+  'groups_drawn',
+  'group_teams_swapped',
 ];
 
 const PROFILE_FIELD_LABELS: Record<string, string> = {

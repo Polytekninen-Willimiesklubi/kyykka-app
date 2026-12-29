@@ -842,6 +842,18 @@
         "title": "DataResponse[EnvironmentInfo]",
         "type": "object"
       },
+      "DataResponse_GroupDraw_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GroupDraw"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[GroupDraw]",
+        "type": "object"
+      },
       "DataResponse_ImportPreview_": {
         "properties": {
           "data": {
@@ -1223,6 +1235,103 @@
           "players"
         ],
         "title": "FullTeamWithPlayers",
+        "type": "object"
+      },
+      "Group": {
+        "properties": {
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/GroupSlot"
+            },
+            "title": "Slots",
+            "type": "array"
+          },
+          "stage_item_id": {
+            "title": "Stage Item Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stage_item_id",
+          "name",
+          "slots"
+        ],
+        "title": "Group",
+        "type": "object"
+      },
+      "GroupDraw": {
+        "properties": {
+          "groups": {
+            "items": {
+              "$ref": "#/components/schemas/Group"
+            },
+            "title": "Groups",
+            "type": "array"
+          },
+          "locked": {
+            "title": "Locked",
+            "type": "boolean"
+          },
+          "unplaced": {
+            "items": {
+              "$ref": "#/components/schemas/UnplacedTeam"
+            },
+            "title": "Unplaced",
+            "type": "array"
+          }
+        },
+        "required": [
+          "groups",
+          "unplaced",
+          "locked"
+        ],
+        "title": "GroupDraw",
+        "type": "object"
+      },
+      "GroupSlot": {
+        "properties": {
+          "input_id": {
+            "title": "Input Id",
+            "type": "integer"
+          },
+          "slot": {
+            "title": "Slot",
+            "type": "integer"
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Id"
+          },
+          "team_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Team Name"
+          }
+        },
+        "required": [
+          "input_id",
+          "slot",
+          "team_id",
+          "team_name"
+        ],
+        "title": "GroupSlot",
         "type": "object"
       },
       "GroupStandingView": {
@@ -4133,6 +4242,24 @@
         "title": "SuggestedMatch",
         "type": "object"
       },
+      "SwapBody": {
+        "properties": {
+          "first_input_id": {
+            "title": "First Input Id",
+            "type": "integer"
+          },
+          "second_input_id": {
+            "title": "Second Input Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "first_input_id",
+          "second_input_id"
+        ],
+        "title": "SwapBody",
+        "type": "object"
+      },
       "Team": {
         "properties": {
           "active": {
@@ -4943,6 +5070,24 @@
         "title": "TournamentsResponse",
         "type": "object"
       },
+      "UnplacedTeam": {
+        "properties": {
+          "team_id": {
+            "title": "Team Id",
+            "type": "integer"
+          },
+          "team_name": {
+            "title": "Team Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "team_id",
+          "team_name"
+        ],
+        "title": "UnplacedTeam",
+        "type": "object"
+      },
       "UpcomingMatchesResponse": {
         "properties": {
           "data": {
@@ -5119,7 +5264,7 @@
         "flows": {
           "password": {
             "scopes": {},
-            "tokenUrl": "kyykka/team/login"
+            "tokenUrl": "token"
           }
         },
         "type": "oauth2"
@@ -5127,7 +5272,7 @@
     }
   },
   "info": {
-    "description": "\n### Description\nThis API allows you to do everything the frontend of [Bracket](https://github.com/evroon/bracket)\nallows you to do (the frontend uses this API as well).\n\nFore more information, see the [documentation](https://docs.bracketapp.nl).\n\n### Table of Contents\n*(links only work for [ReDoc](https://api.bracketapp.nl/redoc), not for Swagger UI)*\n\n- [Auth](#tag/Auth)\n\n- [Clubs](#tag/Clubs)\n\n- [Courts](#tag/Courts)\n\n- [Internals](#tag/Internals)\n\n- [Matches](#tag/Matches)\n\n- [Players](#tag/Players)\n\n- [Rankings](#tag/Rankings)\n\n- [Rounds](#tag/Rounds)\n\n- [Stage Items](#tag/Stage-Items)\n\n- [Stage Item Inputs](#tag/Stage-Item-Inputs)\n\n- [Stages](#tag/Stages)\n\n- [Teams](#tag/Teams)\n\n- [Tournaments](#tag/Tournaments)\n\n- [Users](#tag/Users)\n\n- [Kyykk\u00e4](#tag/Kyykk\u00e4)\n\n- [Kyykk\u00e4 teams](#tag/Kyykk\u00e4-teams)\n\n- [Kyykk\u00e4 results](#tag/Kyykk\u00e4-results)\n\n- [Kyykk\u00e4 audit](#tag/Kyykk\u00e4-audit)\n\n- [Kyykk\u00e4 team import](#tag/Kyykk\u00e4-team-import)\n\n- [Kyykk\u00e4 standings](#tag/Kyykk\u00e4-standings)\n\n- [Kyykk\u00e4 environment](#tag/Kyykk\u00e4-environment)\n\n### Links\nGitHub: <https://github.com/evroon/bracket>\n\nDocs: <https://docs.bracketapp.nl>\n\nDemo: <https://www.bracketapp.nl/demo>\n\nAPI docs (Redoc): <https://api.bracketapp.nl/redoc>\n\nAPI docs (Swagger UI): <https://api.bracketapp.nl/docs>\n",
+    "description": "\n### Description\nThis API allows you to do everything the frontend of [Bracket](https://github.com/evroon/bracket)\nallows you to do (the frontend uses this API as well).\n\nFore more information, see the [documentation](https://docs.bracketapp.nl).\n\n### Table of Contents\n*(links only work for [ReDoc](https://api.bracketapp.nl/redoc), not for Swagger UI)*\n\n- [Auth](#tag/Auth)\n\n- [Clubs](#tag/Clubs)\n\n- [Courts](#tag/Courts)\n\n- [Internals](#tag/Internals)\n\n- [Matches](#tag/Matches)\n\n- [Players](#tag/Players)\n\n- [Rankings](#tag/Rankings)\n\n- [Rounds](#tag/Rounds)\n\n- [Stage Items](#tag/Stage-Items)\n\n- [Stage Item Inputs](#tag/Stage-Item-Inputs)\n\n- [Stages](#tag/Stages)\n\n- [Teams](#tag/Teams)\n\n- [Tournaments](#tag/Tournaments)\n\n- [Users](#tag/Users)\n\n- [Kyykk\u00e4](#tag/Kyykk\u00e4)\n\n- [Kyykk\u00e4 teams](#tag/Kyykk\u00e4-teams)\n\n- [Kyykk\u00e4 results](#tag/Kyykk\u00e4-results)\n\n- [Kyykk\u00e4 audit](#tag/Kyykk\u00e4-audit)\n\n- [Kyykk\u00e4 team import](#tag/Kyykk\u00e4-team-import)\n\n- [Kyykk\u00e4 standings](#tag/Kyykk\u00e4-standings)\n\n- [Kyykk\u00e4 environment](#tag/Kyykk\u00e4-environment)\n\n- [Kyykk\u00e4 group draw](#tag/Kyykk\u00e4-group-draw)\n\n### Links\nGitHub: <https://github.com/evroon/bracket>\n\nDocs: <https://docs.bracketapp.nl>\n\nDemo: <https://www.bracketapp.nl/demo>\n\nAPI docs (Redoc): <https://api.bracketapp.nl/redoc>\n\nAPI docs (Swagger UI): <https://api.bracketapp.nl/docs>\n",
     "license": {
       "name": "AGPL-3.0",
       "url": "https://www.gnu.org/licenses/agpl-3.0.en.html"
@@ -6549,6 +6694,157 @@
         "summary": "Get Tournament Config",
         "tags": [
           "Kyykk\u00e4"
+        ]
+      }
+    },
+    "/tournaments/{tournament_id}/kyykka/groups": {
+      "get": {
+        "operationId": "get_groups_tournaments__tournament_id__kyykka_groups_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_GroupDraw_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Groups",
+        "tags": [
+          "Kyykk\u00e4 group draw"
+        ]
+      }
+    },
+    "/tournaments/{tournament_id}/kyykka/groups/draw": {
+      "post": {
+        "operationId": "draw_tournaments__tournament_id__kyykka_groups_draw_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Draw",
+        "tags": [
+          "Kyykk\u00e4 group draw"
+        ]
+      }
+    },
+    "/tournaments/{tournament_id}/kyykka/groups/swap": {
+      "post": {
+        "operationId": "swap_tournaments__tournament_id__kyykka_groups_swap_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SwapBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Swap",
+        "tags": [
+          "Kyykk\u00e4 group draw"
         ]
       }
     },

@@ -1,5 +1,6 @@
 import { Center, Divider, Group, Tooltip, UnstyledButton } from '@mantine/core';
 import {
+  IconArrowsShuffle,
   Icon,
   IconBook,
   IconBrackets,
@@ -135,6 +136,11 @@ export function TournamentLinks({ tournament_id }: any) {
       icon: IconUsers,
       label: capitalize(t('teams_title')),
       link: `${tm_prefix}/teams`,
+    },
+    {
+      icon: IconArrowsShuffle,
+      label: t('group_draw_title'),
+      link: `${tm_prefix}/lohkot`,
     },
     {
       icon: IconCalendar,
