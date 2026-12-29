@@ -56,7 +56,7 @@ async def test_invalid_profile_rejected(
     async with created_tournament(auth_context, **SMALL) as (tournament_id, _):
         [alfa] = await add_teams(tournament_id, ["Alfa"])
         endpoint = f"tournaments/{tournament_id}/kyykka/teams/{alfa}/profile"
-        for body in ({"phone": "soita"}, {"short_name": "x" * 13}):
+        for body in ({"phone": "soita"}, {"short_name": "x" * 16}):
             response = await send_auth_request(HTTPMethod.PUT, endpoint, auth_context, json=body)
             assert "detail" in response, body
         assert (await _profiles(auth_context, tournament_id))["Alfa"]["phone"] is None

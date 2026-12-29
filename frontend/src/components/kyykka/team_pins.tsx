@@ -17,7 +17,7 @@ import {
 } from '@services/kyykka';
 
 // Same limits as the backend (bracket/kyykka/schema.py).
-const SHORT_NAME_MAX_LENGTH = 12;
+const SHORT_NAME_MAX_LENGTH = 15;
 const CAPTAIN_NAME_MAX_LENGTH = 100;
 const PHONE_MAX_LENGTH = 30;
 

@@ -32,7 +32,7 @@ def test_invalid_phone_numbers(phone: str) -> None:
 
 
 @pytest.mark.parametrize(
-    ("field", "length"), [("short_name", 13), ("captain_name", 101), ("phone", 31)]
+    ("field", "length"), [("short_name", 16), ("captain_name", 101), ("phone", 31)]
 )
 def test_too_long_fields(field: str, length: int) -> None:
     value = "1" * length

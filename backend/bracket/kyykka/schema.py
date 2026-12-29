@@ -23,7 +23,7 @@ from sqlalchemy.sql.sqltypes import BigInteger
 
 from bracket.schema import DateTimeTZ, metadata
 
-SHORT_NAME_MAX_LENGTH = 12
+SHORT_NAME_MAX_LENGTH = 15
 CAPTAIN_NAME_MAX_LENGTH = 100
 PHONE_MAX_LENGTH = 30
 
