@@ -137,7 +137,7 @@ Salasanan voi vaihtaa muistettavaan komennolla `az keyvault secret set` ja käyn
 - Merge `main`-haaraan päivittää stagingin automaattisesti (`.github/workflows/deploy-staging.yml`).
 - Tuotantoon: Actions → "deploy production" → Run workflow, vahvistukseksi `tuotantoon`. Tuotantoon menee sama image, joka on testattu stagingissa.
 - Infran muutokset: `ALERT_EMAIL=... infra/deploy.sh`. Skripti säilyttää käytössä olevat imaget ja domainit.
-- Turnauspäivänä tuotanto voidaan pitää käynnissä, jolloin ensimmäinen avaus ei odota käynnistystä: `PROD_MIN_REPLICAS=1`, ja turnauksen jälkeen ajo uudelleen ilman sitä. Vaihtoehtoisesti: `az containerapp update -g rg-kyykka -n kyykka-prod --min-replicas 1` (ja takaisin `0`).
+- **Turnauksen ajaksi päälle:** Actions → "tuotanto päälle tai pois" → Run workflow → `päälle`, hyvissä ajoin ennen kuin joukkueet alkavat käyttää sivua. Turnauksen jälkeen sama `pois`. Pois päältä sivu toimii edelleen, mutta ensimmäinen avaus odottaa käynnistymistä (mitattu 27 s, 29.12.2026). Päällä oleva instanssi maksaa, joten muista sammuttaa. Tietokanta on päällä koko ajan, eikä nappi vaikuta sen hintaan.
 
 ---
 

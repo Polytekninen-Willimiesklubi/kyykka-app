@@ -14,7 +14,6 @@ RESOURCE_GROUP=rg-kyykka
 # Norway East: Sweden Central had no Burstable PostgreSQL capacity (Microsoft, 2026-11-17).
 LOCATION=norwayeast
 DEPLOY_APPS=${DEPLOY_APPS:-true}
-PROD_MIN_REPLICAS=${PROD_MIN_REPLICAS:-0}
 cd "$(dirname "$0")"
 
 for provider in Microsoft.App Microsoft.ContainerRegistry Microsoft.DBforPostgreSQL \
@@ -56,6 +55,10 @@ custom_domains_for() {
 # (the default) lets Azure pick a zone that has capacity.
 EXISTING_ZONE=$(az postgres flexible-server list --resource-group "$RESOURCE_GROUP" --query "[0].availabilityZone" -o tsv 2>/dev/null || true)
 POSTGRES_ZONE=${EXISTING_ZONE:-${POSTGRES_ZONE:-}}
+
+# Keep what the "tuotanto päälle tai pois" workflow has set, unless given explicitly.
+PROD_MIN_REPLICAS=${PROD_MIN_REPLICAS:-$(app_property kyykka-prod properties.template.scale.minReplicas)}
+PROD_MIN_REPLICAS=${PROD_MIN_REPLICAS:-0}
 
 STAGING_IMAGE=$(image_for kyykka-staging)
 PROD_IMAGE=$(image_for kyykka-prod)
