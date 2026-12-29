@@ -19,11 +19,10 @@ from pydantic import BaseModel, Field, ValidationError, model_validator
 
 from bracket.kyykka.team_profile import TeamProfile
 from bracket.kyykka.tournament_config import RegistrationFormat
+from bracket.models.db.team import TEAM_NAME_MAX_LENGTH
 
 MAX_TEXT_LENGTH = 1_000_000
 MAX_DATA_ROWS = 500
-# Bracket's own limit for team names (bracket/models/db/team.py, TeamBody).
-TEAM_NAME_MAX_LENGTH = 30
 # The company form asks for up to five teams; leave some room for form changes.
 MAX_TEAM_COLUMNS = 10
 DELIMITERS = ("\t", ";", ",")

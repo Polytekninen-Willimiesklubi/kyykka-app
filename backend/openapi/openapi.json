@@ -4137,7 +4137,7 @@
             "type": "boolean"
           },
           "name": {
-            "maxLength": 30,
+            "maxLength": 100,
             "minLength": 1,
             "title": "Name",
             "type": "string"
