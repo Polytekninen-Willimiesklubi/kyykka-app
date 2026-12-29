@@ -3,6 +3,11 @@ from typing import NamedTuple
 
 from heliclockter import timedelta
 
+from bracket.kyykka.scheduling_service import (
+    get_kyykka_breaks,
+    retime_kyykka_matches,
+    schedule_kyykka_matches,
+)
 from bracket.models.db.match import (
     MatchRescheduleBody,
     MatchWithDetails,
@@ -27,6 +32,10 @@ async def schedule_all_unscheduled_matches(
     courts = await get_all_courts_in_tournament(tournament_id)
 
     if len(stages) < 1 or len(courts) < 1:
+        return
+
+    if breaks := await get_kyykka_breaks(tournament_id):
+        await schedule_kyykka_matches(tournament, stages, breaks)
         return
 
     time_last_match_from_previous_stage = tournament.start_time
@@ -77,6 +86,16 @@ async def reorder_matches_for_court(
     scheduled_matches: list[MatchPosition],
     court_id: CourtId,
 ) -> None:
+    # Kyykkä playoff breaks span all courts, so every court is recomputed together.
+    if breaks := await get_kyykka_breaks(tournament.id):
+        await retime_kyykka_matches(
+            tournament,
+            [(match_pos.match, match_pos.position) for match_pos in scheduled_matches],
+            await get_full_tournament_details(tournament.id),
+            breaks,
+        )
+        return
+
     matches_this_court = sorted(
         (match_pos for match_pos in scheduled_matches if match_pos.match.court_id == court_id),
         key=lambda mp: mp.position,
