@@ -12,7 +12,7 @@ ignored and never stored.
 import csv
 import io
 from collections import Counter
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationError, model_validator
@@ -73,6 +73,19 @@ class ColumnMapping(BaseModel):
         if len(used) != len(set(used)):
             raise ValueError("A column can only be mapped to one field")
         return self
+
+
+class CandidateEdit(BaseModel):
+    """The admin's corrections to one team; None keeps the value from the text."""
+
+    name: str | None = Field(default=None, max_length=1000)
+    short_name: str | None = Field(default=None, max_length=1000)
+    captain_name: str | None = Field(default=None, max_length=1000)
+    phone: str | None = Field(default=None, max_length=1000)
+
+
+def _edited(value: str, correction: str | None) -> str:
+    return value if correction is None else correction.strip()
 
 
 class ParsedTable(BaseModel):
@@ -286,6 +299,7 @@ def build_candidates(
     mapping: ColumnMapping,
     registration_format: RegistrationFormat,
     existing: list[ExistingTeam],
+    edits: Mapping[str, CandidateEdit] | None = None,
 ) -> list[ImportCandidate]:
     """One candidate per team: per row (single_team) or per filled team column (multi_team)."""
     _check_mapping(table, mapping, registration_format)
@@ -298,12 +312,15 @@ def build_candidates(
         short_name = (
             _cell(cells, mapping.short_name_column) if registration_format == "single_team" else ""
         )
-        for team_number, name in _team_slots(names, registration_format):
+        for team_number, text_name in _team_slots(names, registration_format):
+            key = f"{row_number}-{team_number}"
+            edit = (edits or {}).get(key, CandidateEdit())
+            name = _edited(text_name, edit.name)
             issues: list[IssueCode] = []
             profile = _clean_profile(
-                short_name,
-                _cell(cells, mapping.captain_column),
-                _cell(cells, mapping.phone_column),
+                _edited(short_name, edit.short_name),
+                _edited(_cell(cells, mapping.captain_column), edit.captain_name),
+                _edited(_cell(cells, mapping.phone_column), edit.phone),
                 issues,
             )
             if not name:
@@ -315,7 +332,7 @@ def build_candidates(
 
             candidates.append(
                 ImportCandidate(
-                    key=f"{row_number}-{team_number}",
+                    key=key,
                     row_number=row_number,
                     name=name,
                     short_name=profile.short_name,

@@ -256,3 +256,39 @@ async def test_import_requires_admin(
             ] == 401
             assert (await request("POST", base, token, json=body))[0] == 401
         assert [row[0] for row in await team_rows(tournament_id)] == ["Alfa"]
+
+
+@pytest.mark.asyncio(loop_scope="session")
+async def test_admin_can_correct_rows(
+    startup_and_shutdown_uvicorn_server: None, auth_context: AuthContext
+) -> None:
+    # Two teams picked the same short name, and one row has no team name.
+    text = GENERAL.replace("\tPP\t", "\tKM\t")
+    edits = {"3-1": {"short_name": "PUU"}, "4-1": {"name": " Nimetön joukkue "}}
+    async with created_tournament(auth_context, **SMALL) as (tournament_id, _):
+        data = await preview(auth_context, tournament_id, text)
+        assert data["candidates"][1]["status"] == "duplicate"
+
+        response = await send_auth_request(
+            HTTPMethod.POST,
+            f"tournaments/{tournament_id}/kyykka/team_import/preview",
+            auth_context,
+            json={"text": text, "edits": edits},
+        )
+        corrected = response["data"]["candidates"]
+        assert [c["status"] for c in corrected] == ["ok", "warning", "warning"]
+
+        response = await do_import(
+            auth_context,
+            tournament_id,
+            data,
+            text=text,
+            selected=["2-1", "3-1", "4-1"],
+            edits=edits,
+        )
+        assert "data" in response, response
+        assert [(name, short) for name, short, _, _ in await team_rows(tournament_id)] == [
+            ("Karttumiehet", "KM"),
+            ("Puuhapetet", "PUU"),
+            ("Nimetön joukkue", None),
+        ]
