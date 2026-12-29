@@ -234,7 +234,7 @@ def test_invalid_optional_fields_are_dropped() -> None:
 
 
 def test_invalid_team_names() -> None:
-    text = tsv(GENERAL_HEADERS, general_row(""), general_row("x" * 31), general_row("x" * 30))
+    text = tsv(GENERAL_HEADERS, general_row(""), general_row("x" * 101), general_row("x" * 100))
     table = parse_table(text)
     mapping = suggest_mapping(table.headers, "single_team")
     assert mapping is not None

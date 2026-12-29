@@ -12,6 +12,9 @@ from bracket.models.db.player import Player
 from bracket.models.db.shared import BaseModelORM
 from bracket.utils.id_types import PlayerId, TeamId, TournamentId
 
+# Kyykkä teams like long names; the database column has no limit of its own.
+TEAM_NAME_MAX_LENGTH = 100
+
 
 class TeamInsertable(BaseModelORM):
     created: datetime_utc
@@ -62,7 +65,7 @@ class FullTeamWithPlayers(TeamWithPlayers, Team):
 
 
 class TeamBody(BaseModelORM):
-    name: Annotated[str, StringConstraints(min_length=1, max_length=30)]
+    name: Annotated[str, StringConstraints(min_length=1, max_length=TEAM_NAME_MAX_LENGTH)]
     active: bool
     player_ids: set[PlayerId]
 

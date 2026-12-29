@@ -10,6 +10,7 @@ from bracket.kyykka.audit import ADMIN, write_audit
 from bracket.kyykka.team_access import generate_missing_pins
 from bracket.kyykka.team_import import (
     MAX_TEXT_LENGTH,
+    CandidateEdit,
     ColumnMapping,
     ExistingTeam,
     ImportCandidate,
@@ -39,6 +40,8 @@ class ImportPreviewBody(BaseModel):
     text: str = Field(max_length=MAX_TEXT_LENGTH)
     # None: the server suggests a mapping from the header names.
     mapping: ColumnMapping | None = None
+    # Corrections by candidate key.
+    edits: dict[str, CandidateEdit] = Field(default={}, max_length=MAX_CANDIDATES)
 
 
 class ImportPreview(BaseModel):
@@ -57,6 +60,7 @@ class ImportBody(BaseModel):
     # Duplicates are only imported when the admin chose them explicitly. A repeated request
     # (double click, retry) finds the teams it just created as duplicates and is rejected.
     allow_duplicates: list[str] = Field(default=[], max_length=MAX_CANDIDATES)
+    edits: dict[str, CandidateEdit] = Field(default={}, max_length=MAX_CANDIDATES)
 
 
 class ImportResult(BaseModel):
@@ -106,6 +110,7 @@ def _candidates(
     mapping: ColumnMapping | None,
     registration_format: RegistrationFormat,
     existing: list[ExistingTeam],
+    edits: dict[str, CandidateEdit],
 ) -> tuple[list[str], ColumnMapping | None, list[ImportCandidate]]:
     try:
         table = parse_table(text)
@@ -115,7 +120,7 @@ def _candidates(
     if mapping is None:
         return table.headers, None, []
     try:
-        candidates = build_candidates(table, mapping, registration_format, existing)
+        candidates = build_candidates(table, mapping, registration_format, existing, edits)
     except ValueError as error:
         raise _bad_request("import_invalid_mapping") from error
     return table.headers, mapping, candidates
@@ -134,7 +139,7 @@ async def preview_import(
     config_row = await _config(tournament_id)
     existing = await _existing_teams(tournament_id)
     headers, mapping, candidates = _candidates(
-        body.text, body.mapping, config_row.registration_format, existing
+        body.text, body.mapping, config_row.registration_format, existing, body.edits
     )
     return DataResponse(
         data=ImportPreview(
@@ -167,7 +172,7 @@ async def import_teams(
         config_row = await _config(tournament_id, lock=True)
         existing = await _existing_teams(tournament_id)
         _headers, _mapping, candidates = _candidates(
-            body.text, body.mapping, config_row.registration_format, existing
+            body.text, body.mapping, config_row.registration_format, existing, body.edits
         )
         by_key = {candidate.key: candidate for candidate in candidates}
         allowed_duplicates = set(body.allow_duplicates)

@@ -8,18 +8,20 @@ import {
   FileButton,
   Group,
   List,
+  Modal,
   MultiSelect,
   Select,
   SimpleGrid,
   Stack,
   Table,
   Text,
+  TextInput,
   Textarea,
   Title,
 } from '@mantine/core';
 import { showNotification } from '@mantine/notifications';
-import { IconAlertCircle, IconFileUpload, IconInfoCircle } from '@tabler/icons-react';
-import { useEffect, useState } from 'react';
+import { IconAlertCircle, IconFileUpload, IconInfoCircle, IconPencil } from '@tabler/icons-react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 
@@ -28,6 +30,8 @@ import { getTournamentIdFromRouter } from '@components/utils/util';
 import TournamentLayout from '@pages/tournaments/_tournament_layout';
 import { RegistrationFormat, getKyykkaConfig } from '@services/kyykka';
 import {
+  CandidateEdit,
+  CandidateEdits,
   CandidateStatus,
   ColumnMapping,
   ImportCandidate,
@@ -53,6 +57,109 @@ function defaultSelection(candidates: ImportCandidate[]): Set<string> {
   );
 }
 
+/** After a correction, keep the admin's choices for the rows whose status did not change. */
+function updatedSelection(
+  previous: ImportCandidate[],
+  selected: Set<string>,
+  next: ImportCandidate[],
+): Set<string> {
+  const before = new Map(previous.map((c) => [c.key, c.status]));
+  const defaults = defaultSelection(next);
+  return new Set(
+    next
+      .filter((c) => (before.get(c.key) === c.status ? selected : defaults).has(c.key))
+      .map((c) => c.key),
+  );
+}
+
+/** Other rows with the same short name, so the admin knows which teams are involved. */
+function sameShortNameRows(candidate: ImportCandidate, candidates: ImportCandidate[]): string {
+  const normalized = (value: string | null) => value?.toLowerCase().replace(/\s+/g, ' ');
+  return candidates
+    .filter(
+      (c) =>
+        c.key !== candidate.key && normalized(c.short_name) === normalized(candidate.short_name),
+    )
+    .map((c) => c.row_number)
+    .join(', ');
+}
+
+function EditModal({
+  candidate,
+  edited,
+  onSave,
+  onReset,
+  onClose,
+}: {
+  candidate: ImportCandidate;
+  edited: boolean;
+  onSave: (edit: CandidateEdit) => void;
+  onReset: () => void;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const [values, setValues] = useState({
+    name: candidate.name,
+    short_name: candidate.short_name ?? '',
+    captain_name: candidate.captain_name ?? '',
+    phone: candidate.phone ?? '',
+  });
+  const original = {
+    name: candidate.name,
+    short_name: candidate.short_name ?? '',
+    captain_name: candidate.captain_name ?? '',
+    phone: candidate.phone ?? '',
+  };
+  const fields = [
+    ['name', t('team_import_field_name')],
+    ['short_name', t('team_short_name_label')],
+    ['captain_name', t('team_captain_label')],
+    ['phone', t('team_phone_label')],
+  ] as const;
+
+  return (
+    <Modal
+      opened
+      onClose={onClose}
+      title={t('team_import_edit_title', { row: candidate.row_number })}
+    >
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          // Only changed fields: an untouched field keeps what the text says, even if too long.
+          onSave(
+            Object.fromEntries(
+              fields
+                .filter(([field]) => values[field] !== original[field])
+                .map(([field]) => [field, values[field]]),
+            ),
+          );
+        }}
+      >
+        <Stack gap="sm">
+          {fields.map(([field, label]) => (
+            <TextInput
+              key={field}
+              label={label}
+              value={values[field]}
+              onChange={(event) => {
+                const { value } = event.currentTarget;
+                setValues((current) => ({ ...current, [field]: value }));
+              }}
+            />
+          ))}
+          <Group justify="space-between">
+            <Button variant="subtle" disabled={!edited} onClick={onReset}>
+              {t('team_import_edit_reset')}
+            </Button>
+            <Button type="submit">{t('team_import_edit_save')}</Button>
+          </Group>
+        </Stack>
+      </form>
+    </Modal>
+  );
+}
+
 function Instructions({
   format,
   tournamentId,
@@ -70,6 +177,7 @@ function Instructions({
         <List.Item>{t('team_import_instructions_header')}</List.Item>
         <List.Item>{t('team_import_instructions_fields')}</List.Item>
         <List.Item>{t('team_import_instructions_ignored')}</List.Item>
+        <List.Item>{t('team_import_instructions_edit')}</List.Item>
         <List.Item>{t('team_import_instructions_pins')}</List.Item>
       </List>
       <Alert icon={<IconInfoCircle size={16} />} color="blue" mt="md" radius="md">
@@ -173,12 +281,17 @@ function CandidateTable({
   candidates,
   selected,
   setSelected,
+  edits,
+  setEdits,
 }: {
   candidates: ImportCandidate[];
   selected: Set<string>;
   setSelected: (selected: Set<string>) => void;
+  edits: CandidateEdits;
+  setEdits: (edits: CandidateEdits) => void;
 }) {
   const { t } = useTranslation();
+  const [editing, setEditing] = useState<ImportCandidate | null>(null);
   const toggle = (key: string, checked: boolean) => {
     const next = new Set(selected);
     if (checked) next.add(key);
@@ -196,6 +309,7 @@ function CandidateTable({
           <Table.Th>{t('team_captain_label')}</Table.Th>
           <Table.Th>{t('team_phone_label')}</Table.Th>
           <Table.Th>{t('team_import_column_status')}</Table.Th>
+          <Table.Th />
         </Table.Tr>
       </Table.Thead>
       <Table.Tbody>
@@ -223,10 +337,51 @@ function CandidateTable({
                   {t(`team_import_issue_${issue}`)}
                 </Text>
               ))}
+              {candidate.issues.includes('duplicate_short_name') &&
+                sameShortNameRows(candidate, candidates) !== '' && (
+                  <Text size="xs" c="dimmed">
+                    {t('team_import_same_short_name', {
+                      rows: sameShortNameRows(candidate, candidates),
+                    })}
+                  </Text>
+                )}
+            </Table.Td>
+            <Table.Td>
+              <Button
+                size="compact-sm"
+                variant="light"
+                leftSection={<IconPencil size={14} />}
+                onClick={() => setEditing(candidate)}
+              >
+                {t('team_import_edit')}
+              </Button>
+              {edits[candidate.key] != null && (
+                <Text size="xs" c="blue">
+                  {t('team_import_edited')}
+                </Text>
+              )}
             </Table.Td>
           </Table.Tr>
         ))}
       </Table.Tbody>
+      {editing != null && (
+        <EditModal
+          candidate={editing}
+          edited={edits[editing.key] != null}
+          onClose={() => setEditing(null)}
+          onSave={(edit) => {
+            if (Object.keys(edit).length > 0) {
+              setEdits({ ...edits, [editing.key]: { ...edits[editing.key], ...edit } });
+            }
+            setEditing(null);
+          }}
+          onReset={() => {
+            const { [editing.key]: _removed, ...rest } = edits;
+            setEdits(rest);
+            setEditing(null);
+          }}
+        />
+      )}
     </Table>
   );
 }
@@ -245,24 +400,39 @@ export default function TeamImportPage() {
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [importing, setImporting] = useState(false);
+  const [edits, setEdits] = useState<CandidateEdits>({});
+  const previousCandidates = useRef<ImportCandidate[]>([]);
 
-  async function refresh(currentText: string, currentMapping: ColumnMapping | null) {
+  // Corrections belong to rows of a certain text and column choice.
+  function resetCorrections() {
+    setEdits({});
+    previousCandidates.current = [];
+  }
+
+  async function refresh(
+    currentText: string,
+    currentMapping: ColumnMapping | null,
+    currentEdits: CandidateEdits,
+  ) {
     if (currentText.trim() === '') {
       setPreview(null);
       setError(null);
       return;
     }
-    const outcome = await previewImport(tournamentId, currentText, currentMapping);
+    const outcome = await previewImport(tournamentId, currentText, currentMapping, currentEdits);
     setError(outcome.error);
     setPreview(outcome.data);
-    setSelected(defaultSelection(outcome.data?.candidates ?? []));
+    const previous = previousCandidates.current;
+    const next = outcome.data?.candidates ?? [];
+    previousCandidates.current = next;
+    setSelected((current) => updatedSelection(previous, current, next));
   }
 
   // A new text gets a fresh suggested mapping; a changed mapping keeps the text.
   useEffect(() => {
-    const timer = setTimeout(() => refresh(text, mapping), PREVIEW_DELAY_MS);
+    const timer = setTimeout(() => refresh(text, mapping, edits), PREVIEW_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [text, JSON.stringify(mapping)]);
+  }, [text, JSON.stringify(mapping), edits]);
 
   const candidates = preview?.candidates ?? [];
   const chosen = candidates.filter((c) => selected.has(c.key));
@@ -280,6 +450,7 @@ export default function TeamImportPage() {
       preview.mapping,
       chosen.map((c) => c.key),
       chosenDuplicates.map((c) => c.key),
+      edits,
     );
     setImporting(false);
     if (outcome.data != null) {
@@ -293,7 +464,7 @@ export default function TeamImportPage() {
     }
     setError(outcome.error);
     // Someone else changed the teams in between: show what the server sees now.
-    if (outcome.error === 'import_outdated') await refresh(text, preview.mapping);
+    if (outcome.error === 'import_outdated') await refresh(text, preview.mapping, edits);
   }
 
   return (
@@ -310,6 +481,7 @@ export default function TeamImportPage() {
               onChange={async (file) => {
                 if (file == null) return;
                 setMapping(null);
+                resetCorrections();
                 setText(await readCsvFile(file));
               }}
             >
@@ -330,6 +502,7 @@ export default function TeamImportPage() {
             value={text}
             onChange={(event) => {
               setMapping(null);
+              resetCorrections();
               setText(event.currentTarget.value);
             }}
           />
@@ -341,7 +514,15 @@ export default function TeamImportPage() {
           </Alert>
         )}
 
-        {preview != null && <MappingCard preview={preview} onChange={setMapping} />}
+        {preview != null && (
+          <MappingCard
+            preview={preview}
+            onChange={(next) => {
+              resetCorrections();
+              setMapping(next);
+            }}
+          />
+        )}
 
         {preview != null && candidates.length > 0 && (
           <Card withBorder radius="md">
@@ -365,7 +546,13 @@ export default function TeamImportPage() {
                 {t('team_import_duplicates_selected', { count: chosenDuplicates.length })}
               </Alert>
             )}
-            <CandidateTable candidates={candidates} selected={selected} setSelected={setSelected} />
+            <CandidateTable
+              candidates={candidates}
+              selected={selected}
+              setSelected={setSelected}
+              edits={edits}
+              setEdits={setEdits}
+            />
             <Group justify="flex-end" mt="md">
               <Button
                 color="green"

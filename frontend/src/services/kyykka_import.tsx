@@ -11,6 +11,12 @@ export interface ColumnMapping {
   phone_column: number | null;
 }
 
+/** The admin's corrections to one team; a missing field keeps the value from the text. */
+export type CandidateEdit = Partial<
+  Record<'name' | 'short_name' | 'captain_name' | 'phone', string>
+>;
+export type CandidateEdits = Record<string, CandidateEdit>;
+
 export type CandidateStatus = 'ok' | 'warning' | 'duplicate' | 'invalid';
 
 export interface ImportCandidate {
@@ -60,9 +66,10 @@ export async function previewImport(
   tournament_id: number,
   text: string,
   mapping: ColumnMapping | null,
+  edits: CandidateEdits,
 ): Promise<ImportOutcome<ImportPreview>> {
   return createAxios()
-    .post(`tournaments/${tournament_id}/kyykka/team_import/preview`, { text, mapping })
+    .post(`tournaments/${tournament_id}/kyykka/team_import/preview`, { text, mapping, edits })
     .then((response) => ({ data: response.data.data as ImportPreview, error: null }))
     .catch((error: AxiosError) => importError<ImportPreview>(error));
 }
@@ -73,6 +80,7 @@ export async function importTeams(
   mapping: ColumnMapping,
   selected: string[],
   allow_duplicates: string[],
+  edits: CandidateEdits,
 ): Promise<ImportOutcome<{ team_names: string[] }>> {
   return createAxios()
     .post(`tournaments/${tournament_id}/kyykka/team_import`, {
@@ -80,6 +88,7 @@ export async function importTeams(
       mapping,
       selected,
       allow_duplicates,
+      edits,
     })
     .then((response) => ({ data: response.data.data as { team_names: string[] }, error: null }))
     .catch((error: AxiosError) => importError<{ team_names: string[] }>(error));

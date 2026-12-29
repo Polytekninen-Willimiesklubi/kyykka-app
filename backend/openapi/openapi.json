@@ -546,6 +546,67 @@
         "title": "Body_upload_logo_tournaments__tournament_id__logo_post",
         "type": "object"
       },
+      "CandidateEdit": {
+        "description": "The admin's corrections to one team; None keeps the value from the text.",
+        "properties": {
+          "captain_name": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captain Name"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "phone": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Phone"
+          },
+          "short_name": {
+            "anyOf": [
+              {
+                "maxLength": 1000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Name"
+          }
+        },
+        "required": [
+          "name",
+          "short_name",
+          "captain_name",
+          "phone"
+        ],
+        "title": "CandidateEdit",
+        "type": "object"
+      },
       "Club": {
         "properties": {
           "created": {
@@ -1245,6 +1306,15 @@
             "title": "Allow Duplicates",
             "type": "array"
           },
+          "edits": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CandidateEdit"
+            },
+            "default": {},
+            "maxProperties": 5000,
+            "title": "Edits",
+            "type": "object"
+          },
           "mapping": {
             "$ref": "#/components/schemas/ColumnMapping"
           },
@@ -1266,7 +1336,8 @@
           "text",
           "mapping",
           "selected",
-          "allow_duplicates"
+          "allow_duplicates",
+          "edits"
         ],
         "title": "ImportBody",
         "type": "object"
@@ -1418,6 +1489,15 @@
       },
       "ImportPreviewBody": {
         "properties": {
+          "edits": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CandidateEdit"
+            },
+            "default": {},
+            "maxProperties": 5000,
+            "title": "Edits",
+            "type": "object"
+          },
           "mapping": {
             "anyOf": [
               {
@@ -1436,7 +1516,8 @@
         },
         "required": [
           "text",
-          "mapping"
+          "mapping",
+          "edits"
         ],
         "title": "ImportPreviewBody",
         "type": "object"
@@ -4137,7 +4218,7 @@
             "type": "boolean"
           },
           "name": {
-            "maxLength": 30,
+            "maxLength": 100,
             "minLength": 1,
             "title": "Name",
             "type": "string"
