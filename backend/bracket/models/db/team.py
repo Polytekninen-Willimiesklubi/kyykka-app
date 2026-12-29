@@ -13,7 +13,7 @@ from bracket.models.db.shared import BaseModelORM
 from bracket.utils.id_types import PlayerId, TeamId, TournamentId
 
 # Kyykkä teams like long names; the database column has no limit of its own.
-TEAM_NAME_MAX_LENGTH = 100
+TEAM_NAME_MAX_LENGTH = 150
 
 
 class TeamInsertable(BaseModelORM):

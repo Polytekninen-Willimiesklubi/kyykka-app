@@ -110,11 +110,12 @@ function EditModal({
     captain_name: candidate.captain_name ?? '',
     phone: candidate.phone ?? '',
   };
+  // Same limits as the backend: a longer value would be dropped or reject the row.
   const fields = [
-    ['name', t('team_import_field_name')],
-    ['short_name', t('team_short_name_label')],
-    ['captain_name', t('team_captain_label')],
-    ['phone', t('team_phone_label')],
+    ['name', t('team_import_field_name'), 150],
+    ['short_name', t('team_short_name_label'), 15],
+    ['captain_name', t('team_captain_label'), 100],
+    ['phone', t('team_phone_label'), 30],
   ] as const;
 
   return (
@@ -137,10 +138,12 @@ function EditModal({
         }}
       >
         <Stack gap="sm">
-          {fields.map(([field, label]) => (
+          {fields.map(([field, label, maxLength]) => (
             <TextInput
               key={field}
               label={label}
+              description={t('team_import_max_length', { count: maxLength })}
+              maxLength={maxLength}
               value={values[field]}
               onChange={(event) => {
                 const { value } = event.currentTarget;

@@ -4218,7 +4218,7 @@
             "type": "boolean"
           },
           "name": {
-            "maxLength": 100,
+            "maxLength": 150,
             "minLength": 1,
             "title": "Name",
             "type": "string"
@@ -4547,7 +4547,7 @@
           "short_name": {
             "anyOf": [
               {
-                "maxLength": 12,
+                "maxLength": 15,
                 "type": "string"
               },
               {
