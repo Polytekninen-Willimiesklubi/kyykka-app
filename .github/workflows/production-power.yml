@@ -1,0 +1,56 @@
+name: tuotanto päälle tai pois
+
+# Keeps one production instance running around tournaments ("päälle"), or lets the app scale to
+# zero between them ("pois"), when the first visitor waits for a cold start
+# (kyykka-docs/azure-deployment.md). Started by hand from the Actions tab.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tila:
+        description: "päälle = sivu aukeaa heti, pois = säästötila"
+        type: choice
+        options:
+          - päälle
+          - pois
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+# Same group as the production deploy, so the two never update the app at the same time.
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+env:
+  RESOURCE_GROUP: rg-kyykka
+
+jobs:
+  power:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Set the minimum number of instances
+        env:
+          TILA: ${{ inputs.tila }}
+        run: |
+          replicas=0
+          if [ "$TILA" = "päälle" ]; then replicas=1; fi
+          az containerapp update --resource-group "$RESOURCE_GROUP" --name kyykka-prod \
+            --min-replicas "$replicas" --output none
+          echo "Tuotanto: $TILA (min-replicas $replicas)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Check that production responds
+        run: |
+          fqdn=$(az containerapp show --resource-group "$RESOURCE_GROUP" --name kyykka-prod \
+            --query properties.configuration.ingress.fqdn -o tsv)
+          curl --fail --silent --show-error --retry 20 --retry-delay 10 --retry-all-errors \
+            "https://$fqdn/api/ping"
