@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import TournamentsCardTable from '@components/card_tables/tournaments';
+import { PageHelp } from '@components/kyykka/page_help';
 import KyykkaTournamentModal from '@components/modals/kyykka_tournament_modal';
 import { TournamentFilter } from '@components/utils/tournament';
 import { capitalize } from '@components/utils/util';
@@ -19,6 +20,7 @@ export default function HomePage() {
 
   return (
     <Layout>
+      <PageHelp page="home" />
       <Grid>
         <Grid.Col span="auto">
           <Title>{capitalize(t('tournaments_title'))}</Title>
