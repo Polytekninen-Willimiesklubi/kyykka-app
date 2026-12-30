@@ -6,7 +6,7 @@ from starlette import status
 
 from bracket.config import config
 from bracket.database import database
-from bracket.kyykka.audit import ADMIN, write_audit
+from bracket.kyykka.audit import ADMIN, TEAM, write_audit
 from bracket.kyykka.board import Board, get_board
 from bracket.kyykka.rate_limit import (
     TEAM_LOGIN_LIMIT,
@@ -15,13 +15,18 @@ from bracket.kyykka.rate_limit import (
     record_failure,
 )
 from bracket.kyykka.team_access import (
+    LoginTeam,
     TeamLogin,
     TeamMatch,
     TeamPin,
     TeamSession,
+    change_own_pin,
     generate_missing_pins,
+    get_login_teams,
     get_team_matches,
     get_team_pins,
+    is_pin_change_suggested,
+    keep_pin,
     login_with_pin,
     regenerate_pin,
     team_authenticated,
@@ -45,7 +50,6 @@ router = APIRouter(prefix=config.api_prefix)
 # Two admins generating PINs at the same moment can collide; report it instead of a 500.
 PIN_CONSTRAINTS = {
     UniqueIndex.kyykka_team_access_team_id_key,
-    UniqueIndex.uq_kyykka_team_access_tournament_pin,
 }
 
 
@@ -56,6 +60,11 @@ class PublicTournament(BaseModel):
 
 class TeamLoginBody(BaseModel):
     tournament_id: TournamentId
+    team_id: TeamId
+    pin: str = Field(pattern=r"^\d{6}$")
+
+
+class NewPinBody(BaseModel):
     pin: str = Field(pattern=r"^\d{6}$")
 
 
@@ -64,6 +73,7 @@ class TeamView(BaseModel):
     tournament_name: str
     team_id: TeamId
     team_name: str
+    suggest_pin_change: bool
     matches: list[TeamMatch]
 
 
@@ -88,12 +98,23 @@ async def get_public_board(tournament_id: TournamentId) -> DataResponse[Board]:
     return DataResponse(data=await get_board(tournament_id))
 
 
+@router.get(
+    "/kyykka/public/tournaments/{tournament_id}/teams",
+    response_model=DataResponse[list[LoginTeam]],
+)
+async def get_teams_for_login(tournament_id: TournamentId) -> DataResponse[list[LoginTeam]]:
+    teams = await get_login_teams(tournament_id)
+    if teams is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Series not found")
+    return DataResponse(data=teams)
+
+
 @router.post("/kyykka/team/login", response_model=DataResponse[TeamLogin])
 async def team_login(body: TeamLoginBody, request: Request) -> DataResponse[TeamLogin]:
     client_ip = get_client_ip(request)
     await check_rate_limit(TEAM_LOGIN_LIMIT, client_ip)
 
-    login = await login_with_pin(body.tournament_id, body.pin)
+    login = await login_with_pin(body.tournament_id, body.team_id, body.pin)
     if login is None:
         await record_failure(TEAM_LOGIN_LIMIT, client_ip)
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid PIN")
@@ -120,9 +141,38 @@ async def get_team_view(
             tournament_name=row["tournament_name"],
             team_id=session.team_id,
             team_name=row["team_name"],
+            suggest_pin_change=await is_pin_change_suggested(session.team_id),
             matches=await get_team_matches(session.tournament_id, session.team_id),
         )
     )
+
+
+@router.put("/kyykka/team/pin", response_model=SuccessResponse)
+async def change_team_pin(
+    body: NewPinBody, session: TeamSession = Depends(team_authenticated)
+) -> SuccessResponse:
+    async with database.transaction():
+        await change_own_pin(session.team_id, body.pin)
+        team_name = await database.fetch_val(
+            "SELECT name FROM teams WHERE id = :team_id", values={"team_id": session.team_id}
+        )
+        # The log records that the PIN changed, not the PIN.
+        await write_audit(
+            session.tournament_id,
+            None,
+            TEAM,
+            session.team_id,
+            "team_pin_changed",
+            None,
+            {"team_id": session.team_id, "team_name": team_name},
+        )
+    return SuccessResponse()
+
+
+@router.post("/kyykka/team/pin/keep", response_model=SuccessResponse)
+async def keep_team_pin(session: TeamSession = Depends(team_authenticated)) -> SuccessResponse:
+    await keep_pin(session.team_id)
+    return SuccessResponse()
 
 
 @router.get(

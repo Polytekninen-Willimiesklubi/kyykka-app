@@ -249,3 +249,50 @@ async def test_team_login_rate_limited(
             assert (await team_login(tournament_id, wrong, ip="9.9.9.9"))[0] == 401
         assert (await team_login(tournament_id, pin, ip="9.9.9.9"))[0] == 429
         assert (await team_login(tournament_id, pin, ip="9.9.9.8"))[0] == 200
+
+
+@pytest.mark.asyncio(loop_scope="session")
+async def test_team_chooses_itself_and_changes_its_pin(
+    startup_and_shutdown_uvicorn_server: None, auth_context: AuthContext
+) -> None:
+    async with created_tournament(auth_context, **SMALL) as (tournament_id, _):
+        alfa, beta = await add_teams(tournament_id, ["Alfa", "Beta"])
+        pins = await generate_pins(auth_context, tournament_id)
+        teams_url = f"kyykka/public/tournaments/{tournament_id}/teams"
+        assert (await request("GET", teams_url))[0] == 404  # draft
+        await set_status(auth_context, tournament_id, "running")
+
+        _, body = await request("GET", teams_url)
+        assert body["data"] == [
+            {"team_id": alfa, "team_name": "Alfa", "short_name": None},
+            {"team_id": beta, "team_name": "Beta", "short_name": None},
+        ]
+        # A PIN only opens the team it belongs to.
+        assert (await team_login(tournament_id, pins["Alfa"], team_id=beta))[0] == 401
+
+        token = (await team_login(tournament_id, pins["Alfa"]))[1]["data"]["access_token"]
+        _, body = await request("GET", "kyykka/team/me", token)
+        assert body["data"]["suggest_pin_change"] is True
+
+        # The same PIN as another team is allowed.
+        status, _ = await request("PUT", "kyykka/team/pin", token, {"pin": pins["Beta"]})
+        assert status == 200
+        _, body = await request("GET", "kyykka/team/me", token)
+        assert body["data"]["suggest_pin_change"] is False  # and the session still works
+        status, body = await team_login(tournament_id, pins["Beta"], team_id=alfa)
+        assert (status, body["data"]["team_name"]) == (200, "Alfa")
+        status, body = await team_login(tournament_id, pins["Beta"], team_id=beta)
+        assert (status, body["data"]["team_name"]) == (200, "Beta")
+
+        # The admin sees the PIN the team chose.
+        listed = await send_auth_request(
+            HTTPMethod.GET, f"tournaments/{tournament_id}/kyykka/team_pins", auth_context
+        )
+        assert {r["team_name"]: r["pin"] for r in listed["data"]}["Alfa"] == pins["Beta"]
+
+        other = (await team_login(tournament_id, pins["Beta"], team_id=beta))[1]["data"]
+        assert (await request("POST", "kyykka/team/pin/keep", other["access_token"]))[0] == 200
+        _, body = await request("GET", "kyykka/team/me", other["access_token"])
+        assert body["data"]["suggest_pin_change"] is False
+        assert (await request("PUT", "kyykka/team/pin", token, {"pin": "12345"}))[0] == 422
+        assert (await request("PUT", "kyykka/team/pin", None, {"pin": "123456"}))[0] == 401

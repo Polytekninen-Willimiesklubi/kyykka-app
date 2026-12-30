@@ -1084,6 +1084,22 @@
         "title": "DataResponse[list[KyykkaPreset]]",
         "type": "object"
       },
+      "DataResponse_list_LoginTeam__": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/LoginTeam"
+            },
+            "title": "Data",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[list[LoginTeam]]",
+        "type": "object"
+      },
       "DataResponse_list_PublicTournament__": {
         "properties": {
           "data": {
@@ -2077,6 +2093,37 @@
         "title": "KyykkaTournamentStatusBody",
         "type": "object"
       },
+      "LoginTeam": {
+        "description": "A team in the public login list. Names only; no PINs or contact details.",
+        "properties": {
+          "short_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Short Name"
+          },
+          "team_id": {
+            "title": "Team Id",
+            "type": "integer"
+          },
+          "team_name": {
+            "title": "Team Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "team_id",
+          "team_name",
+          "short_name"
+        ],
+        "title": "LoginTeam",
+        "type": "object"
+      },
       "Match": {
         "properties": {
           "court_id": {
@@ -2924,6 +2971,20 @@
           "start_time"
         ],
         "title": "MoveBody",
+        "type": "object"
+      },
+      "NewPinBody": {
+        "properties": {
+          "pin": {
+            "pattern": "^\\d{6}$",
+            "title": "Pin",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pin"
+        ],
+        "title": "NewPinBody",
         "type": "object"
       },
       "PaginatedPlayers": {
@@ -4513,6 +4574,10 @@
             "title": "Pin",
             "type": "string"
           },
+          "team_id": {
+            "title": "Team Id",
+            "type": "integer"
+          },
           "tournament_id": {
             "title": "Tournament Id",
             "type": "integer"
@@ -4520,6 +4585,7 @@
         },
         "required": [
           "tournament_id",
+          "team_id",
           "pin"
         ],
         "title": "TeamLoginBody",
@@ -4807,6 +4873,10 @@
             "title": "Matches",
             "type": "array"
           },
+          "suggest_pin_change": {
+            "title": "Suggest Pin Change",
+            "type": "boolean"
+          },
           "team_id": {
             "title": "Team Id",
             "type": "integer"
@@ -4829,6 +4899,7 @@
           "tournament_name",
           "team_id",
           "team_name",
+          "suggest_pin_change",
           "matches"
         ],
         "title": "TeamView",
@@ -5878,6 +5949,48 @@
         ]
       }
     },
+    "/kyykka/public/tournaments/{tournament_id}/teams": {
+      "get": {
+        "operationId": "get_teams_for_login_kyykka_public_tournaments__tournament_id__teams_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_list_LoginTeam__"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Teams For Login",
+        "tags": [
+          "Kyykk\u00e4 teams"
+        ]
+      }
+    },
     "/kyykka/team/login": {
       "post": {
         "operationId": "team_login_kyykka_team_login_post",
@@ -6111,6 +6224,78 @@
           }
         ],
         "summary": "Get Team View",
+        "tags": [
+          "Kyykk\u00e4 teams"
+        ]
+      }
+    },
+    "/kyykka/team/pin": {
+      "put": {
+        "operationId": "change_team_pin_kyykka_team_pin_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewPinBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Change Team Pin",
+        "tags": [
+          "Kyykk\u00e4 teams"
+        ]
+      }
+    },
+    "/kyykka/team/pin/keep": {
+      "post": {
+        "operationId": "keep_team_pin_kyykka_team_pin_keep_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Keep Team Pin",
         "tags": [
           "Kyykk\u00e4 teams"
         ]
