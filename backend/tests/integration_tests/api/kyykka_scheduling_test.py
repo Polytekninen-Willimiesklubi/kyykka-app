@@ -1,5 +1,3 @@
-from collections import defaultdict
-
 import pytest
 from heliclockter import timedelta
 
@@ -25,7 +23,7 @@ async def stage_matches(tournament_id: TournamentId) -> tuple[list[Match], list[
 
 
 @pytest.mark.asyncio(loop_scope="session")
-async def test_schedule_and_move_keep_the_breaks(
+async def test_schedule_keeps_the_breaks(
     startup_and_shutdown_uvicorn_server: None, auth_context: AuthContext
 ) -> None:
     async with created_tournament(
@@ -61,28 +59,6 @@ async def test_schedule_and_move_keep_the_breaks(
         # Two groups of five on two fields each: 5 rounds of 2 matches per group.
         assert len({m.court_id for m in group}) == 4
         assert len({m.start_time for m in group}) == 5
-        per_court = defaultdict(list)
-        for match in group:
-            per_court[assert_some(match.court_id)].append(match)
-
-        first_court, second_court = sorted(per_court)[:2]
-        moved = min(per_court[first_court], key=lambda m: assert_some(m.position_in_schedule))
-        response = await send_tournament_request(
-            HTTPMethod.POST,
-            f"matches/{moved.id}/reschedule",
-            context,
-            json={
-                "old_court_id": first_court,
-                "old_position": moved.position_in_schedule,
-                "new_court_id": second_court,
-                "new_position": 2,
-            },
-        )
-        assert response == SUCCESS_RESPONSE
-
-        group = await assert_schedule()
-        assert next(m for m in group if m.id == moved.id).court_id == second_court
-
         # Scheduling again only places the match without a time, after everything else.
         _, playoff = await stage_matches(tournament_id)
         final = max(playoff, key=lambda m: m.id)

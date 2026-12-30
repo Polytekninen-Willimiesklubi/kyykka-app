@@ -2,7 +2,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from starlette import status
 
 from bracket.config import config
-from bracket.kyykka.bracket_guards import ensure_scores_unchanged_in_kyykka_tournament
+from bracket.kyykka.bracket_guards import (
+    ensure_scores_unchanged_in_kyykka_tournament,
+    is_kyykka_tournament,
+)
 from bracket.logic.planning.conflicts import handle_conflicts
 from bracket.logic.planning.matches import (
     get_scheduled_matches,
@@ -149,6 +152,11 @@ async def reschedule_match(
     _: UserPublic = Depends(user_authenticated_for_tournament),
 ) -> SuccessResponse:
     await check_foreign_keys_belong_to_tournament(body, tournament_id)
+    if await is_kyykka_tournament(tournament_id):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Kyykkä matches are moved in the timetable",
+        )
     await handle_match_reschedule(tournament, body, match_id)
     await handle_conflicts(await get_full_tournament_details(tournament_id))
     return SuccessResponse()

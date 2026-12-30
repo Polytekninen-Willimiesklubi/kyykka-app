@@ -29,18 +29,6 @@ class Placement:
     start: datetime_utc
 
 
-@dataclass(frozen=True)
-class TimelineMatch:
-    """An already placed match; `phase` 0 is the group stage, 1.. are the playoff rounds."""
-
-    match_id: int
-    field: int
-    position: float
-    phase: int
-    duration: timedelta
-    margin: timedelta
-
-
 def _split_into_blocks(
     groups: Sequence[Sequence[GroupMatch]], field_count: int
 ) -> list[tuple[list[int], list[GroupMatch]]]:
@@ -142,36 +130,3 @@ def schedule_playoffs(
         round_start += math.ceil(len(match_ids) / field_count) * duration + round_break
 
     return placements
-
-
-def retime(
-    matches: Sequence[TimelineMatch],
-    start: datetime_utc,
-    group_break: timedelta,
-    round_break: timedelta,
-) -> list[tuple[TimelineMatch, datetime_utc, int]]:
-    """
-    Recompute start times after matches were moved, keeping the order on each field.
-
-    Matches on a field follow each other. A playoff round never starts before the previous phase
-    has ended and its break has passed, so a playoff match cannot be ordered before a group match.
-    Returns each match with its new start time and position on its field.
-    """
-    result: list[tuple[TimelineMatch, datetime_utc, int]] = []
-    field_free: dict[int, datetime_utc] = {}
-    positions: Counter[int] = Counter()
-    previous_end = start
-
-    for phase in sorted({m.phase for m in matches}):
-        earliest = start
-        if phase > 0:
-            earliest = previous_end + (group_break if phase == 1 else round_break)
-
-        for match in sorted((m for m in matches if m.phase == phase), key=lambda m: m.position):
-            match_start = max(field_free.get(match.field, start), earliest)
-            field_free[match.field] = match_start + match.duration + match.margin
-            previous_end = max(previous_end, match_start + match.duration)
-            result.append((match, match_start, positions[match.field]))
-            positions[match.field] += 1
-
-    return result

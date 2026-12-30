@@ -24,6 +24,7 @@ from bracket.kyykka import routes as kyykka_routes
 from bracket.kyykka import standings_routes as kyykka_standings_routes
 from bracket.kyykka import team_import_routes as kyykka_team_import_routes
 from bracket.kyykka import team_routes as kyykka_team_routes
+from bracket.kyykka import timetable_routes as kyykka_timetable_routes
 from bracket.kyykka.admin_account import ensure_admin_account
 from bracket.models.metrics import RequestDefinition, get_request_metrics
 from bracket.routes import (
@@ -98,6 +99,7 @@ routers = {
     "Kyykkä standings": kyykka_standings_routes.router,
     "Kyykkä environment": kyykka_environment.router,
     "Kyykkä group draw": kyykka_group_draw_routes.router,
+    "Kyykkä timetable": kyykka_timetable_routes.router,
 }
 
 table_of_contents = "\n\n".join(

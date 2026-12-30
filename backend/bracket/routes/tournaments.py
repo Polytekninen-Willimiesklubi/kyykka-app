@@ -8,6 +8,8 @@ from starlette import status
 
 from bracket.config import config
 from bracket.database import database
+from bracket.kyykka.bracket_guards import is_kyykka_tournament
+from bracket.kyykka.timetable import shift_all_matches
 from bracket.logic.planning.matches import update_start_times_of_matches
 from bracket.logic.subscriptions import check_requirement
 from bracket.logic.tournaments import get_tournament_logo_path
@@ -106,10 +108,14 @@ async def update_tournament_by_id(
     _: UserPublic = Depends(user_authenticated_for_tournament),
     __: Tournament = Depends(disallow_archived_tournament),
 ) -> SuccessResponse:
+    previous_start = (await sql_get_tournament(tournament_id)).start_time
     with check_unique_constraint_violation({UniqueIndex.ix_tournaments_dashboard_endpoint}):
         await sql_update_tournament(tournament_id, tournament_body)
 
-    await update_start_times_of_matches(tournament_id)
+    if await is_kyykka_tournament(tournament_id):
+        await shift_all_matches(tournament_id, tournament_body.start_time - previous_start)
+    else:
+        await update_start_times_of_matches(tournament_id)
     return SuccessResponse()
 
 

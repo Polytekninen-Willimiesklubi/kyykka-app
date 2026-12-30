@@ -986,6 +986,18 @@
         "title": "DataResponse[TeamView]",
         "type": "object"
       },
+      "DataResponse_Timetable_": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Timetable"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "DataResponse[Timetable]",
+        "type": "object"
+      },
       "DataResponse_list_AdminMatch__": {
         "properties": {
           "data": {
@@ -2868,6 +2880,30 @@
         "title": "MatchWithDetailsDefinitive",
         "type": "object"
       },
+      "MoveBody": {
+        "properties": {
+          "court_id": {
+            "title": "Court Id",
+            "type": "integer"
+          },
+          "match_id": {
+            "title": "Match Id",
+            "type": "integer"
+          },
+          "start_time": {
+            "format": "date-time",
+            "title": "Start Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "match_id",
+          "court_id",
+          "start_time"
+        ],
+        "title": "MoveBody",
+        "type": "object"
+      },
       "PaginatedPlayers": {
         "properties": {
           "count": {
@@ -4242,24 +4278,6 @@
         "title": "SuggestedMatch",
         "type": "object"
       },
-      "SwapBody": {
-        "properties": {
-          "first_input_id": {
-            "title": "First Input Id",
-            "type": "integer"
-          },
-          "second_input_id": {
-            "title": "Second Input Id",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "first_input_id",
-          "second_input_id"
-        ],
-        "title": "SwapBody",
-        "type": "object"
-      },
       "Team": {
         "properties": {
           "active": {
@@ -4779,6 +4797,192 @@
         "title": "TieDecisionBody",
         "type": "object"
       },
+      "Timetable": {
+        "properties": {
+          "courts": {
+            "items": {
+              "$ref": "#/components/schemas/TimetableCourt"
+            },
+            "title": "Courts",
+            "type": "array"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/TimetableMatch"
+            },
+            "title": "Matches",
+            "type": "array"
+          },
+          "warnings": {
+            "items": {
+              "$ref": "#/components/schemas/TimetableWarning"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "courts",
+          "matches",
+          "warnings"
+        ],
+        "title": "Timetable",
+        "type": "object"
+      },
+      "TimetableCourt": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "TimetableCourt",
+        "type": "object"
+      },
+      "TimetableMatch": {
+        "properties": {
+          "court_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court Id"
+          },
+          "duration_minutes": {
+            "title": "Duration Minutes",
+            "type": "integer"
+          },
+          "group_name": {
+            "title": "Group Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "phase": {
+            "title": "Phase",
+            "type": "integer"
+          },
+          "played": {
+            "title": "Played",
+            "type": "boolean"
+          },
+          "round_size": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round Size"
+          },
+          "sides": {
+            "items": {
+              "$ref": "#/components/schemas/TimetableSide"
+            },
+            "title": "Sides",
+            "type": "array"
+          },
+          "start_time": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Time"
+          }
+        },
+        "required": [
+          "id",
+          "court_id",
+          "start_time",
+          "duration_minutes",
+          "phase",
+          "group_name",
+          "round_size",
+          "sides",
+          "played"
+        ],
+        "title": "TimetableMatch",
+        "type": "object"
+      },
+      "TimetableSide": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "slot": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Slot"
+          }
+        },
+        "required": [
+          "name",
+          "slot"
+        ],
+        "title": "TimetableSide",
+        "type": "object"
+      },
+      "TimetableWarning": {
+        "properties": {
+          "match_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Match Ids",
+            "type": "array"
+          },
+          "type": {
+            "enum": [
+              "team_overlap",
+              "field_overlap",
+              "phase_too_early"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "match_ids"
+        ],
+        "title": "TimetableWarning",
+        "type": "object"
+      },
       "Token": {
         "properties": {
           "access_token": {
@@ -5257,6 +5461,42 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "bracket__kyykka__group_draw_routes__SwapBody": {
+        "properties": {
+          "first_input_id": {
+            "title": "First Input Id",
+            "type": "integer"
+          },
+          "second_input_id": {
+            "title": "Second Input Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "first_input_id",
+          "second_input_id"
+        ],
+        "title": "SwapBody",
+        "type": "object"
+      },
+      "bracket__kyykka__timetable_routes__SwapBody": {
+        "properties": {
+          "first_match_id": {
+            "title": "First Match Id",
+            "type": "integer"
+          },
+          "second_match_id": {
+            "title": "Second Match Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "first_match_id",
+          "second_match_id"
+        ],
+        "title": "SwapBody",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -5272,7 +5512,7 @@
     }
   },
   "info": {
-    "description": "\n### Description\nThis API allows you to do everything the frontend of [Bracket](https://github.com/evroon/bracket)\nallows you to do (the frontend uses this API as well).\n\nFore more information, see the [documentation](https://docs.bracketapp.nl).\n\n### Table of Contents\n*(links only work for [ReDoc](https://api.bracketapp.nl/redoc), not for Swagger UI)*\n\n- [Auth](#tag/Auth)\n\n- [Clubs](#tag/Clubs)\n\n- [Courts](#tag/Courts)\n\n- [Internals](#tag/Internals)\n\n- [Matches](#tag/Matches)\n\n- [Players](#tag/Players)\n\n- [Rankings](#tag/Rankings)\n\n- [Rounds](#tag/Rounds)\n\n- [Stage Items](#tag/Stage-Items)\n\n- [Stage Item Inputs](#tag/Stage-Item-Inputs)\n\n- [Stages](#tag/Stages)\n\n- [Teams](#tag/Teams)\n\n- [Tournaments](#tag/Tournaments)\n\n- [Users](#tag/Users)\n\n- [Kyykk\u00e4](#tag/Kyykk\u00e4)\n\n- [Kyykk\u00e4 teams](#tag/Kyykk\u00e4-teams)\n\n- [Kyykk\u00e4 results](#tag/Kyykk\u00e4-results)\n\n- [Kyykk\u00e4 audit](#tag/Kyykk\u00e4-audit)\n\n- [Kyykk\u00e4 team import](#tag/Kyykk\u00e4-team-import)\n\n- [Kyykk\u00e4 standings](#tag/Kyykk\u00e4-standings)\n\n- [Kyykk\u00e4 environment](#tag/Kyykk\u00e4-environment)\n\n- [Kyykk\u00e4 group draw](#tag/Kyykk\u00e4-group-draw)\n\n### Links\nGitHub: <https://github.com/evroon/bracket>\n\nDocs: <https://docs.bracketapp.nl>\n\nDemo: <https://www.bracketapp.nl/demo>\n\nAPI docs (Redoc): <https://api.bracketapp.nl/redoc>\n\nAPI docs (Swagger UI): <https://api.bracketapp.nl/docs>\n",
+    "description": "\n### Description\nThis API allows you to do everything the frontend of [Bracket](https://github.com/evroon/bracket)\nallows you to do (the frontend uses this API as well).\n\nFore more information, see the [documentation](https://docs.bracketapp.nl).\n\n### Table of Contents\n*(links only work for [ReDoc](https://api.bracketapp.nl/redoc), not for Swagger UI)*\n\n- [Auth](#tag/Auth)\n\n- [Clubs](#tag/Clubs)\n\n- [Courts](#tag/Courts)\n\n- [Internals](#tag/Internals)\n\n- [Matches](#tag/Matches)\n\n- [Players](#tag/Players)\n\n- [Rankings](#tag/Rankings)\n\n- [Rounds](#tag/Rounds)\n\n- [Stage Items](#tag/Stage-Items)\n\n- [Stage Item Inputs](#tag/Stage-Item-Inputs)\n\n- [Stages](#tag/Stages)\n\n- [Teams](#tag/Teams)\n\n- [Tournaments](#tag/Tournaments)\n\n- [Users](#tag/Users)\n\n- [Kyykk\u00e4](#tag/Kyykk\u00e4)\n\n- [Kyykk\u00e4 teams](#tag/Kyykk\u00e4-teams)\n\n- [Kyykk\u00e4 results](#tag/Kyykk\u00e4-results)\n\n- [Kyykk\u00e4 audit](#tag/Kyykk\u00e4-audit)\n\n- [Kyykk\u00e4 team import](#tag/Kyykk\u00e4-team-import)\n\n- [Kyykk\u00e4 standings](#tag/Kyykk\u00e4-standings)\n\n- [Kyykk\u00e4 environment](#tag/Kyykk\u00e4-environment)\n\n- [Kyykk\u00e4 group draw](#tag/Kyykk\u00e4-group-draw)\n\n- [Kyykk\u00e4 timetable](#tag/Kyykk\u00e4-timetable)\n\n### Links\nGitHub: <https://github.com/evroon/bracket>\n\nDocs: <https://docs.bracketapp.nl>\n\nDemo: <https://www.bracketapp.nl/demo>\n\nAPI docs (Redoc): <https://api.bracketapp.nl/redoc>\n\nAPI docs (Swagger UI): <https://api.bracketapp.nl/docs>\n",
     "license": {
       "name": "AGPL-3.0",
       "url": "https://www.gnu.org/licenses/agpl-3.0.en.html"
@@ -6809,7 +7049,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SwapBody"
+                "$ref": "#/components/schemas/bracket__kyykka__group_draw_routes__SwapBody"
               }
             }
           },
@@ -7520,6 +7760,167 @@
         "summary": "Update Team Profile",
         "tags": [
           "Kyykk\u00e4 teams"
+        ]
+      }
+    },
+    "/tournaments/{tournament_id}/kyykka/timetable": {
+      "get": {
+        "operationId": "timetable_tournaments__tournament_id__kyykka_timetable_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataResponse_Timetable_"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Timetable",
+        "tags": [
+          "Kyykk\u00e4 timetable"
+        ]
+      }
+    },
+    "/tournaments/{tournament_id}/kyykka/timetable/move": {
+      "post": {
+        "operationId": "move_tournaments__tournament_id__kyykka_timetable_move_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MoveBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Move",
+        "tags": [
+          "Kyykk\u00e4 timetable"
+        ]
+      }
+    },
+    "/tournaments/{tournament_id}/kyykka/timetable/swap": {
+      "post": {
+        "operationId": "swap_tournaments__tournament_id__kyykka_timetable_swap_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/bracket__kyykka__timetable_routes__SwapBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Swap",
+        "tags": [
+          "Kyykk\u00e4 timetable"
         ]
       }
     },

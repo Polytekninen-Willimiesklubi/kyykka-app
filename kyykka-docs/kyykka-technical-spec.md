@@ -338,6 +338,7 @@ Esimerkki: viimeinen lohkopeli alkaa 18.00 ja kestää 30 min, päättyy 18.30. 
 - Admin voi siirtää yksittäisen ottelun tai koko kentän aikataulua ("+10 min tästä eteenpäin").
 - Jos kenttää ei ole asetettu, aikaa ei lasketa ("TBA").
 - Admin voi vaihtaa ottelujärjestystä kentällä.
+- **Käsin muokkaus (päätetty 2026-12-30):** ottelu pysyy siinä, mihin admin sen laittaa, eivätkä muut ottelut liiku. Päällekkäisyydet (kenttä, joukkue) ja liian aikaisin alkava pudotuspeli näytetään varoituksina, jotka eivät estä tallennusta. Pelattua ottelua ei voi siirtää.
 - Bracketin aikataulutin ei tunne taukoja (ks. `upstream-analysis.md` kohta 5), joten aikojen laskenta tehdään Kyykkä-laajennuksessa. Tulos tallennetaan Bracketin kenttiin.
 
 ### 8.4 Mitoitus
