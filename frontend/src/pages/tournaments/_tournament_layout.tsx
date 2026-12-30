@@ -1,7 +1,9 @@
 import { Group, ThemeIcon, Title, Tooltip } from '@mantine/core';
 import { useTranslation } from 'react-i18next';
 import { HiArchiveBoxArrowDown } from 'react-icons/hi2';
+import { useLocation } from 'react-router';
 
+import { PageHelp } from '@components/kyykka/page_help';
 import { TournamentLinks } from '@components/navbar/_main_links';
 import { responseIsValid } from '@components/utils/util';
 import Layout from '@pages/_layout';
@@ -12,6 +14,8 @@ export default function TournamentLayout({ children, tournament_id }: any) {
 
   const tournamentResponse = getTournamentById(tournament_id);
   checkForAuthError(tournamentResponse);
+  // /tournaments/<id>/<page>
+  const page = useLocation().pathname.split('/')[3] ?? '';
 
   const tournamentLinks = <TournamentLinks tournament_id={tournament_id} />;
   const breadcrumbs = responseIsValid(tournamentResponse) ? (
@@ -39,6 +43,7 @@ export default function TournamentLayout({ children, tournament_id }: any) {
 
   return (
     <Layout additionalNavbarLinks={tournamentLinks} breadcrumbs={breadcrumbs}>
+      <PageHelp key={page} page={page} />
       {children}
     </Layout>
   );
