@@ -91,7 +91,14 @@ export function StandingsTable({
                 }}
               >
                 <Table.Td>{positionLabel(row)}</Table.Td>
-                <Table.Td fw={own ? 700 : 500}>{row.team_name}</Table.Td>
+                <Table.Td fw={own ? 700 : 500} style={{ overflowWrap: 'anywhere' }}>
+                  {row.short_name || row.team_name}
+                  {row.short_name && (
+                    <Text size="xs" c="dimmed" fw={400}>
+                      {row.team_name}
+                    </Text>
+                  )}
+                </Table.Td>
                 <Table.Td ta="right">{row.played}</Table.Td>
                 <Table.Td ta="right" visibleFrom="sm">
                   {row.wins}

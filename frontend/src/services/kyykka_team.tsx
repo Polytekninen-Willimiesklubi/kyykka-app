@@ -52,6 +52,7 @@ export interface TeamMatch {
   round_name: string;
   is_home: boolean;
   opponent_name: string | null;
+  opponent_full_name: string | null;
   court_name: string | null;
   start_time: string | null;
   kind: MatchKind;

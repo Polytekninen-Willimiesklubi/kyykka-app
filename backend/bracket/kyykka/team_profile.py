@@ -86,6 +86,19 @@ async def save_team_profile(
     )
 
 
+async def get_short_names(tournament_id: TournamentId) -> dict[TeamId, str]:
+    """Teams that have a short name; other teams are shown it instead of the full name."""
+    rows = await database.fetch_all(
+        """
+        SELECT team_id, short_name FROM kyykka_team_profile
+        WHERE tournament_id = :tournament_id AND short_name IS NOT NULL AND short_name <> ''
+        ORDER BY team_id
+        """,
+        values={"tournament_id": tournament_id},
+    )
+    return {TeamId(row._mapping["team_id"]): row._mapping["short_name"] for row in rows}
+
+
 def changed_fields(before: TeamProfile, after: TeamProfile) -> list[str]:
     """Names of the changed fields. The audit log records these, not the personal data."""
     return [

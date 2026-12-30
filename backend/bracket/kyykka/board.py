@@ -16,6 +16,7 @@ from bracket.database import database
 from bracket.kyykka.result_service import MatchResultStatus, get_result_statuses, match_kind
 from bracket.kyykka.results import MatchKind, ResultState, outcome
 from bracket.kyykka.standings_service import GroupStandingView, get_group_standings
+from bracket.kyykka.team_profile import get_short_names
 from bracket.models.db.match import MatchWithDetails, MatchWithDetailsDefinitive
 from bracket.models.db.stage_item import StageType
 from bracket.models.db.stage_item_inputs import (
@@ -24,7 +25,7 @@ from bracket.models.db.stage_item_inputs import (
     StageItemInputTentative,
 )
 from bracket.sql.stages import get_full_tournament_details
-from bracket.utils.id_types import MatchId, StageItemId, TournamentId
+from bracket.utils.id_types import MatchId, StageItemId, TeamId, TournamentId
 
 
 class BoardSide(BaseModel):
@@ -87,9 +88,11 @@ def _side(
     stage_item_input: StageItemInput | None,
     from_match_id: MatchId | None,
     groups: dict[StageItemId, GroupStandingView],
+    short_names: dict[TeamId, str],
 ) -> BoardSide:
     if isinstance(stage_item_input, StageItemInputFinal):
-        side = BoardSide(team_name=stage_item_input.team.name)
+        team = stage_item_input.team
+        side = BoardSide(team_name=short_names.get(team.id, team.name))
     else:
         side = BoardSide(team_name=None, from_match_id=from_match_id)
     source_group = (
@@ -108,7 +111,8 @@ def _side(
         played = any(row.played > 0 for row in group.rows)
         # Before the first result the order is just the slot order, so nothing is shown.
         if played and position < len(group.rows):
-            side.team_name = group.rows[position].team_name
+            row = group.rows[position]
+            side.team_name = short_names.get(row.team_id, row.team_name)
             side.projected = group.status != "complete"
     return side
 
@@ -129,6 +133,7 @@ async def get_board(tournament_id: TournamentId) -> Board:
     standings = await get_group_standings(tournament_id)
     standings_by_id = {group.stage_item_id: group for group in standings}
     statuses = await get_result_statuses(tournament_id)
+    short_names = await get_short_names(tournament_id)
     group_matches: dict[StageItemId, list[BoardMatch]] = {}
     playoff_rounds: list[BoardRound] = []
 
@@ -138,7 +143,11 @@ async def get_board(tournament_id: TournamentId) -> Board:
             for round_ in stage_item.rounds:
                 kind = match_kind(stage_item.type.value, round_.id, last_round_id)
                 matches = [
-                    _result(_board_match(match, standings_by_id), statuses.get(match.id), kind)
+                    _result(
+                        _board_match(match, standings_by_id, short_names),
+                        statuses.get(match.id),
+                        kind,
+                    )
                     for match in sorted(round_.matches, key=lambda m: m.id)
                 ]
                 if stage_item.type is StageType.ROUND_ROBIN:
@@ -165,11 +174,22 @@ async def get_board(tournament_id: TournamentId) -> Board:
 def _board_match(
     match: MatchWithDetails | MatchWithDetailsDefinitive,
     groups: dict[StageItemId, GroupStandingView],
+    short_names: dict[TeamId, str],
 ) -> BoardMatch:
     return BoardMatch(
         match_id=match.id,
         court_name=match.court.name if match.court is not None else None,
         start_time=match.start_time if match.court is not None else None,
-        home=_side(match.stage_item_input1, match.stage_item_input1_winner_from_match_id, groups),
-        away=_side(match.stage_item_input2, match.stage_item_input2_winner_from_match_id, groups),
+        home=_side(
+            match.stage_item_input1,
+            match.stage_item_input1_winner_from_match_id,
+            groups,
+            short_names,
+        ),
+        away=_side(
+            match.stage_item_input2,
+            match.stage_item_input2_winner_from_match_id,
+            groups,
+            short_names,
+        ),
     )

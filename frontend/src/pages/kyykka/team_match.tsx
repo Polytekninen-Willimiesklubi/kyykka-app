@@ -377,6 +377,11 @@ export default function TeamMatchPage() {
         <Title order={3}>
           {names.home} – {names.away}
         </Title>
+        {match.opponent_full_name != null && (
+          <Text size="sm" style={{ overflowWrap: 'anywhere' }}>
+            {match.opponent_name} = {match.opponent_full_name}
+          </Text>
+        )}
         <Text c="dimmed">
           {match.stage_item_name}
           {match.start_time != null && match.court_name != null

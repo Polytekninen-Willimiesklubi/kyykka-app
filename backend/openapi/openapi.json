@@ -4560,6 +4560,17 @@
             "title": "Match Id",
             "type": "integer"
           },
+          "opponent_full_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opponent Full Name"
+          },
           "opponent_name": {
             "anyOf": [
               {
@@ -4620,6 +4631,7 @@
           "round_name",
           "is_home",
           "opponent_name",
+          "opponent_full_name",
           "court_name",
           "start_time",
           "kind",

@@ -2,6 +2,7 @@ import {
   Accordion,
   Alert,
   Badge,
+  Box,
   Button,
   Card,
   Group,
@@ -94,11 +95,18 @@ function MatchCard({ match }: { match: TeamMatch }) {
   return (
     <Card withBorder radius="md" padding="md">
       <Group justify="space-between" align="flex-start" wrap="nowrap">
-        <Text fw={700} size="lg" style={{ flex: 1 }}>
-          {match.opponent_name != null
-            ? t('player_match_vs', { opponent: match.opponent_name })
-            : t('player_opponent_unknown')}
-        </Text>
+        <Box style={{ flex: 1, minWidth: 0 }}>
+          <Text fw={700} size="lg">
+            {match.opponent_name != null
+              ? t('player_match_vs', { opponent: match.opponent_name })
+              : t('player_opponent_unknown')}
+          </Text>
+          {match.opponent_full_name != null && (
+            <Text size="sm" c="dimmed" style={{ overflowWrap: 'anywhere' }}>
+              {match.opponent_full_name}
+            </Text>
+          )}
+        </Box>
         <Badge variant="light" color={match.is_home ? 'blue' : 'gray'} style={{ flexShrink: 0 }}>
           {match.is_home ? t('player_home_team') : t('player_away_team')}
         </Badge>
