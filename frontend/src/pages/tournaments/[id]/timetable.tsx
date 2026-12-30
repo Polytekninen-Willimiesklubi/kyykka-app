@@ -202,11 +202,14 @@ export default function TimetablePage() {
         )}
 
         {columns.length > 0 && (
-          <Table.ScrollContainer minWidth={600} mah="70vh">
+          // A plain scrolling box: every field must be reachable, also with 20 of them.
+          <div style={{ overflow: 'auto', maxHeight: '70vh' }}>
             <Table withTableBorder withColumnBorders stickyHeader>
               <Table.Thead>
                 <Table.Tr>
-                  <Table.Th />
+                  <Table.Th
+                    style={{ position: 'sticky', left: 0, background: 'var(--mantine-color-body)' }}
+                  />
                   {columns.map((time) => (
                     <Table.Th key={time} miw={130}>
                       {helsinki(time).format('dd D.M. HH:mm')}
@@ -265,7 +268,7 @@ export default function TimetablePage() {
                 ))}
               </Table.Tbody>
             </Table>
-          </Table.ScrollContainer>
+          </div>
         )}
         {timetable != null && columns.length === 0 && <Text>{t('timetable_empty')}</Text>}
       </Stack>
