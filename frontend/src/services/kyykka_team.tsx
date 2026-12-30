@@ -67,6 +67,7 @@ export interface TeamView {
   tournament_name: string;
   team_id: number;
   team_name: string;
+  suggest_pin_change: boolean;
   matches: TeamMatch[];
 }
 
@@ -165,10 +166,36 @@ export function getTeamStandings(): SWRResponse<
   });
 }
 
-export async function loginWithPin(tournamentId: number, pin: string): Promise<TeamLoginResult> {
+export interface LoginTeam {
+  team_id: number;
+  team_name: string;
+  short_name: string | null;
+}
+
+export function getLoginTeams(tournamentId: number): SWRResponse<{ data: LoginTeam[] }> {
+  return useSWR(`kyykka/public/tournaments/${tournamentId}/teams`, publicFetcher);
+}
+
+/** Change the own team's PIN, or keep it (null). Either way it is not suggested again. */
+export async function saveTeamPin(pin: string | null): Promise<boolean> {
+  try {
+    if (pin == null) await teamAxios().post('kyykka/team/pin/keep');
+    else await teamAxios().put('kyykka/team/pin', { pin });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function loginWithPin(
+  tournamentId: number,
+  teamId: number,
+  pin: string,
+): Promise<TeamLoginResult> {
   try {
     const response = await teamAxios().post('kyykka/team/login', {
       tournament_id: tournamentId,
+      team_id: teamId,
       pin,
     });
     localStorage.setItem(TEAM_SESSION_KEY, JSON.stringify(response.data.data));

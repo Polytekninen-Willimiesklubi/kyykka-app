@@ -103,11 +103,17 @@ async def generate_pins(auth_context: AuthContext, tournament_id: TournamentId) 
 
 
 async def team_login(
-    tournament_id: TournamentId, pin: str, ip: str | None = None
+    tournament_id: TournamentId, pin: str, ip: str | None = None, team_id: int | None = None
 ) -> tuple[int, Any]:
-    return await request(
-        "POST", "kyykka/team/login", json={"tournament_id": tournament_id, "pin": pin}, ip=ip
-    )
+    if team_id is None:
+        # The team that has this PIN, or one that does not exist if none has it.
+        team_id = await database.fetch_val(
+            "SELECT team_id FROM kyykka_team_access "
+            "WHERE tournament_id = :tournament_id AND pin = :pin ORDER BY team_id LIMIT 1",
+            values={"tournament_id": tournament_id, "pin": pin},
+        )
+    body = {"tournament_id": tournament_id, "team_id": team_id or 0, "pin": pin}
+    return await request("POST", "kyykka/team/login", json=body, ip=ip)
 
 
 async def finish_group_stage(tournament_id: TournamentId) -> None:

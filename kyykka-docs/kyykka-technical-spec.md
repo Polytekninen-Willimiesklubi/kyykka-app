@@ -15,7 +15,7 @@ Sovelluksen tärkein laatuvaatimus on, että pelaajan on **todella helppo** käy
 
 Peruskäyttötapaukset:
 
-- **Pelaaja:** avaa `kyykka.app` → valitsee sarjan → syöttää PIN-koodin → näkee joukkueensa pelit ja kirjaa tulokset.
+- **Pelaaja:** avaa `kyykka.app` → valitsee sarjan → valitsee joukkueen → syöttää PIN-koodin → näkee joukkueensa pelit ja kirjaa tulokset.
 - **Admin:** avaa `kyykka.app/admin` → kirjautuu järjestäjien yhteisillä tunnuksilla → luo, muokkaa ja seuraa turnauksia.
 
 **Pelaajan puoli toimii kokonaan puhelimella** (päätetty 2026-10-18). Pelaajat ovat ulkona kentän laidalla, ja heillä on käytössään vain puhelin, kun he kirjaavat tuloksia. Tästä seuraa:
@@ -42,7 +42,7 @@ Pelaajilla **ei ole käyttäjätilejä**. Pelaajista ei tallenneta käyttäjäti
 ### 1.2 Joukkue
 1. Käyttäjä avaa kyykka.app ja näkee listan **käynnissä olevista turnauksista**.
 2. Valitsee turnauksen. Jos käynnissä on vain yksi, valinnan voi ohittaa **[AVOIN: ohitetaanko]**.
-3. Syöttää adminin erikseen lähettämän **PIN-koodin**. Joukkuetta ei valita erikseen, koska PIN kertoo joukkueen (päätetty 2026-10-17).
+3. Syöttää adminin erikseen lähettämän **PIN-koodin**. Joukkue valitaan ensin hakukentällisestä valikosta (nimi tai lyhenne), ja sen jälkeen syötetään koodi (päätetty 2026-12-30, korvaa 2026-10-17 päätöksen pelkästä PIN-koodista). Joukkue voi vaihtaa koodinsa itse. Vaihtoa ehdotetaan kunnes joukkue on vaihtanut tai päättänyt pitää koodin; vaihto ei kirjaa ketään ulos. Koodin laatua ei rajoiteta.
 4. Saa joukkuekohtaisen session, joka on rajattu siihen turnaukseen ja siihen joukkueeseen.
 
 Session voimassaolo (päätetty 2026-10-18): sessio on voimassa niin kauan kuin turnaus on olemassa, eikä sitä tarvitse uusia kesken turnauksen. Sessio lakkaa, kun turnaus poistetaan tai kun admin luo joukkueelle uuden PIN-koodin. Uusi PIN mitätöi joukkueen vanhat sessiot, joten vuotanut PIN saadaan suljettua.
@@ -52,10 +52,10 @@ Pelaajille listataan vain turnaukset, joiden tila on "käynnissä" (päätetty 2
 **QR-kirjautumista ei tehdä** (päätetty 2026-10-18). Blueprint mainitsee sen vaihtoehtona ("PIN/QR") ja tulevana ominaisuutena (kohta 24), mutta se ei ole sovelluksen vaatimus. Joukkue kirjautuu vain sarjalla ja PIN-koodilla.
 
 PIN-säännöt:
-- PIN on joukkue- ja turnauskohtainen ja **uniikki turnauksen sisällä**.
+- PIN on joukkue- ja turnauskohtainen. Sovelluksen luomat koodit ovat turnauksen sisällä uniikkeja, mutta joukkueen itse valitsema koodi saa olla sama kuin toisella (päätetty 2026-12-30).
 - **6 numeroa**, generoidaan satunnaisesti (kryptografisesti turvallinen satunnaisluku). Ei johdeta joukkueen numerosta, nimestä tai järjestyksestä.
 - **Tallennetaan selkotekstinä, ja admin näkee jokaisen joukkueen PIN-koodin admin-sivuilla milloin tahansa** (päätetty 2026-10-18). Perustelu: jos joukkue unohtaa koodin, sen voi kysyä adminilta. Sovellus ei käsittele arkaluonteisia tietoja. Admin voi luoda joukkueelle uuden koodin, jolloin vanha lakkaa toimimasta ja joukkueen vanhat sessiot mitätöityvät.
-- Väärät yritykset rajoitetaan **IP-osoitteen mukaan** (rate limiting). Joukkuekohtaista lukitusta ei käytetä, koska PIN-kirjautuminen ei kohdistu tiettyyn joukkueeseen, eikä toisen joukkueen kiusaaminen lukituksella saa olla mahdollista.
+- Väärät yritykset rajoitetaan **IP-osoitteen mukaan** (rate limiting). Joukkuekohtaista lukitusta ei käytetä, koska toisen joukkueen kiusaaminen lukituksella ei saa olla mahdollista.
 - Adminille "PIN-lista" -vienti (joukkue, kapteeni, puhelinnumero, PIN).
 - Audit-lokiin kirjataan joukkue, ei yksittäistä pelaajaa.
 
@@ -161,7 +161,8 @@ kyykka_team_access
   pin,                     -- 6 numeroa, selkotekstinä (päätetty 2026-10-18)
   pin_version int,         -- kasvaa, kun PIN luodaan uudelleen; mitätöi vanhat sessiot
   created_at, rotated_at
-  UNIQUE (tournament_id, pin), UNIQUE (team_id)
+  suggest_pin_change bool,  -- true, kunnes joukkue vaihtaa tai pitää koodinsa
+  UNIQUE (team_id)
 
 kyykka_match
   match_id (FK -> bracket match)  PK
@@ -195,7 +196,7 @@ kyykka_standing_override
 ```
 
 Huomioita:
-- **PIN selkotekstinä (päätetty 2026-10-18, korvaa 2026-10-17 päätöksen HMAC-hashista):** joukkue haetaan suoraan parilla (turnaus, PIN), ja uniikkius varmistetaan tietokannan rajoitteella. Sessio sisältää `pin_version`-arvon, joten uuden PIN-koodin luonti mitätöi vanhat sessiot.
+- **PIN selkotekstinä (päätetty 2026-10-18, korvaa 2026-10-17 päätöksen HMAC-hashista):** joukkue haetaan kolmikolla (turnaus, joukkue, PIN) (2026-12-30). Sessio sisältää `pin_version`-arvon, joten uuden PIN-koodin luonti mitätöi vanhat sessiot.
 - **Tulosmalli (päätetty 2026-10-17):** `kyykka_match` ja `kyykka_match_extra_round` ovat tuloksen ainoa totuus. Kun ottelu on `Final`, palvelin kirjoittaa johdetut arvot Bracketin score-kenttiin. Bracketin `get_winner()` ja sijoituslaskenta muutetaan kutsumaan Kyykkä-logiikkaa (pienempi summa voittaa, pikauusinta ja lisäerät huomioidaan). Muutokset kirjataan tiedostoon `upstream-changes.md`.
 - **Toteutus (vaihe 14, 2026-10-18):** Bracketin voittajalogiikkaa ei muutettu. Kun tulos on `Final`, Bracketin score-kenttiin kirjoitetaan lopputulos muodossa 1–0 (koti voitti), 0–1 (vieras voitti) tai 1–1 (tasapeli), ja 0–0 tarkoittaa pelaamatonta. Bracketin sarjataulukkolaskentaan lisättiin vain pelaamattomien (0–0) ohitus. Oikeat erätulokset ovat Kyykkä-tauluissa. Huom: Bracketin omilla sivuilla (myös julkisella sivulla) näkyy tämä 1–0-muoto, kunnes julkiset sivut näyttävät Kyykkä-tulokset.
 - **Kenttä, järjestys ja aika (päätetty 2026-10-17):** käytetään Bracketin `matches`-taulun kenttiä `court_id` (tyhjä = "TBA"), `position_in_schedule` (= kentän ottelujärjestys) ja `start_time` (UTC). Niitä ei toisteta `kyykka_match`-taulussa.

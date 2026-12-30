@@ -16,7 +16,6 @@ class UniqueIndex(EnumAutoStr):
     stage_item_inputs_stage_item_id_winner_from_stage_item_id_w_key = auto()
     # Kyykkä
     kyykka_team_access_team_id_key = auto()
-    uq_kyykka_team_access_tournament_pin = auto()
     uq_kyykka_match_extra_round_match_round = auto()
     uq_kyykka_result_submission_idempotency = auto()
 
@@ -43,9 +42,6 @@ unique_index_violation_error_lookup = {
         "This stage item winner is already assigned to another stage item"
     ),
     UniqueIndex.kyykka_team_access_team_id_key: (
-        "PINs were changed at the same time, please try again"
-    ),
-    UniqueIndex.uq_kyykka_team_access_tournament_pin: (
         "PINs were changed at the same time, please try again"
     ),
     UniqueIndex.uq_kyykka_match_extra_round_match_round: "Duplicate extra round",

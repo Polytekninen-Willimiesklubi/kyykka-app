@@ -25,6 +25,7 @@ import {
   getTeamStandings,
   getTeamView,
 } from '@services/kyykka_team';
+import { PinSettings } from '@components/kyykka/pin_settings';
 import { StandingsTable } from '@components/kyykka/standings_table';
 import PreloadLink from '@components/utils/link';
 import { PLAYER_HOME, boardPath, teamMatchPath } from '@services/routes';
@@ -191,7 +192,7 @@ export default function TeamPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const session = getTeamSession();
-  const { data, error, isLoading } = getTeamView();
+  const { data, error, isLoading, mutate } = getTeamView();
   const sessionEnded = session == null || error?.response?.status === 401;
 
   useEffect(() => {
@@ -231,6 +232,8 @@ export default function TeamPage() {
           {t('player_logout')}
         </Button>
       </Group>
+
+      {view != null && <PinSettings suggest={view.suggest_pin_change} onSaved={() => mutate()} />}
 
       <Title order={4}>{t('player_my_matches')}</Title>
       {isLoading && <Loader mx="auto" />}

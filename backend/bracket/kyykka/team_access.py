@@ -1,9 +1,10 @@
 """Team access with a PIN (spec section 1.2).
 
-Players have no accounts. A team logs in with the series (tournament) and a 6-digit PIN, and gets
-a team session limited to that tournament and team. The PIN is stored in plain text so admins can
-always look it up. A session stays valid as long as the tournament exists, until the admin
-regenerates the team's PIN (the session carries `pin_version`).
+Players have no accounts. A team logs in by choosing the series (tournament) and itself and giving
+its 6-digit PIN, and gets a team session limited to that tournament and team. The PIN is stored in
+plain text so admins can always look it up. A team may change its own PIN; two teams may then have
+the same one. A session stays valid as long as the tournament exists, until the admin regenerates
+the team's PIN (the session carries `pin_version`). A team changing its PIN keeps its sessions.
 """
 
 import secrets
@@ -56,6 +57,14 @@ class TeamLogin(BaseModel):
     tournament_name: str
     team_id: TeamId
     team_name: str
+
+
+class LoginTeam(BaseModel):
+    """A team in the public login list. Names only; no PINs or contact details."""
+
+    team_id: TeamId
+    team_name: str
+    short_name: str | None
 
 
 class TeamMatch(BaseModel):
@@ -156,7 +165,55 @@ async def is_tournament_running(tournament_id: TournamentId) -> bool:
     return bool(status_ == "running")
 
 
-async def login_with_pin(tournament_id: TournamentId, pin: str) -> TeamLogin | None:
+async def get_login_teams(tournament_id: TournamentId) -> list[LoginTeam] | None:
+    """The teams that can log in; None if the series is not running."""
+    if not await is_tournament_running(tournament_id):
+        return None
+    rows = await database.fetch_all(
+        """
+        SELECT teams.id AS team_id, teams.name AS team_name, profile.short_name
+        FROM kyykka_team_access access
+        JOIN teams ON teams.id = access.team_id
+        LEFT JOIN kyykka_team_profile profile ON profile.team_id = teams.id
+        WHERE access.tournament_id = :tournament_id
+        ORDER BY lower(teams.name), teams.id
+        """,
+        values={"tournament_id": tournament_id},
+    )
+    return [LoginTeam.model_validate(dict(row._mapping)) for row in rows]
+
+
+async def is_pin_change_suggested(team_id: TeamId) -> bool:
+    return bool(
+        await database.fetch_val(
+            "SELECT suggest_pin_change FROM kyykka_team_access WHERE team_id = :team_id",
+            values={"team_id": team_id},
+        )
+    )
+
+
+async def keep_pin(team_id: TeamId) -> None:
+    await database.execute(
+        "UPDATE kyykka_team_access SET suggest_pin_change = false WHERE team_id = :team_id",
+        values={"team_id": team_id},
+    )
+
+
+async def change_own_pin(team_id: TeamId, pin: str) -> None:
+    # pin_version is not raised: the team's own phones stay logged in.
+    await database.execute(
+        """
+        UPDATE kyykka_team_access
+        SET pin = :pin, suggest_pin_change = false, rotated = now()
+        WHERE team_id = :team_id
+        """,
+        values={"team_id": team_id, "pin": pin},
+    )
+
+
+async def login_with_pin(
+    tournament_id: TournamentId, team_id: TeamId, pin: str
+) -> TeamLogin | None:
     if not await is_tournament_running(tournament_id):
         return None
     row = await database.fetch_one(
@@ -166,9 +223,10 @@ async def login_with_pin(tournament_id: TournamentId, pin: str) -> TeamLogin | N
         FROM kyykka_team_access access
         JOIN teams ON teams.id = access.team_id
         JOIN tournaments ON tournaments.id = access.tournament_id
-        WHERE access.tournament_id = :tournament_id AND access.pin = :pin
+        WHERE access.tournament_id = :tournament_id AND access.team_id = :team_id
+            AND access.pin = :pin
         """,
-        values={"tournament_id": tournament_id, "pin": pin},
+        values={"tournament_id": tournament_id, "team_id": team_id, "pin": pin},
     )
     if row is None:
         return None

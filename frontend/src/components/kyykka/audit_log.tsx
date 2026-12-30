@@ -22,6 +22,7 @@ const KNOWN_ACTIONS = [
   'status_changed',
   'pins_generated',
   'pin_regenerated',
+  'team_pin_changed',
   'tournament_created',
   'stage_reverted',
   'team_profile_updated',
@@ -86,6 +87,7 @@ export function auditDetail(t: Translator, entry: AuditEntry): string {
     case 'teams_imported':
       return (after.team_names ?? []).join(', ');
     case 'pin_regenerated':
+    case 'team_pin_changed':
       return after.team_name ?? '';
     case 'tournament_created':
       return after.name ?? '';
