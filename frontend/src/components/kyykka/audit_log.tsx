@@ -31,6 +31,8 @@ const KNOWN_ACTIONS = [
   'groups_drawn',
   'group_teams_swapped',
   'match_moved',
+  'timetable_shifted',
+  'breaks_changed',
 ];
 
 const PROFILE_FIELD_LABELS: Record<string, string> = {

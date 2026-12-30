@@ -10,7 +10,7 @@ from typing import Any, Literal
 
 from fastapi import HTTPException
 from heliclockter import datetime_utc, timedelta
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from starlette import status
 
 from bracket.database import database
@@ -53,7 +53,13 @@ class TimetableWarning(BaseModel):
     match_ids: list[MatchId]
 
 
+class Breaks(BaseModel):
+    group_to_playoff_break_min: int = Field(ge=0, le=24 * 60)
+    playoff_round_break_min: int = Field(ge=0, le=24 * 60)
+
+
 class Timetable(BaseModel):
+    breaks: Breaks
     courts: list[TimetableCourt]
     matches: list[TimetableMatch]
     warnings: list[TimetableWarning]
@@ -196,13 +202,15 @@ async def get_timetable(tournament_id: TournamentId) -> Timetable:
                 )
             )
 
+    configured = Breaks.model_validate(dict(breaks._mapping))
     return Timetable(
+        breaks=configured,
         courts=[TimetableCourt.model_validate(dict(court._mapping)) for court in courts],
         matches=matches,
         warnings=find_warnings(
             placed,
-            timedelta(minutes=breaks._mapping["group_to_playoff_break_min"]),
-            timedelta(minutes=breaks._mapping["playoff_round_break_min"]),
+            timedelta(minutes=configured.group_to_playoff_break_min),
+            timedelta(minutes=configured.playoff_round_break_min),
         ),
     )
 
@@ -297,6 +305,67 @@ async def swap_matches(tournament_id: TournamentId, first_id: MatchId, second_id
                 _spot(match.court_id, match.start_time),
                 _spot(other.court_id, other.start_time),
             )
+
+
+async def shift_from(
+    tournament_id: TournamentId, start: datetime_utc, minutes: int, court_id: CourtId | None
+) -> None:
+    """
+    Move every unplayed match starting at `start` or later, on one field or on all of them.
+
+    E.g. the day is running late (+10) or ahead of time (-15).
+    """
+    async with database.transaction():
+        timetable = await get_timetable(tournament_id)
+        if court_id is not None and all(court.id != court_id for court in timetable.courts):
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Could not find court"
+            )
+        moved = await _movable(
+            tournament_id,
+            *[
+                match.id
+                for match in timetable.matches
+                if not match.played
+                and match.start_time is not None
+                and match.start_time >= start
+                and (court_id is None or match.court_id == court_id)
+            ],
+        )
+        for match in moved:
+            assert match.start_time is not None
+            await _place(match.id, match.court_id, match.start_time + timedelta(minutes=minutes))
+        await _after_move(tournament_id)
+        await write_audit(
+            tournament_id,
+            None,
+            ADMIN,
+            None,
+            "timetable_shifted",
+            None,
+            {
+                "from": start.isoformat(),
+                "minutes": minutes,
+                "court_id": court_id,
+                "match_count": len(moved),
+            },
+        )
+
+
+async def update_breaks(tournament_id: TournamentId, breaks: Breaks) -> None:
+    """Change the breaks. No match moves: too early playoffs show up as warnings."""
+    async with database.transaction():
+        before = (await get_timetable(tournament_id)).breaks
+        await database.execute(
+            """
+            UPDATE kyykka_tournament_config
+            SET group_to_playoff_break_min = :group_to_playoff_break_min,
+                playoff_round_break_min = :playoff_round_break_min
+            WHERE tournament_id = :tournament_id
+            """,
+            values={"tournament_id": tournament_id, **breaks.model_dump()},
+        )
+        await write_audit(tournament_id, None, ADMIN, None, "breaks_changed", before, breaks)
 
 
 async def shift_all_matches(tournament_id: TournamentId, delta: timedelta) -> None:

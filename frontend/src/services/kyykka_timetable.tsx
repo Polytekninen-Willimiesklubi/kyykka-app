@@ -19,7 +19,13 @@ export interface TimetableWarning {
   match_ids: number[];
 }
 
+export interface Breaks {
+  group_to_playoff_break_min: number;
+  playoff_round_break_min: number;
+}
+
 export interface Timetable {
+  breaks: Breaks;
   courts: { id: number; name: string }[];
   matches: TimetableMatch[];
   warnings: TimetableWarning[];
@@ -47,5 +53,22 @@ export async function swapMatches(
 ) {
   return createAxios()
     .post(`tournaments/${tournament_id}/kyykka/timetable/swap`, { first_match_id, second_match_id })
+    .catch((response: any) => handleRequestError(response));
+}
+
+export async function shiftTimes(
+  tournament_id: number,
+  from_time: string,
+  minutes: number,
+  court_id: number | null,
+) {
+  return createAxios()
+    .post(`tournaments/${tournament_id}/kyykka/timetable/shift`, { from_time, minutes, court_id })
+    .catch((response: any) => handleRequestError(response));
+}
+
+export async function updateBreaks(tournament_id: number, breaks: Breaks) {
+  return createAxios()
+    .put(`tournaments/${tournament_id}/kyykka/timetable/breaks`, breaks)
     .catch((response: any) => handleRequestError(response));
 }
