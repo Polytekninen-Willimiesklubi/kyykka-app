@@ -18,9 +18,7 @@ depends_on: str | None = None
 
 
 def upgrade() -> None:
-    op.drop_constraint(
-        "uq_kyykka_team_access_tournament_pin", "kyykka_team_access", type_="unique"
-    )
+    op.drop_constraint("uq_kyykka_team_access_tournament_pin", "kyykka_team_access", type_="unique")
     op.add_column(
         "kyykka_team_access",
         sa.Column("suggest_pin_change", sa.Boolean(), server_default="true", nullable=False),
