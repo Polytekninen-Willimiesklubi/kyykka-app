@@ -8,15 +8,12 @@ from heliclockter import datetime_utc, timedelta
 from bracket.kyykka.scheduling import (
     GroupMatch,
     Placement,
-    TimelineMatch,
-    retime,
     schedule_group_stage,
     schedule_playoffs,
 )
 
 START = datetime_utc(2027, 3, 1, 8, 0, tzinfo=ZoneInfo("UTC"))
 SLOT = timedelta(minutes=30)
-NO_BREAK = timedelta()
 
 
 def round_robin(group: int, size: int) -> list[GroupMatch]:
@@ -119,27 +116,3 @@ def test_playoffs_wait_for_the_breaks() -> None:
     minutes = {i: int((p.start - START).total_seconds() / 60) for i, p in placements.items()}
     assert minutes == {1: 60, 2: 60, 3: 90, 4: 90, 5: 130, 6: 130, 7: 170}
     assert [placements[i].field for i in range(1, 8)] == [0, 1, 0, 1, 0, 1, 0]
-
-
-def timeline(match_id: int, field: int, position: float, phase: int) -> TimelineMatch:
-    return TimelineMatch(match_id, field, position, phase, SLOT, NO_BREAK)
-
-
-def test_retime_keeps_breaks_after_a_move() -> None:
-    matches = [
-        timeline(1, field=0, position=0, phase=0),
-        timeline(2, field=0, position=1, phase=0),
-        timeline(3, field=1, position=0, phase=0),
-        # A playoff match dragged in front of the group matches of its field.
-        timeline(4, field=1, position=-0.5, phase=1),
-        timeline(5, field=0, position=2, phase=2),
-    ]
-
-    result = {
-        m.match_id: (int((start - START).total_seconds() / 60), position)
-        for m, start, position in retime(
-            matches, START, timedelta(minutes=60), timedelta(minutes=15)
-        )
-    }
-
-    assert result == {1: (0, 0), 2: (30, 1), 3: (0, 0), 4: (120, 1), 5: (165, 2)}

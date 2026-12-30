@@ -20,6 +20,7 @@ import { SWRResponse } from 'swr';
 
 import CourtModal from '@components/modals/create_court_modal';
 import MatchModal from '@components/modals/match_modal';
+import PreloadLink from '@components/utils/link';
 import { NoContent } from '@components/no_content/empty_table_info';
 import { Time } from '@components/utils/datetime';
 import { formatMatchInput1, formatMatchInput2 } from '@components/utils/match';
@@ -30,6 +31,7 @@ import { Court, CourtsResponse, MatchWithDetails } from '@openapi';
 import TournamentLayout from '@pages/tournaments/_tournament_layout';
 import { getCourts, getStages } from '@services/adapter';
 import { deleteCourt } from '@services/court';
+import { getKyykkaConfig } from '@services/kyykka';
 import {
   getMatchLookup,
   getMatchLookupByCourt,
@@ -45,7 +47,9 @@ function ScheduleRow({
   openMatchModal,
   stageItemsLookup,
   matchesLookup,
+  dragDisabled,
 }: {
+  dragDisabled: boolean;
   index: number;
   match: MatchWithDetails;
   openMatchModal: any;
@@ -54,7 +58,12 @@ function ScheduleRow({
 }) {
   const { t } = useTranslation();
   return (
-    <Draggable key={match.id} index={index} draggableId={`${match.id}`}>
+    <Draggable
+      key={match.id}
+      index={index}
+      draggableId={`${match.id}`}
+      isDragDisabled={dragDisabled}
+    >
       {(provided) => (
         <div ref={provided.innerRef} {...provided.draggableProps}>
           <Card
@@ -112,7 +121,9 @@ function ScheduleColumn({
   stageItemsLookup,
   swrCourtsResponse,
   matchesLookup,
+  dragDisabled,
 }: {
+  dragDisabled: boolean;
   tournamentId: number;
   court: Court;
   matches: MatchWithDetails[];
@@ -130,6 +141,7 @@ function ScheduleColumn({
       match={match}
       openMatchModal={openMatchModal}
       key={match.id}
+      dragDisabled={dragDisabled}
     />
   ));
 
@@ -194,7 +206,9 @@ function Schedule({
   matchesLookup,
   schedule,
   openMatchModal,
+  dragDisabled,
 }: {
+  dragDisabled: boolean;
   t: Translator;
   tournament: TournamentMinimal;
   swrCourtsResponse: SWRResponse<CourtsResponse>;
@@ -213,6 +227,7 @@ function Schedule({
       court={item.court}
       matches={item.matches}
       openMatchModal={openMatchModal}
+      dragDisabled={dragDisabled}
     />
   ));
 
@@ -253,6 +268,8 @@ export default function SchedulePage() {
   const { tournamentData } = getTournamentIdFromRouter();
   const swrStagesResponse = getStages(tournamentData.id);
   const swrCourtsResponse = getCourts(tournamentData.id);
+  // Kyykkä matches are moved in the timetable, which keeps their times.
+  const isKyykka = getKyykkaConfig(tournamentData.id).data != null;
 
   const stageItemsLookup = responseIsValid(swrStagesResponse)
     ? getStageItemLookup(swrStagesResponse)
@@ -312,6 +329,20 @@ export default function SchedulePage() {
           )}
         </Grid.Col>
       </Grid>
+      {isKyykka && (
+        <Alert icon={<IconAlertCircle size={16} />} color="blue" radius="md">
+          <Group justify="space-between">
+            <Text size="sm">{t('timetable_moved_notice')}</Text>
+            <Button
+              component={PreloadLink}
+              href={`/tournaments/${tournamentData.id}/aikataulu`}
+              size="xs"
+            >
+              {t('timetable_title')}
+            </Button>
+          </Group>
+        </Alert>
+      )}
       <Group grow mt="1rem">
         <DragDropContext
           onDragEnd={async ({ destination, source, draggableId: matchId }) => {
@@ -333,6 +364,7 @@ export default function SchedulePage() {
             stageItemsLookup={stageItemsLookup}
             matchesLookup={matchesLookup}
             openMatchModal={openMatchModal}
+            dragDisabled={isKyykka}
           />
         </DragDropContext>
       </Group>

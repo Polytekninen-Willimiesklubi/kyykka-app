@@ -47,6 +47,7 @@ import AuditPage from './pages/tournaments/[id]/audit';
 import StandingsPage from './pages/tournaments/[id]/standings';
 import TeamImportPage from './pages/tournaments/[id]/team_import';
 import GroupDrawPage from './pages/tournaments/[id]/group_draw';
+import TimetablePage from './pages/tournaments/[id]/timetable';
 
 // Dates in Finnish by default, like the rest of the UI.
 dayjs.locale(i18n.language === 'en' ? 'en' : 'fi');
@@ -114,6 +115,7 @@ createRoot(document.getElementById('root')!).render(
                     <Route path="teams" element={<TeamsPage />} />
                     <Route path="tuonti" element={<TeamImportPage />} />
                     <Route path="lohkot" element={<GroupDrawPage />} />
+                    <Route path="aikataulu" element={<TimetablePage />} />
                     <Route path="schedule" element={<SchedulePage />} />
                     <Route path="rankings" element={<RankingsPage />} />
                     <Route path="settings" element={<SettingsPage />} />

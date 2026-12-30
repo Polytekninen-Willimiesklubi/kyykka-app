@@ -10,6 +10,7 @@ import {
   IconDots,
   IconHistory,
   IconListNumbers,
+  IconTable,
   IconHome,
   IconScoreboard,
   IconSettings,
@@ -146,6 +147,11 @@ export function TournamentLinks({ tournament_id }: any) {
       icon: IconCalendar,
       label: capitalize(t('planning_title')),
       link: `${tm_prefix}/schedule`,
+    },
+    {
+      icon: IconTable,
+      label: t('timetable_title'),
+      link: `${tm_prefix}/aikataulu`,
     },
     {
       icon: IconBrackets,

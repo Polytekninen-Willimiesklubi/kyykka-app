@@ -1,6 +1,6 @@
 """Apply the Kyykkä scheduling rules (`scheduling.py`) to Bracket's matches."""
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from typing import Any
 
 from heliclockter import datetime_utc, timedelta
@@ -9,8 +9,6 @@ from bracket.database import database
 from bracket.kyykka.scheduling import (
     GroupMatch,
     Placement,
-    TimelineMatch,
-    retime,
     schedule_group_stage,
     schedule_playoffs,
 )
@@ -157,35 +155,3 @@ async def schedule_kyykka_matches(
         await _save(
             matches[match_id][0], courts[placement.field].id, placement.start, position, tournament
         )
-
-
-async def retime_kyykka_matches(
-    tournament: Tournament,
-    moved: Sequence[tuple[AnyMatch, float]],
-    stages: list[StageWithStageItems],
-    breaks: tuple[timedelta, timedelta],
-) -> None:
-    """Recompute all start times; `moved` holds the scheduled matches with their wanted order."""
-    _, _, matches = _phases(stages)
-    by_id: dict[int, AnyMatch] = {match.id: match for match, _ in moved}
-    timeline = [
-        TimelineMatch(
-            match_id=match.id,
-            field=match.court_id,
-            position=position,
-            phase=matches[match.id][1],
-            duration=timedelta(
-                minutes=match.custom_duration_minutes or tournament.duration_minutes
-            ),
-            margin=timedelta(
-                minutes=match.custom_margin_minutes
-                if match.custom_margin_minutes is not None
-                else tournament.margin_minutes
-            ),
-        )
-        for match, position in moved
-        if match.court_id is not None
-    ]
-
-    for entry, start_time, position in retime(timeline, tournament.start_time, *breaks):
-        await _save(by_id[entry.match_id], CourtId(entry.field), start_time, position, tournament)
