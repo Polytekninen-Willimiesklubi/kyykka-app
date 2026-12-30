@@ -21,6 +21,7 @@ from bracket.database import database
 from bracket.kyykka.result_service import get_result_statuses, match_kind
 from bracket.kyykka.results import KyykkaResult, MatchKind, ResultState
 from bracket.kyykka.schema import kyykka_team_access
+from bracket.kyykka.team_profile import get_short_names
 from bracket.models.db.stage_item_inputs import StageItemInputFinal
 from bracket.sql.stages import get_full_tournament_details
 from bracket.utils.id_types import TeamId, TournamentId
@@ -63,7 +64,9 @@ class TeamMatch(BaseModel):
     stage_item_name: str
     round_name: str
     is_home: bool
+    # The short name if the team has one; the full name is then in opponent_full_name.
     opponent_name: str | None
+    opponent_full_name: str | None
     court_name: str | None
     start_time: datetime_utc | None
     kind: MatchKind
@@ -214,6 +217,7 @@ async def get_team_matches(tournament_id: TournamentId, team_id: TeamId) -> list
     """The team's own matches. A match without a court or start time is shown as TBA."""
     team_matches: list[TeamMatch] = []
     statuses = await get_result_statuses(tournament_id)
+    short_names = await get_short_names(tournament_id)
     for stage in await get_full_tournament_details(tournament_id, no_draft_rounds=True):
         for stage_item in stage.stage_items:
             last_round_id = max((r.id for r in stage_item.rounds), default=0)
@@ -236,8 +240,14 @@ async def get_team_matches(tournament_id: TournamentId, team_id: TeamId) -> list
                             round_name=round_.name,
                             is_home=is_home,
                             opponent_name=(
+                                short_names.get(opponent.team.id, opponent.team.name)
+                                if isinstance(opponent, StageItemInputFinal)
+                                else None
+                            ),
+                            opponent_full_name=(
                                 opponent.team.name
                                 if isinstance(opponent, StageItemInputFinal)
+                                and opponent.team.id in short_names
                                 else None
                             ),
                             court_name=match.court.name if match.court is not None else None,

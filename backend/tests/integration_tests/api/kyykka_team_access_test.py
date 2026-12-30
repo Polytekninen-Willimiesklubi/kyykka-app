@@ -170,6 +170,23 @@ async def test_team_view_shows_own_matches(
         assert view["team_name"] == "Alfa"
         assert len(view["matches"]) == 3
         assert {m["opponent_name"] for m in view["matches"]} == {"Beta", "Gamma", "Delta"}
+
+        # Other teams are shown by their short name, also on the public board.
+        await send_auth_request(
+            HTTPMethod.PUT,
+            f"tournaments/{tournament_id}/kyykka/teams/{team_ids[1]}/profile",
+            auth_context,
+            json={"short_name": "BT"},
+        )
+        _, body = await request("GET", "kyykka/team/me", token)
+        matches = body["data"]["matches"]
+        assert {m["opponent_name"] for m in matches} == {"BT", "Gamma", "Delta"}
+        full_names = {m["opponent_name"]: m["opponent_full_name"] for m in matches}
+        assert full_names == {"BT": "Beta", "Gamma": None, "Delta": None}
+        _, body = await request("GET", f"kyykka/public/tournaments/{tournament_id}/board")
+        [group] = body["data"]["groups"]
+        names = {m[side]["team_name"] for m in group["matches"] for side in ("home", "away")}
+        assert names == {"Alfa", "BT", "Gamma", "Delta"}
         assert all(m["court_name"] is None and m["start_time"] is None for m in view["matches"])
         assert all(m["stage_item_name"] == "Lohko A" for m in view["matches"])
 
