@@ -120,7 +120,31 @@ Infra on koodina hakemistossa `infra/`, ja se ajetaan skriptillä `infra/deploy.
 az keyvault secret show --vault-name <kv-nimi> --name prod-admin-password --query value -o tsv
 ```
 
-Salasanan voi vaihtaa muistettavaan komennolla `az keyvault secret set` ja käynnistämällä sovelluksen uudelleen (`az containerapp revision restart`).
+**Admin-salasanan vaihto** (tuotanto; stagingissa `staging-admin-password` ja `kyykka-staging`). Itse asetettu salasana säilyy myös `infra/deploy.sh`-ajoissa. Aja komennot kolmessa osassa, koska toinen kysyy salasanaa:
+
+```bash
+KV=$(az keyvault list -g rg-kyykka --query "[0].name" -o tsv)
+```
+
+```bash
+read -rsp "Uusi salasana: " PW; echo
+```
+
+```bash
+az keyvault secret set --vault-name "$KV" --name prod-admin-password --value "$PW" -o none && echo "Tallennettu"; unset PW
+```
+
+Pelkkä uudelleenkäynnistys ei riitä, koska Container Apps pitää salaisuudesta välimuistissa olevaa kopiota (todettu 30.12.2026). Pakota uuden arvon haku ja käynnistä uudelleen:
+
+```bash
+KVURL=$(az keyvault list -g rg-kyykka --query "[0].properties.vaultUri" -o tsv)
+ID=$(az identity show -g rg-kyykka -n id-kyykka-app --query id -o tsv)
+az containerapp secret set -g rg-kyykka -n kyykka-prod --secrets "admin-password=keyvaultref:${KVURL}secrets/prod-admin-password,identityref:$ID" -o none
+REV=$(az containerapp revision list -g rg-kyykka -n kyykka-prod --query "[?properties.active].name | [0]" -o tsv)
+az containerapp revision restart -g rg-kyykka -n kyykka-prod --revision "$REV"
+```
+
+Sovelluksen asetuksista vaihdettu salasana ei säily: käynnistys palauttaa Key Vaultin salasanan.
 
 **Ensimmäinen käyttöönotto:**
 
