@@ -546,6 +546,28 @@
         "title": "Body_upload_logo_tournaments__tournament_id__logo_post",
         "type": "object"
       },
+      "Breaks": {
+        "properties": {
+          "group_to_playoff_break_min": {
+            "maximum": 1440.0,
+            "minimum": 0.0,
+            "title": "Group To Playoff Break Min",
+            "type": "integer"
+          },
+          "playoff_round_break_min": {
+            "maximum": 1440.0,
+            "minimum": 0.0,
+            "title": "Playoff Round Break Min",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "group_to_playoff_break_min",
+          "playoff_round_break_min"
+        ],
+        "title": "Breaks",
+        "type": "object"
+      },
       "CandidateEdit": {
         "description": "The admin's corrections to one team; None keeps the value from the text.",
         "properties": {
@@ -3364,6 +3386,39 @@
         "title": "RoundWithMatches",
         "type": "object"
       },
+      "ShiftBody": {
+        "properties": {
+          "court_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court Id"
+          },
+          "from_time": {
+            "format": "date-time",
+            "title": "From Time",
+            "type": "string"
+          },
+          "minutes": {
+            "maximum": 720.0,
+            "minimum": -720.0,
+            "title": "Minutes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "from_time",
+          "minutes",
+          "court_id"
+        ],
+        "title": "ShiftBody",
+        "type": "object"
+      },
       "SingleCourtResponse": {
         "properties": {
           "data": {
@@ -4799,6 +4854,9 @@
       },
       "Timetable": {
         "properties": {
+          "breaks": {
+            "$ref": "#/components/schemas/Breaks"
+          },
           "courts": {
             "items": {
               "$ref": "#/components/schemas/TimetableCourt"
@@ -4822,6 +4880,7 @@
           }
         },
         "required": [
+          "breaks",
           "courts",
           "matches",
           "warnings"
@@ -7810,6 +7869,63 @@
         ]
       }
     },
+    "/tournaments/{tournament_id}/kyykka/timetable/breaks": {
+      "put": {
+        "operationId": "breaks_tournaments__tournament_id__kyykka_timetable_breaks_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Breaks"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Breaks",
+        "tags": [
+          "Kyykk\u00e4 timetable"
+        ]
+      }
+    },
     "/tournaments/{tournament_id}/kyykka/timetable/move": {
       "post": {
         "operationId": "move_tournaments__tournament_id__kyykka_timetable_move_post",
@@ -7862,6 +7978,63 @@
           }
         ],
         "summary": "Move",
+        "tags": [
+          "Kyykk\u00e4 timetable"
+        ]
+      }
+    },
+    "/tournaments/{tournament_id}/kyykka/timetable/shift": {
+      "post": {
+        "operationId": "shift_tournaments__tournament_id__kyykka_timetable_shift_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "tournament_id",
+            "required": true,
+            "schema": {
+              "title": "Tournament Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShiftBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuccessResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Shift",
         "tags": [
           "Kyykk\u00e4 timetable"
         ]

@@ -1,4 +1,17 @@
-import { Alert, Button, Card, Group, List, Stack, Table, Text, Title } from '@mantine/core';
+import {
+  Alert,
+  Button,
+  Card,
+  Group,
+  List,
+  NumberInput,
+  Select,
+  SimpleGrid,
+  Stack,
+  Table,
+  Text,
+  Title,
+} from '@mantine/core';
 import { IconAlertCircle, IconLock } from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import timezone from 'dayjs/plugin/timezone';
@@ -9,11 +22,14 @@ import { useTranslation } from 'react-i18next';
 import { getTournamentIdFromRouter } from '@components/utils/util';
 import TournamentLayout from '@pages/tournaments/_tournament_layout';
 import {
+  Breaks,
   Timetable,
   TimetableMatch,
   getTimetable,
   moveMatch,
+  shiftTimes,
   swapMatches,
+  updateBreaks,
 } from '@services/kyykka_timetable';
 
 dayjs.extend(utc);
@@ -136,6 +152,107 @@ function Warnings({ timetable }: { timetable: Timetable }) {
   );
 }
 
+const SHIFT_MINUTES = [-15, -5, 5, 15];
+
+function ShiftCard({
+  columns,
+  courts,
+  busy,
+  onShift,
+}: {
+  columns: number[];
+  courts: Timetable['courts'];
+  busy: boolean;
+  onShift: (from: string, minutes: number, courtId: number | null) => void;
+}) {
+  const { t } = useTranslation();
+  const [from, setFrom] = useState<string | null>(null);
+  const [court, setCourt] = useState<string>('all');
+  return (
+    <Card withBorder radius="md">
+      <Title order={4}>{t('timetable_shift_title')}</Title>
+      <Text size="sm" c="dimmed">
+        {t('timetable_shift_description')}
+      </Text>
+      <SimpleGrid cols={2} mt="sm">
+        <Select
+          label={t('timetable_shift_from')}
+          data={columns.map((time) => ({
+            value: new Date(time).toISOString(),
+            label: helsinki(time).format('dd D.M. HH:mm'),
+          }))}
+          value={from}
+          onChange={setFrom}
+        />
+        <Select
+          label={t('timetable_shift_court')}
+          allowDeselect={false}
+          data={[
+            { value: 'all', label: t('timetable_shift_all_courts') },
+            ...courts.map((c) => ({ value: `${c.id}`, label: c.name })),
+          ]}
+          value={court}
+          onChange={(value) => setCourt(value ?? 'all')}
+        />
+      </SimpleGrid>
+      <Group gap="xs" mt="sm">
+        {SHIFT_MINUTES.map((minutes) => (
+          <Button
+            key={minutes}
+            variant="light"
+            disabled={from == null || busy}
+            onClick={() => {
+              if (from != null) onShift(from, minutes, court === 'all' ? null : Number(court));
+            }}
+          >
+            {t('timetable_shift_button', { minutes: minutes > 0 ? `+${minutes}` : `${minutes}` })}
+          </Button>
+        ))}
+      </Group>
+    </Card>
+  );
+}
+
+function BreaksCard({
+  breaks,
+  busy,
+  onSave,
+}: {
+  breaks: Breaks;
+  busy: boolean;
+  onSave: (breaks: Breaks) => void;
+}) {
+  const { t } = useTranslation();
+  const [values, setValues] = useState(breaks);
+  const field = (key: keyof Breaks, label: string) => (
+    <NumberInput
+      label={label}
+      min={0}
+      max={24 * 60}
+      allowDecimal={false}
+      value={values[key]}
+      onChange={(value) => setValues((current) => ({ ...current, [key]: Number(value) || 0 }))}
+    />
+  );
+  return (
+    <Card withBorder radius="md">
+      <Title order={4}>{t('timetable_breaks_title')}</Title>
+      <Text size="sm" c="dimmed">
+        {t('timetable_breaks_description')}
+      </Text>
+      <SimpleGrid cols={2} mt="sm">
+        {field('group_to_playoff_break_min', t('kyykka_group_to_playoff_break_label'))}
+        {field('playoff_round_break_min', t('kyykka_playoff_round_break_label'))}
+      </SimpleGrid>
+      <Group mt="sm">
+        <Button variant="light" disabled={busy} onClick={() => onSave(values)}>
+          {t('save_button')}
+        </Button>
+      </Group>
+    </Card>
+  );
+}
+
 /** Fields as rows, times as columns: click a match, then an empty place or another match. */
 export default function TimetablePage() {
   const { t } = useTranslation();
@@ -199,6 +316,24 @@ export default function TimetablePage() {
             </Title>
             <Group gap="xs">{unscheduled.map(matchButton)}</Group>
           </Card>
+        )}
+
+        {timetable != null && (
+          <SimpleGrid cols={{ base: 1, md: 2 }}>
+            <ShiftCard
+              columns={columns}
+              courts={timetable.courts}
+              busy={busy}
+              onShift={(from, minutes, courtId) =>
+                run(() => shiftTimes(tournamentId, from, minutes, courtId))
+              }
+            />
+            <BreaksCard
+              breaks={timetable.breaks}
+              busy={busy}
+              onSave={(breaks) => run(() => updateBreaks(tournamentId, breaks))}
+            />
+          </SimpleGrid>
         )}
 
         {columns.length > 0 && (

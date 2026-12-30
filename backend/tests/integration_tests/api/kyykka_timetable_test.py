@@ -96,3 +96,48 @@ async def test_move_swap_and_keep_times(
         played = {"detail": "timetable_match_played"}
         assert await post(auth_context, tournament_id, "move", body) == played
         assert await post(auth_context, tournament_id, "swap", swap) == played
+
+
+@pytest.mark.asyncio(loop_scope="session")
+async def test_shift_times_and_change_breaks(
+    startup_and_shutdown_uvicorn_server: None, auth_context: AuthContext
+) -> None:
+    async with created_tournament(
+        auth_context,
+        team_count=6,
+        group_count=2,
+        playoff_qualifiers=2,
+        field_count=2,
+        group_to_playoff_break_min=60,
+    ) as (tournament_id, _):
+        context = auth_context.model_copy(
+            update={"tournament": auth_context.tournament.model_copy(update={"id": tournament_id})}
+        )
+        await send_tournament_request(HTTPMethod.POST, "schedule_matches", context)
+        data = await timetable(auth_context, tournament_id)
+        by_time = sorted(data["matches"], key=lambda m: m["start_time"])
+        first, later = by_time[0], by_time[2]
+        court, start = spot(data, later["id"])
+
+        # Ten minutes late from the second time slot on, on one field only.
+        body = {"from_time": start.isoformat(), "minutes": 10, "court_id": court}
+        assert await post(auth_context, tournament_id, "shift", body) == SUCCESS_RESPONSE
+        shifted = await timetable(auth_context, tournament_id)
+        for match in data["matches"]:
+            match_court, match_start = spot(data, match["id"])
+            expected = timedelta(minutes=10 if match_court == court and match_start >= start else 0)
+            assert spot(shifted, match["id"]) == (match_court, match_start + expected)
+        assert spot(shifted, first["id"]) == spot(data, first["id"])
+
+        # A longer break moves nothing, but warns about the final.
+        response = await send_auth_request(
+            HTTPMethod.PUT,
+            f"tournaments/{tournament_id}/kyykka/timetable/breaks",
+            auth_context,
+            json={"group_to_playoff_break_min": 90, "playoff_round_break_min": 0},
+        )
+        assert response == SUCCESS_RESPONSE
+        changed = await timetable(auth_context, tournament_id)
+        assert changed["breaks"]["group_to_playoff_break_min"] == 90
+        assert changed["matches"] == shifted["matches"]
+        assert "phase_too_early" in [w["type"] for w in changed["warnings"]]
